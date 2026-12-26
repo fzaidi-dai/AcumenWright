@@ -20,20 +20,21 @@ decides what happens, so the person who writes the ontology decides how strict e
 | `sh:Warning` | writes the record marked `AMBIGUOUS`, and reports it |
 | `sh:Info` | writes the record unchanged, and reports it |
 
-- Only rules for record types the pack declares apply. A pack with none behaves as it does today.
+- The same holds for a link and its own values: a refused link leaves the records at both ends (added 2026-12-26). A
+  link type with such rules lists its properties, so a misspelt name in a rule is caught.
+- Only rules for record and link types the pack declares apply. A pack with none behaves as it does today.
 - No model is called.
 - The severities are there because of what the contracts project learned: rules resting on an unreliable label would have
   penalized correct facts, so it ignores them.
 
-**Not covered:** a wrong value that still meets the rules; a rule across several documents; the wording of an answer;
-properties held on a link (RDF, which SHACL reads, has no place for them).
+**Not covered:** a wrong value that still meets the rules; a rule across several documents; the wording of an answer.
 
 ## Tasks
 
 | Id | Task | Verified by | Status |
 |---|---|---|---|
-| RC-1 | **The checker.** A public function takes records and returns those that may be written and what broke which rule. Adds `pyshacl` (Apache 2.0) | tests on each severity, links, a rule that cannot work refused when read; a live check of written records | in progress |
-| RC-2 | **Ingestion runs it** on every document before writing, and the report says what was refused, marked or noted | pipeline tests; a live ingest | todo |
+| RC-1 | **The checker.** A public function takes records and returns those that may be written and what broke which rule. Adds `pyshacl` (Apache 2.0) | tests on each severity, links, a rule that cannot work refused when read; a live check of written records | done 2026-12-26 |
+| RC-2 | **Ingestion runs it** on every document before writing, and the report says what was refused, marked or noted | pipeline tests; a live ingest | in progress |
 | RC-3 | **Proof and docs.** Rules in an example, a bad record refused in a live run, the time it adds measured, G10 closed, the ontology guide, the skills, `positioning.md` and article A1 updated | live run | todo |
 
 Then the engine is renamed KnowWright (its own plan), and article A1 is published under that name.

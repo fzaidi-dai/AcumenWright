@@ -240,6 +240,14 @@ An agent skill's intrinsic runtime requirements, so the compiler can hydrate an 
 
 ADR-0067 P5b: a domain KG vertex-type declaration the store creates -- name, its `(property, SQL type)` pairs, and the property to build a UNIQUE index on (if any).
 
+### `PackRules(path: 'str') -> 'None'`
+
+The rules of one pack that apply to its record and link types (`load_pack_rules`). `unused` names the shapes that target no declared type: a misspelt target, or rules a product checks itself.
+
+#### `PackRules.check(self, nodes: 'Iterable[KgNode]', edges: 'Iterable[KgEdge]' = ()) -> 'RuleCheck'`
+
+Check `nodes` and `edges` together, as they would be written. A rule sees only what is given here, not what the graph already holds. Several nodes with one key are checked as the one record they become.
+
 ## Hook protocols
 
 Callables you pass to the engine; any function with this signature conforms.
@@ -511,6 +519,10 @@ The workspace's query embedder, built from its `EngineConfig.embeddings` profile
 ### `load_kg_schema(path: 'str') -> 'tuple[tuple[KgVertexType, ...], frozenset[str]]'`
 
 ADR-0067 P5b: the DOMAIN KG node/edge storage schema from the ttl -- `(vertex types, structural edge names)`. The engine infra (Chunk/Span/Entity) stays generic in store code; these domain types are pack-declared. Cached. `path` is the pack's own `.ttl`; there is no default pack.
+
+### `load_pack_rules(path: 'str') -> 'PackRules'`
+
+The rules in a pack's `.ttl`, read once and again when the file changes. Raises `ValueError` for a rule that cannot work: one that is malformed, reads a name the pack does not declare, or uses SPARQL or JavaScript.
 
 ### `map_concurrent(items: 'Iterable[T]', fn: 'Callable[[T], R]', *, max_concurrency: 'int' = 8, progress_path: 'Optional[Path]' = None, label: 'str' = '', every: 'int' = 1, echo: 'bool' = False, timeout_s: 'Optional[float]' = None, timeout_retries: 'int' = 1) -> 'list[R]'`
 

@@ -32,6 +32,12 @@ class KgVertexType:
     unique_index: str | None
 
 
+def declared_properties(g: Graph, declaration) -> tuple[tuple[str, str], ...]:
+    """The `(property, SQL type)` pairs a vertex or edge declaration lists with `eng:kgProperty`."""
+    return tuple(sorted((str(p).split(":", 1)[0], str(p).split(":", 1)[1])
+                        for p in g.objects(declaration, _eng("kgProperty")) if ":" in str(p)))
+
+
 def load_kg_schema(path: str) -> tuple[tuple[KgVertexType, ...], frozenset[str]]:
     """ADR-0067 P5b: the DOMAIN KG node/edge storage schema from the ttl -- `(vertex types, structural edge names)`.
     The engine infra (Chunk/Span/Entity) stays generic in store code; these domain types are pack-declared. Cached.
@@ -40,8 +46,7 @@ def load_kg_schema(path: str) -> tuple[tuple[KgVertexType, ...], frozenset[str]]
     g.parse(str(path), format="turtle")
     vertices = []
     for v in g.subjects(RDF.type, _eng("KgVertexType")):
-        props = tuple(sorted((str(p).split(":", 1)[0], str(p).split(":", 1)[1])
-                             for p in g.objects(v, _eng("kgProperty")) if ":" in str(p)))
+        props = declared_properties(g, v)
         ui = g.value(v, _eng("uniqueIndexOn"))
         vertices.append(KgVertexType(name=str(g.value(v, _eng("vertexName"))), properties=props,
                                      unique_index=(str(ui) if ui is not None else None)))

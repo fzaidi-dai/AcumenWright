@@ -21,6 +21,7 @@ from rag_wright.api.workspace import WorkspaceHandle
 
 if TYPE_CHECKING:
     from rag_wright.corpus.canonicalize import EntityRules
+    from rag_wright.ontology.rules import RuleCheck
 
 # the span-position fields a citation needs (NOT the dense vector) -- offsets + page/bbox provenance
 _SPAN_POSITION_FIELDS = [
@@ -71,6 +72,24 @@ def kg_write(ws: WorkspaceHandle, nodes: list, edges: Any = (), *, ensure_edges:
     the workspace's schema does not declare fails the write. `ensure_edges=True` writes at most one edge per
     (type, from node, to node), the last props winning: what a domain `writer=` passes to match the default writer."""
     ws._store.kg_write(nodes, edges, ensure_edges=ensure_edges)
+
+
+def check_records(ws: WorkspaceHandle, nodes: list, edges: Any = ()) -> "RuleCheck":
+    """Check records against the rules (SHACL shapes) in the workspace's pack, before you write them. Writes nothing;
+    call it from a tool or a writer, then pass what may be written to `kg_write`:
+
+        checked = check_records(ws, nodes, edges)
+        kg_write(ws, checked.nodes, checked.edges)
+
+    A record that breaks an `sh:Violation` rule is left out with its links, and a link that breaks one is left out alone;
+    either is marked AMBIGUOUS by an `sh:Warning` if it carries a confidence, and an `sh:Info` is only reported; `breaches` says which rule each broke. The
+    rules see only the records given together, not what the graph holds. With no pack, or a pack without rules, the
+    records come back unchanged. Raises `ValueError` for a rule that cannot work."""
+    from rag_wright.ontology.rules import RuleCheck, load_pack_rules
+
+    if ws.config.pack is None:
+        return RuleCheck(list(nodes), list(edges))
+    return load_pack_rules(ws.config.pack).check(nodes, edges)
 
 
 def kg_edges(ws: WorkspaceHandle, from_type: Optional[str] = None, *, where: Optional[dict] = None,

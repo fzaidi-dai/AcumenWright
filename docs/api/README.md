@@ -524,6 +524,14 @@ What an extractor returns for one unit: typed KG nodes/edges in the pack's schem
 
 A hook's output broke the ingestion contract (tiling, unit integrity, or record provenance).
 
+### `RuleBreach(severity: "OneOf['violation', 'warning', 'info']", type: 'str', key: 'str', rule: 'str', message: 'str', name: 'Optional[str]' = None, value: 'Optional[str]' = None) -> None`
+
+One record or link that broke one rule. `type` and `key` name it (a link's key is `<from key> -> <to key>`); `rule` is the shape's IRI and `message` its `sh:message` (or SHACL's own words). `name` is the property or link the rule reads and `value` what it found there, each None when the rule is about neither.
+
+### `RuleCheck(nodes: 'list[KgNode]' = <factory>, edges: 'list[KgEdge]' = <factory>, breaches: 'list[RuleBreach]' = <factory>) -> None`
+
+What checking records gave: the `nodes` and `edges` that may be written, in the order given, and every breach. A record that broke a `violation` is not in `nodes`, and no edge in `edges` touches it; a link that broke one is not in `edges`.
+
 ### `IngestionTuning(*, max_unit_chars: int = 6000, min_fragment_alnum: int = 2, record_table: rag_wright.contracts.ingestion.RecordTableRule = RecordTableRule(min_header_cols=3, distinct_ratio=0.8, serial_ratio=0.8, min_cols=8), identifier: rag_wright.contracts.ingestion.IdentifierRule = IdentifierRule(max_rows=3, max_files=3), extract_concurrency: int = 8, document_concurrency: int = 2, page_judge: Optional[Callable[[int, str, str], bool]] = None, parse_processes: Annotated[int, Ge(ge=0)] = 0) -> None`
 
 Every structural threshold of the default ingestion hooks, in one place (defaults = the evaluated values). Mechanism tuning, not domain knowledge (ADR-0066): set it from `evaluate_ingestion` runs on your own samples.
@@ -1221,6 +1229,14 @@ A grouper's units must use known spans, each at most once, in document order, in
 ### `check_extraction(unit: 'Unit', extraction: 'UnitExtraction') -> 'None'`
 
 Provenance (FR-S.4), wherever the facts live -- on nodes or on edges (ADR-0124): every node or edge that carries a `span_id` must cite a span of its unit, every `confidence` must be a `ConfidenceTag`, and a non-empty extraction must cite at least once. Nodes without a `span_id` are shared vocabulary (value or taxonomy nodes) and are allowed beside a cited fact.
+
+### `check_records(ws: 'WorkspaceHandle', nodes: 'list', edges: 'Any' = ()) -> "'RuleCheck'"`
+
+Check records against the rules (SHACL shapes) in the workspace's pack, before you write them. Writes nothing; call it from a tool or a writer, then pass what may be written to `kg_write`:
+
+checked = check_records(ws, nodes, edges) kg_write(ws, checked.nodes, checked.edges)
+
+A record that breaks an `sh:Violation` rule is left out with its links, and a link that breaks one is left out alone; either is marked AMBIGUOUS by an `sh:Warning` if it carries a confidence, and an `sh:Info` is only reported; `breaches` says which rule each broke. The rules see only the records given together, not what the graph holds. With no pack, or a pack without rules, the records come back unchanged. Raises `ValueError` for a rule that cannot work.
 
 ### `build_ingestion(extractor: 'Extractor', *, segmenter: 'Optional[Segmenter]' = None, span_tagger: 'Optional[SpanTagger]' = None, unit_grouper: 'Optional[UnitGrouper]' = None, boundary_decider: 'Optional[BoundaryDecider]' = None, writer: 'Optional[RecordWriter]' = None, tuning: 'Optional[IngestionTuning]' = None, embedder: 'Any' = None, chunk_model: 'Optional[str]' = None, progress: 'Callable[[str], Any]' = functools.partial(print, flush=True), document_hook: 'Optional[DocumentHook]' = None, unit_representative: 'Optional[UnitRepresentative]' = None, chunk_discoverer: 'Any' = None, units_hook: 'Optional[UnitsHook]' = None) -> 'IngestionPipeline'`
 

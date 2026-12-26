@@ -84,6 +84,7 @@ from rag_wright.models.usage import usage_capturing
 from rag_wright.models.weights import models_dir
 from rag_wright.util.devices import torch_device
 from rag_wright.ontology.pack_schema import KgVertexType, load_kg_schema
+from rag_wright.ontology.rules import PackRules, load_pack_rules
 from rag_wright.ontology.registry import EntityRegistry, RegistryRecord
 from rag_wright.store.arcadedb import SPAN_TYPE
 from rag_wright.store.seam import Store
@@ -124,5 +125,5 @@ __all__ = [
     "CapabilityInterface", "SkillRuntime",  # PS-38 (G23): the manifest's typed-interface and skill-runtime fields
     "workspace_embedder",  # PS-38 (G22): the workspace's query embedder, from its embedding profile
     # pack schema + concurrency
-    "KgVertexType", "load_kg_schema", "map_concurrent",
+    "KgVertexType", "load_kg_schema", "PackRules", "load_pack_rules", "map_concurrent",
 ]

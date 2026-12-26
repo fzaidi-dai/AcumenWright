@@ -85,8 +85,9 @@ from rag_wright.store.seam import NOT_NULL, Contains, KgEdge, KgNode, Range
 from rag_wright.api.invoke import (MAX_AGENT_DEPTH, AgentLimits, AgentResult, AgentTurn, ainvoke_agent, answer_as,
                                    aread_agent, ainvoke_function, ainvoke_model, ainvoke_subgraph,
                                    capability_index, invoke_model)
-from rag_wright.api.kg import (aspan_search, entities_by_name, kg_count, kg_delete, kg_edges, kg_read, kg_update,
-                               kg_write, span_positions, span_search)
+from rag_wright.api.kg import (aspan_search, check_records, entities_by_name, kg_count, kg_delete, kg_edges, kg_read,
+                               kg_update, kg_write, span_positions, span_search)
+from rag_wright.ontology.rules import RuleBreach, RuleCheck
 from rag_wright.capabilities.span_search import SpanHit
 from rag_wright.api.tracing import (finish_generation, flush_tracing, start_generation, trace_level, traced_item,
                                     traced_run, traced_step, tracing_on)
@@ -166,6 +167,8 @@ __all__ = [
     "LayoutItem", "LayoutKind", "Span", "SpanKind", "TaggedSpan", "Unit", "UnitExtraction", "IngestionContractError",
     "Segmenter", "SpanTagger", "UnitGrouper", "UnitRepresentative", "BoundaryDecider", "Extractor", "RecordWriter",
     "check_tiling", "check_units", "check_extraction",
+    # RC-1: records checked against the pack's SHACL rules before they are written
+    "check_records", "RuleBreach", "RuleCheck",
     # ING-4b: tuning + sources
     "IngestionTuning", "RecordTableRule", "IdentifierRule", "IngestSource", "TableMode",
     "build_ingestion", "default_chunk_discoverer", "BoundaryDiscoverer", "IngestionPipeline", "DocumentHook",
