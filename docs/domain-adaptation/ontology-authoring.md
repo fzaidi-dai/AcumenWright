@@ -23,6 +23,8 @@ ex:RelatesToEdgeDecl a eng:KgStructuralEdge ; eng:edgeName "RELATES_TO" .
 its properties and unique index) and edge type when absent.
 
 - **Declare every type your extractor writes.** Types are not created on write; a write to an undeclared type fails.
+- **Names** of types, properties and links are letters, digits and underscores, not starting with a digit. Words the
+  database reserves (`Batch`, `Schema`) are fine; any other name is refused before anything is created.
 - **A pack that gains a property** gets it on the existing database the next time a workspace opens. Nothing is
   altered or dropped: a changed property type, or a numeric type over values stored before it, is logged and left
   for you to migrate (a value that does not convert, `'195 GSM'` for a `DOUBLE`, fails its write and dead-letters

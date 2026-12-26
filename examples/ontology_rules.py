@@ -47,8 +47,8 @@ async def extract(unit, *, source_doc_id):
         values["strength"] = float(values["strength"])
     out.nodes.append(KgNode("TensileTest", "test_id", {"test_id": test, **values, **cite}))
     if batch:
-        out.nodes.append(KgNode("ProductionBatch", "batch_id", {"batch_id": batch, **cite}))
-        out.edges.append(KgEdge("OF_BATCH", "TensileTest", "test_id", test, "ProductionBatch", "batch_id", batch, {}))
+        out.nodes.append(KgNode("Batch", "batch_id", {"batch_id": batch, **cite}))
+        out.edges.append(KgEdge("OF_BATCH", "TensileTest", "test_id", test, "Batch", "batch_id", batch, {}))
     return out
 
 

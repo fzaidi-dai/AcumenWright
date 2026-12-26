@@ -14,6 +14,8 @@ One new dependency comes with the engine: `pyshacl` (Apache 2.0).
 | **`DocumentReport` has more fields**: `rule_breaches`, `undeclared_properties`, `removed`, `removed_passages`, `kept`, `rejected`, `not_removed`. | Code that reads the report with a model that refuses unknown fields. | Accept the new fields. |
 | **The workspace has one more type**, `GivenRecord`: what each document gave. | Code that lists or counts every type of the database. | Leave it out. |
 | **`kg_update` clears a field set to `None`.** Before, it changed nothing, though the docs said it did. | Code that passes `None` and relied on nothing happening. | Leave the field out instead. |
+| **The engine quotes every type, field and link name in the SQL it sends** (`` UPDATE `Clause` SET ... ``), so a pack may use a word the database reserves, such as `Batch`. | Tests of yours that compare the engine's SQL text. In RuleWright-reference 14 do, in `tests/capabilities/test_contract_kg_store.py` and `tests/store/`; we found none in TexWright or RuleWright. | Add the backticks to the expected text, or check what a read returns instead of the SQL. |
+| **A name in the pack that is not letters, digits and underscores is refused by name**, before anything is created. | Nobody we know of: such a name already failed, with a bare SQL error. | Rename it. |
 
 A product that drives `IngestionStages` itself, as RuleWright does, gets the rule check only by calling the new stages:
 `correct` and then `check` between `extract` and `write`, and `remove_outdated` once everything is written. What people

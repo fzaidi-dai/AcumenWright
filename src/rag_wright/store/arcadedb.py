@@ -212,8 +212,8 @@ def _kg_sql(value: object) -> str:
 
 # PS-53 (TexWright, 2026-10-21): filter VALUES were always escaped, but type and field NAMES went into the SQL raw, so a
 # caller-chosen field was injection (`where={"1=1 OR id": NOT_NULL}` returned every row). Every name a KG call puts into
-# SQL is checked here first; one that is not an identifier raises before any statement is built. A name is checked,
-# not quoted: the grammar is what every real caller uses, and a refusal says what was wrong.
+# SQL is checked here first; one that is not an identifier raises before any statement is built, and the refusal says
+# what was wrong. A checked name is then quoted (`_kg_name`), so one the SQL reserves works too.
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 _RECORD_ATTRS = frozenset({"@rid", "@type", "@in", "@out"})  # ArcadeDB's record attributes, readable like fields
 _FIELD = r"(?:[A-Za-z_][A-Za-z0-9_]*|@rid|@type|@in|@out)"
@@ -230,18 +230,20 @@ def _ident(name: object, what: str = "a field name", *, record_attrs: bool = Fal
 
 
 def _kg_order_by(spec: str) -> str:
-    """`field`, `field ASC|DESC`, or a comma list of them; anything else raises `ValueError`."""
+    """`field`, `field ASC|DESC`, or a comma list of them, as SQL; anything else raises `ValueError`."""
     if not isinstance(spec, str) or not all(_ORDER_TERM.match(term) for term in spec.split(",")):
         raise ValueError(f"order_by must be identifier [ASC|DESC] terms, comma-separated; got {spec!r}")
-    return spec
+    terms = [term.split() for term in spec.split(",")]
+    return ", ".join(" ".join([_kg_name(name), *direction]) for name, *direction in terms)
 
 
 def _kg_select_expr(expr: str) -> str:
-    """A `kg_edges` select expression: a field, optionally on `c.` / `e.` / `v.` / `inV().` / `outV().`."""
+    """A `kg_edges` select expression as SQL: a field, optionally on `c.` / `e.` / `v.` / `inV().` / `outV().`."""
     if not isinstance(expr, str) or not _SELECT_EXPR.match(expr):
         raise ValueError(f"a kg_edges select expression must be an identifier, optionally prefixed by c., e., v., "
                          f"inV(). or outV(); got {expr!r}")
-    return expr
+    owner, dot, name = expr.rpartition(".")
+    return owner + dot + _kg_name(name)
 
 
 def _kg_check_node(n: Any) -> None:
@@ -261,9 +263,9 @@ def _kg_check_edge(e: Any) -> None:
         _ident(k)
 
 
-def _kg_field(name: str) -> str:
-    """A checked filter field as SQL: quoted, so no field name reads as a function namespace (PS-68); a record
-    attribute (`@rid`, `@type`, ...) as it is."""
+def _kg_name(name: str) -> str:
+    """A checked type or field name as SQL: quoted, so none reads as a reserved word (`Batch`, PS-121) or a function
+    namespace (PS-68); a record attribute (`@rid`, `@type`, ...) as it is."""
     return name if name in _RECORD_ATTRS else f"`{name}`"
 
 
@@ -285,7 +287,7 @@ def _kg_where_terms(where: Optional[dict[str, object]],
         _ident(key_range[0])
     out: list[str] = []
     for name, value in (where or {}).items():
-        field = _kg_field(name)
+        field = _kg_name(name)
         if value is NOT_NULL:
             out.append(f"{field} IS NOT NULL")
         elif isinstance(value, Range):
@@ -308,8 +310,8 @@ def _kg_where_terms(where: Optional[dict[str, object]],
             out.append(f"{field} = {_kg_sql_value(value, types.get(name))}")
     if key_range is not None:
         f, lo, hi = key_range
-        out += [f"{_kg_field(f)} >= {_kg_sql_value(lo, types.get(f))}",
-                f"{_kg_field(f)} < {_kg_sql_value(hi, types.get(f))}"]
+        out += [f"{_kg_name(f)} >= {_kg_sql_value(lo, types.get(f))}",
+                f"{_kg_name(f)} < {_kg_sql_value(hi, types.get(f))}"]
     return out
 
 
@@ -621,7 +623,7 @@ class ArcadeDBStore:
         types = self.type_names() if types is None else types
         for edge in names:
             if edge not in types:
-                self._command(f"CREATE EDGE TYPE {edge}")
+                self._command(f"CREATE EDGE TYPE {_kg_name(_ident(edge, 'an edge type'))}")
 
     def ensure_pack_schema(self, pack_ttl: str) -> None:
         """ING-8a/8b (ADR-0067 P5b): create a domain PACK's declared schema from its own `.ttl`, idempotently -- the
@@ -633,13 +635,21 @@ class ArcadeDBStore:
         (those values are not converted; a re-ingest rewrites them, and fails the write of one that does not convert). Called by `ensure_schema` for a configured pack,
         and by a pack on use (a pack may then add edge types its `.ttl` does not declare with `ensure_edge_types`)."""
         vertex_types, structural_edges = load_kg_schema(pack_ttl)
+        for vt in vertex_types:  # every name before the first statement, so a bad one leaves nothing half made
+            _ident(vt.name, "a node type")
+            for pname, _ in vt.properties:
+                _ident(pname, f"a property of {vt.name}")
+            if vt.unique_index:
+                _ident(vt.unique_index, f"the unique index of {vt.name}")
+        for edge in structural_edges:
+            _ident(edge, "an edge type")
         self._ensured_packs = [*getattr(self, "_ensured_packs", []), pack_ttl]
         self._prop_types_cache = None  # re-derive the property encodings with this pack included
         types = self.type_names()
         for vt in vertex_types:
             existing: dict[str, str] = {}
             if vt.name not in types:
-                self._command(f"CREATE VERTEX TYPE {vt.name}")
+                self._command(f"CREATE VERTEX TYPE {_kg_name(vt.name)}")
             else:
                 existing = self._declared_property_types(vt.name)
             for pname, ptype in vt.properties:
@@ -656,7 +666,7 @@ class ArcadeDBStore:
         indexes = self.index_names()
         for vt in vertex_types:
             if vt.unique_index and f"{vt.name}[{vt.unique_index}]" not in indexes:
-                self._command(f"CREATE INDEX ON {vt.name} ({vt.unique_index}) UNIQUE")
+                self._command(f"CREATE INDEX ON {_kg_name(vt.name)} ({_kg_name(vt.unique_index)}) UNIQUE")
 
     def type_names(self) -> set[str]:
         return {row["name"] for row in self._query("SELECT name FROM schema:types")}
@@ -672,11 +682,11 @@ class ArcadeDBStore:
         `ptype` (PS-67). The refusal is logged and the property left undeclared; the next `ensure_pack_schema`
         declares it once a re-ingest has rewritten the values."""
         try:
-            self._command(f"CREATE PROPERTY {type_name}.{pname} {ptype}")
+            self._command(f"CREATE PROPERTY {_kg_name(type_name)}.{_kg_name(pname)} {ptype}")
         except Exception as exc:  # noqa: BLE001 - only the refusal over non-conforming records is absorbed
             if "Cannot create property" not in str(exc) or "violates it" not in str(exc):
                 raise
-            n = self._query(f"SELECT count(*) AS n FROM {type_name} WHERE {pname} IS NOT NULL")[0]["n"]
+            n = self.kg_count(type_name, where={pname: NOT_NULL})
             _log.warning("%s.%s is not declared %s: ArcadeDB refuses the declaration because some of the %d existing "
                          "record(s) holding a value hold one that is not a %s; a re-ingest rewrites them, and the "
                          "property is declared on the next ensure_pack_schema", type_name, pname, ptype, n, ptype)
@@ -684,7 +694,7 @@ class ArcadeDBStore:
         return True
 
     def _warn_unconverted_values(self, type_name: str, pname: str, ptype: str) -> None:
-        n = self._query(f"SELECT count(*) AS n FROM {type_name} WHERE {pname} IS NOT NULL")[0]["n"]
+        n = self.kg_count(type_name, where={pname: NOT_NULL})
         if n:
             _log.warning("%s.%s is now declared %s; %d existing record(s) already held a value, which is not "
                          "converted (a re-ingest rewrites them as %s; a value that is not one fails its write)",
@@ -790,17 +800,19 @@ class ArcadeDBStore:
             _ident(f, record_attrs=True)
         if distinct:
             _ident(distinct)
-        if order_by:
-            _kg_order_by(order_by)
+        order = _kg_order_by(order_by) if order_by else ""
         clauses = _kg_where_terms(where, key_range, self._property_types(node_type))
         if clauses is None:
             return []
-        proj = f"DISTINCT({distinct}) AS {distinct}" if distinct else (", ".join(fields) if fields else "*")
-        sql = f"SELECT {proj} FROM {node_type}"
+        if distinct:
+            proj = f"DISTINCT({_kg_name(distinct)}) AS {_kg_name(distinct)}"
+        else:
+            proj = ", ".join(map(_kg_name, fields)) if fields else "*"
+        sql = f"SELECT {proj} FROM {_kg_name(node_type)}"
         if clauses:
             sql += " WHERE " + " AND ".join(clauses)
-        if order_by:
-            sql += f" ORDER BY {order_by}"
+        if order:
+            sql += f" ORDER BY {order}"
         if limit is not None:
             sql += f" LIMIT {int(limit)}"
         # PS-13: projecting a list field makes ArcadeDB add an `@props` type hint to each row; it is not data
@@ -825,19 +837,17 @@ class ArcadeDBStore:
             _ident(from_type, "a node type")
         if edge_type:
             _ident(edge_type, "an edge type")
-        for alias, expr in select.items():
-            _ident(alias, "a select alias")
-            _kg_select_expr(expr)
+        returns = ", ".join(f"{_kg_select_expr(expr)} AS {_kg_name(_ident(alias, 'a select alias'))}"
+                            for alias, expr in select.items())
         c_terms = _kg_where_terms(where, key_range, self._property_types(from_type) if from_type else None)
         e_terms, v_terms = _kg_where_terms(edge_where), _kg_where_terms(target_where)
         if c_terms is None or e_terms is None or v_terms is None:
             return []
-        returns = ", ".join(f"{expr} AS {alias}" for alias, expr in select.items())
 
         if not (where or key_range is not None):  # --- edge-scan idiom ---
             if not edge_type:
                 raise ValueError("kg_edges edge-scan needs an edge_type (no start selector given)")
-            sql = f"SELECT {returns} FROM {edge_type}"
+            sql = f"SELECT {returns} FROM {_kg_name(edge_type)}"
             if e_terms:
                 sql += " WHERE " + " AND ".join(e_terms)
             return self._query(sql)
@@ -856,7 +866,7 @@ class ArcadeDBStore:
         def _blk(body: str, term_list: list[str]) -> str:
             return "{" + body + (f", where: ({' AND '.join(term_list)})" if term_list else "") + "}"
 
-        c_blk = _blk(f"type: {from_type}, as: c", c_terms)
+        c_blk = _blk(f"type: {_kg_name(from_type)}, as: c", c_terms)
         e_blk = _blk("as: e", e_terms)
         v_blk = _blk("as: v", v_terms)
         return self._query(f"MATCH {c_blk}.{edge_step}{e_blk}.{far_step}{v_blk} RETURN {returns}")
@@ -868,7 +878,8 @@ class ArcadeDBStore:
         terms = _kg_where_terms(where, key_range, self._property_types(type_name))
         if terms is None:
             return 0
-        rows = self._query(f"SELECT count(*) AS n FROM {type_name}" + (" WHERE " + " AND ".join(terms) if terms else ""))
+        rows = self._query(f"SELECT count(*) AS n FROM {_kg_name(type_name)}"
+                           + (" WHERE " + " AND ".join(terms) if terms else ""))
         return int(rows[0]["n"]) if rows else 0
 
     def _type_kind(self, type_name: str) -> str:
@@ -885,7 +896,7 @@ class ArcadeDBStore:
         terms = _kg_where_terms(where, key_range, self._property_types(type_name))
         if terms is None:
             return 0
-        sql = f"DELETE FROM {type_name}" + (" WHERE " + " AND ".join(terms) if terms else "")
+        sql = f"DELETE FROM {_kg_name(type_name)}" + (" WHERE " + " AND ".join(terms) if terms else "")
         if self._type_kind(type_name) == "edge":
             sql += " UNSAFE"
         return _kg_changed_count(self._command(sql))
@@ -904,11 +915,11 @@ class ArcadeDBStore:
         terms = _kg_where_terms(where, key_range, types)
         if terms is None:
             return 0
-        enc = {k: _kg_encode(v, types.get(k)) for k, v in set.items()}
+        enc = {_kg_name(k): _kg_encode(v, types.get(k)) for k, v in set.items()}
         # `<> null` is never true, so clearing a field asks whether it holds anything
-        differs = " OR ".join(f"{k} IS NOT NULL" if set[k] is None else f"{k} IS NULL OR {k} <> {v}"
+        differs = " OR ".join(f"{k} IS NOT NULL" if v == "null" else f"{k} IS NULL OR {k} <> {v}"
                               for k, v in enc.items())
-        sql = (f"UPDATE {type_name} SET " + ", ".join(f"{k} = {v}" for k, v in enc.items())
+        sql = (f"UPDATE {_kg_name(type_name)} SET " + ", ".join(f"{k} = {v}" for k, v in enc.items())
                + " WHERE " + " AND ".join([*terms, f"({differs})"]))
         return _kg_changed_count(self._command(sql))
 
@@ -939,23 +950,23 @@ class ArcadeDBStore:
         statements: list[str] = []
         for n in nodes:
             types = self._property_types(n.type)
-            sets = ", ".join(f"{k} = {_kg_encode(v, types.get(k))}" for k, v in n.props.items())
+            sets = ", ".join(f"{_kg_name(k)} = {_kg_encode(v, types.get(k))}" for k, v in n.props.items())
             key_sql = _kg_encode(n.props[n.key_field], types.get(n.key_field))
-            statements.append(f"UPDATE {n.type} SET {sets} UPSERT WHERE {n.key_field} = {key_sql}")
+            statements.append(f"UPDATE {_kg_name(n.type)} SET {sets} UPSERT WHERE {_kg_name(n.key_field)} = {key_sql}")
         if ensure_edges:
             edges = list({(e.type, e.from_type, e.from_key_field, e.from_key, e.to_type, e.to_key_field, e.to_key): e
                           for e in edges}.values())
         for e in edges:
-            props = ", ".join(f"{k} = {_kg_sql(v)}" for k, v in e.props.items())
+            props = ", ".join(f"{_kg_name(k)} = {_kg_sql(v)}" for k, v in e.props.items())
             if ensure_edges and props:
                 statements.append(
-                    f"UPDATE (SELECT FROM (SELECT expand(outE('{e.type}')) FROM {e.from_type}"
-                    f" WHERE {e.from_key_field} = {_kg_sql(e.from_key)})"
-                    f" WHERE inV().{e.to_key_field} = {_kg_sql(e.to_key)}) SET {props}")
+                    f"UPDATE (SELECT FROM (SELECT expand(outE('{e.type}')) FROM {_kg_name(e.from_type)}"
+                    f" WHERE {_kg_name(e.from_key_field)} = {_kg_sql(e.from_key)})"
+                    f" WHERE inV().{_kg_name(e.to_key_field)} = {_kg_sql(e.to_key)}) SET {props}")
             stmt = (
-                f"CREATE EDGE {e.type}"
-                f" FROM (SELECT FROM {e.from_type} WHERE {e.from_key_field} = {_kg_sql(e.from_key)})"
-                f" TO (SELECT FROM {e.to_type} WHERE {e.to_key_field} = {_kg_sql(e.to_key)})")
+                f"CREATE EDGE {_kg_name(e.type)}"
+                f" FROM (SELECT FROM {_kg_name(e.from_type)} WHERE {_kg_name(e.from_key_field)} = {_kg_sql(e.from_key)})"
+                f" TO (SELECT FROM {_kg_name(e.to_type)} WHERE {_kg_name(e.to_key_field)} = {_kg_sql(e.to_key)})")
             if ensure_edges:
                 stmt += " IF NOT EXISTS"
             if props:
@@ -976,17 +987,17 @@ class ArcadeDBStore:
             _kg_check_edge(e)
         created = 0
         for e in edges:
-            where = (f" WHERE outV().{e.from_key_field} = {_kg_sql(e.from_key)}"
-                     f" AND inV().{e.to_key_field} = {_kg_sql(e.to_key)}")
-            rows = self._query(f"SELECT count(*) AS c FROM {e.type}{where}")
-            props = ", ".join(f"{k} = {_kg_sql(v)}" for k, v in e.props.items())
+            where = (f" WHERE outV().{_kg_name(e.from_key_field)} = {_kg_sql(e.from_key)}"
+                     f" AND inV().{_kg_name(e.to_key_field)} = {_kg_sql(e.to_key)}")
+            rows = self._query(f"SELECT count(*) AS c FROM {_kg_name(e.type)}{where}")
+            props = ", ".join(f"{_kg_name(k)} = {_kg_sql(v)}" for k, v in e.props.items())
             if rows and (rows[0].get("c") or 0) > 0:
                 if props:
-                    self._command(f"UPDATE {e.type} SET {props}{where}")
+                    self._command(f"UPDATE {_kg_name(e.type)} SET {props}{where}")
                 continue
-            stmt = (f"CREATE EDGE {e.type}"
-                    f" FROM (SELECT FROM {e.from_type} WHERE {e.from_key_field} = {_kg_sql(e.from_key)})"
-                    f" TO (SELECT FROM {e.to_type} WHERE {e.to_key_field} = {_kg_sql(e.to_key)})")
+            stmt = (f"CREATE EDGE {_kg_name(e.type)}"
+                    f" FROM (SELECT FROM {_kg_name(e.from_type)} WHERE {_kg_name(e.from_key_field)} = {_kg_sql(e.from_key)})"
+                    f" TO (SELECT FROM {_kg_name(e.to_type)} WHERE {_kg_name(e.to_key_field)} = {_kg_sql(e.to_key)})")
             self._command(stmt + (f" SET {props}" if props else ""))
             created += 1
         return created

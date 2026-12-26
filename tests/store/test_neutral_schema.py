@@ -26,7 +26,7 @@ def _recording(pack_ttl=None):
 
 
 def _created(cmds):
-    return {c.split()[3] for c in cmds if c.startswith(("CREATE VERTEX TYPE", "CREATE EDGE TYPE"))}
+    return {c.split()[3].strip("`") for c in cmds if c.startswith(("CREATE VERTEX TYPE", "CREATE EDGE TYPE"))}
 
 
 def test_the_default_schema_is_only_the_engine_types():
@@ -40,7 +40,7 @@ def test_a_configured_pack_adds_only_its_own_types():
     store.ensure_schema()
     created = _created(cmds)
     assert {"Incident", "System", "AFFECTS"} <= created and not created & _CONTRACT_TYPES
-    assert "CREATE INDEX ON Incident (incident_id) UNIQUE" in cmds
+    assert "CREATE INDEX ON `Incident` (`incident_id`) UNIQUE" in cmds
 
 
 def test_known_document_ids_are_the_ingested_document_nodes():

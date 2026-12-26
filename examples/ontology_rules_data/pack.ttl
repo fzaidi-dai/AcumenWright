@@ -6,7 +6,7 @@
 lab:Test a eng:KgVertexType ; eng:vertexName "TensileTest" ; eng:uniqueIndexOn "test_id" ;
     eng:kgProperty "test_id:STRING", "strength:DOUBLE", "unit:STRING", "operator:STRING", "span_id:STRING",
                    "confidence:STRING" .
-lab:Batch a eng:KgVertexType ; eng:vertexName "ProductionBatch" ; eng:uniqueIndexOn "batch_id" ;
+lab:Batch a eng:KgVertexType ; eng:vertexName "Batch" ; eng:uniqueIndexOn "batch_id" ;
     eng:kgProperty "batch_id:STRING", "span_id:STRING", "confidence:STRING" .
 lab:OF_BATCH a eng:KgStructuralEdge ; eng:edgeName "OF_BATCH" .
 

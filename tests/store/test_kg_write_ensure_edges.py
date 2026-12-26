@@ -40,10 +40,10 @@ def test_an_ensured_edge_is_created_only_if_absent_and_its_props_updated_first()
     s.kg_write([], [_edge(w=1)], ensure_edges=True)
     (txn,) = s._db.txns
     assert txn == [
-        "UPDATE (SELECT FROM (SELECT expand(outE('HasChild')) FROM Parent WHERE parent_key = 'p1')"
-        " WHERE inV().child_key = 'c1') SET w = 1",
-        "CREATE EDGE HasChild FROM (SELECT FROM Parent WHERE parent_key = 'p1')"
-        " TO (SELECT FROM Child WHERE child_key = 'c1') IF NOT EXISTS SET w = 1"]
+        "UPDATE (SELECT FROM (SELECT expand(outE('HasChild')) FROM `Parent` WHERE `parent_key` = 'p1')"
+        " WHERE inV().`child_key` = 'c1') SET `w` = 1",
+        "CREATE EDGE `HasChild` FROM (SELECT FROM `Parent` WHERE `parent_key` = 'p1')"
+        " TO (SELECT FROM `Child` WHERE `child_key` = 'c1') IF NOT EXISTS SET `w` = 1"]
 
 
 def test_the_same_edge_twice_in_one_call_is_written_once_with_the_last_props():
@@ -51,14 +51,14 @@ def test_the_same_edge_twice_in_one_call_is_written_once_with_the_last_props():
     s.kg_write([], [_edge(w=1), _edge("c2"), _edge(w=2)], ensure_edges=True)
     (txn,) = s._db.txns
     creates = [x for x in txn if x.startswith("CREATE EDGE")]
-    assert len(creates) == 2 and creates[0].endswith("SET w = 2") and "'c2'" in creates[1]
+    assert len(creates) == 2 and creates[0].endswith("SET `w` = 2") and "'c2'" in creates[1]
 
 
 def test_an_ensured_edge_without_props_needs_no_update():
     s = _store()
     s.kg_write([], [_edge()], ensure_edges=True)
-    assert s._db.txns == [["CREATE EDGE HasChild FROM (SELECT FROM Parent WHERE parent_key = 'p1')"
-                           " TO (SELECT FROM Child WHERE child_key = 'c1') IF NOT EXISTS"]]
+    assert s._db.txns == [["CREATE EDGE `HasChild` FROM (SELECT FROM `Parent` WHERE `parent_key` = 'p1')"
+                           " TO (SELECT FROM `Child` WHERE `child_key` = 'c1') IF NOT EXISTS"]]
 
 
 def test_without_the_flag_kg_write_still_creates_every_edge():

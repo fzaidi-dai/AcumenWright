@@ -35,7 +35,7 @@ def test_kg_write_node_upsert_strings_in_prop_order():
     s = _store({"Clause": {"clause_id": "STRING", "function": "STRING"}})
     s.kg_write([KgNode("Clause", "clause_id", {"clause_id": "c1", "function": "cap_on_liability"})])
     assert s._db.txns == [
-        ["UPDATE Clause SET clause_id = 'c1', function = 'cap_on_liability' UPSERT WHERE clause_id = 'c1'"]]
+        ["UPDATE `Clause` SET `clause_id` = 'c1', `function` = 'cap_on_liability' UPSERT WHERE `clause_id` = 'c1'"]]
 
 
 def test_kg_write_encodes_array_vs_json_string_by_declared_type():
@@ -44,23 +44,23 @@ def test_kg_write_encodes_array_vs_json_string_by_declared_type():
     s.kg_write([KgNode("Requirement", "requirement_id",
                        {"requirement_id": "r1", "pages": [1, 2, 3], "bbox": [0.1, 0.2, 0.3, 0.4]})])
     stmt = s._db.txns[0][0]
-    assert "pages = [1,2,3]" in stmt                       # native integer array
-    assert "bbox = '[0.1, 0.2, 0.3, 0.4]'" in stmt         # json.dumps(...) as a quoted STRING literal
+    assert "`pages` = [1,2,3]" in stmt                       # native integer array
+    assert "`bbox` = '[0.1, 0.2, 0.3, 0.4]'" in stmt         # json.dumps(...) as a quoted STRING literal
 
 
 def test_kg_write_string_field_quotes_a_plain_string():
     s = _store({"Contract": {"contract_id": "STRING", "parties_json": "STRING"}})
     s.kg_write([KgNode("Contract", "contract_id", {"contract_id": "c1", "parties_json": ["Acme", "Beta"]})])
-    assert "parties_json = '[\"Acme\", \"Beta\"]'" in s._db.txns[0][0]  # list under a STRING column -> JSON string
+    assert "`parties_json` = '[\"Acme\", \"Beta\"]'" in s._db.txns[0][0]  # list under a STRING column -> JSON string
 
 
 def test_kg_write_integer_and_null():
     s = _store({"Contract": {"contract_id": "STRING", "page_count": "INTEGER"}})
     s.kg_write([KgNode("Contract", "contract_id", {"contract_id": "c1", "page_count": None})])
-    assert "page_count = null" in s._db.txns[0][0]
+    assert "`page_count` = null" in s._db.txns[0][0]
     s2 = _store({"Contract": {"contract_id": "STRING", "page_count": "INTEGER"}})
     s2.kg_write([KgNode("Contract", "contract_id", {"contract_id": "c1", "page_count": 7})])
-    assert "page_count = 7" in s2._db.txns[0][0]
+    assert "`page_count` = 7" in s2._db.txns[0][0]
 
 
 def test_kg_write_edge_create_with_type_driven_props_in_order():
@@ -68,17 +68,17 @@ def test_kg_write_edge_create_with_type_driven_props_in_order():
     s.kg_write([], [KgEdge("Caps", "Clause", "clause_id", "c1", "PropertyValue", "value_key", "cap_basis:fees",
                            {"dimension": "cap_basis", "confidence": "EXTRACTED"})])
     assert s._db.txns[0] == [
-        "CREATE EDGE Caps FROM (SELECT FROM Clause WHERE clause_id = 'c1')"
-        " TO (SELECT FROM PropertyValue WHERE value_key = 'cap_basis:fees')"
-        " SET dimension = 'cap_basis', confidence = 'EXTRACTED'"]
+        "CREATE EDGE `Caps` FROM (SELECT FROM `Clause` WHERE `clause_id` = 'c1')"
+        " TO (SELECT FROM `PropertyValue` WHERE `value_key` = 'cap_basis:fees')"
+        " SET `dimension` = 'cap_basis', `confidence` = 'EXTRACTED'"]
 
 
 def test_kg_write_edge_without_props_has_no_set_clause():
     s = _store()
     s.kg_write([], [KgEdge("Mentions", "Chunk", "chunk_id", "k1", "Entity", "entity_id", "e1", {})])
     assert s._db.txns[0] == [
-        "CREATE EDGE Mentions FROM (SELECT FROM Chunk WHERE chunk_id = 'k1')"
-        " TO (SELECT FROM Entity WHERE entity_id = 'e1')"]
+        "CREATE EDGE `Mentions` FROM (SELECT FROM `Chunk` WHERE `chunk_id` = 'k1')"
+        " TO (SELECT FROM `Entity` WHERE `entity_id` = 'e1')"]
 
 
 def test_kg_write_one_transaction_nodes_before_edges():
@@ -89,8 +89,8 @@ def test_kg_write_one_transaction_nodes_before_edges():
         [KgEdge("Caps", "Clause", "clause_id", "c1", "PropertyValue", "value_key", "d:v", {})])
     assert len(s._db.txns) == 1
     stmts = s._db.txns[0]
-    assert stmts[0].startswith("UPDATE Clause") and stmts[1].startswith("UPDATE PropertyValue")
-    assert stmts[2].startswith("CREATE EDGE Caps")
+    assert stmts[0].startswith("UPDATE `Clause`") and stmts[1].startswith("UPDATE `PropertyValue`")
+    assert stmts[2].startswith("CREATE EDGE `Caps`")
 
 
 def test_kg_write_empty_is_a_noop():

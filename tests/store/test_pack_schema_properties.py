@@ -50,10 +50,10 @@ def test_a_property_a_pack_gains_is_declared_on_an_existing_type(tmp_path, caplo
         run = s._command
         s._command = lambda sql: (cmds.append(sql), run(sql))[1]
         s.ensure_pack_schema(v2)
-        assert cmds == ["CREATE PROPERTY Rec.weight DOUBLE"]  # still refused: only the undeclared one is tried
+        assert cmds == ["CREATE PROPERTY `Rec`.`weight` DOUBLE"]  # still refused: only the undeclared one is tried
         assert "weight" not in _declared(s, "Rec")
 
-        run("UPDATE Rec SET weight = 195.0d WHERE rec_id = 'r1'")  # what a re-ingest under the v2 pack writes
+        run("UPDATE `Rec` SET `weight` = 195.0d WHERE `rec_id` = 'r1'")  # what a re-ingest under the v2 pack writes
         s.ensure_pack_schema(v2)
         assert _declared(s, "Rec")["weight"] == "DOUBLE"
         cmds.clear()
