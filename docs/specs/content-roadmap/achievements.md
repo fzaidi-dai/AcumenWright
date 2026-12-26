@@ -1,7 +1,7 @@
 # What we have built and learned, as of 0.26.0
 
 2026-12-26. The source list for our articles and explainer videos. It says what exists, what we decided and why, what we
-measured, and what did not work. Choosing the topics and their order is the next step, and uses the numbers below.
+measured, and what did not work. The topics and their order are in `topics.md`, and use the numbers below.
 
 **How to read it.** Each item has a number. **★** marks a strong story: we have our own measurement, a failure we can show,
 or a demo that runs. Every figure comes from the source named beside it, and most were measured once on one project, so an
@@ -225,9 +225,9 @@ Good material for honest articles, since few teams publish it.
 
 # Part C. Before we publish
 
-1. **Two products are named in the figures.** 13.4, 15.2, 15.4 and 16.5 were measured in TexWright; 13.5, 13.6, 14.1 to 14.3
-   and 14.5 come from the contracts work. Decide whether to name them or say "a product built on the engine". Client documents and
-   names are never used.
+1. **Do not name the two products.** 13.4, 15.2, 15.4 and 16.5 were measured in TexWright; 13.5, 13.6, 14.1 to 14.3
+   and 14.5 come from the contracts work. Published pieces say "a product built on the engine" (decided 2026-12-26; it may
+   change later). Client documents and names are never used.
 2. **We have no current comparison of answers with and without the knowledge graph.** An article on what the graph is worth
    needs one, or must stay with examples of questions that only a graph answers. How to compare them is to be agreed when we
    come to that article.
