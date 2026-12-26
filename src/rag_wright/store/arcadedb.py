@@ -552,7 +552,8 @@ class ArcadeDBStore:
                 self._command(f"CREATE PROPERTY {DOCUMENT_TYPE}.{prop} STRING")
         if GIVEN_TYPE not in types:
             self._command(f"CREATE VERTEX TYPE {GIVEN_TYPE}")
-            for prop in ("given_key", "document_id", "version", "kind", "subject", "thing", "properties"):
+            for prop in ("given_key", "document_id", "version", "kind", "subject", "thing", "properties",
+                         "correction"):
                 self._command(f"CREATE PROPERTY {GIVEN_TYPE}.{prop} STRING")
         if FLAG_TYPE not in types:
             self._command(f"CREATE VERTEX TYPE {FLAG_TYPE}")

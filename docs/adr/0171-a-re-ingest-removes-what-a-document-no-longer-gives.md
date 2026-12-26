@@ -1,6 +1,6 @@
 # ADR-0171: A re-ingest removes what a document no longer gives
 
-**Status:** accepted (RI-1, RI-2; `docs/specs/ontology-rules/reingest.md`) · **Date:** 2026-12-26 ·
+**Status:** accepted (RI-1 to RI-3; `docs/specs/ontology-rules/reingest.md`) · **Date:** 2026-12-26 ·
 **Builds on:** ADR-0124, ADR-0142, ADR-0170
 
 ## Context
@@ -37,6 +37,15 @@ document also gives the record, and deleting by citation could lose what that do
     types no list holds, it asks for them before touching anything.
 11. **The ontology review queue follows** (RI-2): pending entries lose quotes from removed passages and go once no
     document supports them; a document still supports a term it names. Decided entries stay.
+12. **A person's correction is an entry on the same lists** (RI-3), under a name no document can have, so every question
+    about who gives a record or a value already finds it. The product records one with `correct_record`; the engine
+    cannot tell a correction from any other write. It holds who, when, the value before, and what each document said
+    since, so it can be shown and undone.
+13. **A corrected value takes the document's place before the rule check**, so the rules judge what will be stored. It is
+    set once more after the write, which covers a correction made while a document is being read and a product's own
+    writer. This holds with or without `remove_outdated`.
+14. **A corrected record no document gives any more stays whole**, with its links and the records they lead to. It loses
+    its citation, since the passage is gone.
 
 ## Consequences
 
@@ -49,6 +58,10 @@ document also gives the record, and deleting by citation could lose what that do
 - The document id decides what is a new version of what. Two sources of one run with the same id remove nothing. In
   separate runs the later one replaces the earlier, so a product whose file names repeat sets `IngestSource(doc_id=...)`.
 - A run removes nothing of a document once a newer reading of it has started.
+- A correction is refused when it breaks a rule of the pack or changes `span_id`: every later ingest would refuse the
+  first, and the second would cite text the record did not come from.
+- When a workspace has no corrections, looking for them costs a document 6 ms. With 100 of them on a document of 2,000
+  records it took 0.1 s.
 - Taking out a document that shares 2,000 records with another took 4.2 s, about 2 ms a record.
 - Two documents from before the lists that gave the same record: it cites only the last, so it goes when that one drops
   it, unless a record of the other is linked to it. Ingesting the other again brings it back.

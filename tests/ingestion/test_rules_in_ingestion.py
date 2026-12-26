@@ -156,7 +156,7 @@ def test_a_document_whose_write_fails_still_reports_what_broke(tmp_path):
 def test_a_last_check_that_fails_is_reported_and_loses_nothing_already_written(tmp_path):
     class _DownLater(_Store):
         def kg_read(self, node_type, **_kw):
-            if self.nodes:  # the document's records are written; only the last check is left
+            if self.nodes and node_type != "GivenRecord":  # the document's records are written; only the last check is left
                 raise RuntimeError("the database is down")
             return []
 

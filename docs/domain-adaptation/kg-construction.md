@@ -115,7 +115,7 @@ document also gave stays, and its values and citation go back to what that docum
 | Field | What it tells you |
 |---|---|
 | `removed`, `removed_passages` | what was taken out of the graph and the index |
-| `kept` | what the document no longer gives and stayed, each with the reason: another document gave it (`document` names it), a record of another document is linked to it, its value was changed since, or your own code wrote it and it cites a removed passage |
+| `kept` | what the document no longer gives and stayed, each with the reason: another document gave it (`document` names it), a record of another document is linked to it, its value was changed since, a person corrected it (`document_says` holds the document's own values), or your own code wrote it and it cites a removed passage |
 | `not_removed` | why nothing was removed: the new version was not read completely (a page, passage or table row was lost, or it gave no text or no record) |
 
 This is on with the engine's writer. With your own `writer`, pass `build_ingestion(..., remove_outdated=True)` if it
@@ -138,6 +138,24 @@ report = remove_document(ws, "report_pdf")   # report.removed, report.kept
 
 What another document also gave stays, as above. For a document from before the lists it may ask for `record_types`, the
 types your ingestion writes, and touches nothing until you give them. The parsed copy in your `cache_dir` stays.
+
+**What a person corrected stays.** When someone fixes a value in your product, record it with `correct_record` instead of
+writing it with `kg_update`; the engine cannot tell a plain write from an old value.
+
+```python
+from rag_wright.api import KgNode, correct_record, corrections, undo_correction
+
+record = KgNode("Reading", "reading_id", {"reading_id": "r1", "value": 412.0})   # the key, and only what to set
+correct_record(ws, record, by="lab lead", note="read off the gauge")
+corrections(ws, "Reading", "r1")   # who, when, the value before, and what each document says
+undo_correction(ws, record)        # back to what the documents say now
+```
+
+No later ingest overwrites that value or removes the record; the record's other values go on following its documents. A
+value of `None` says there is none. A `KgEdge` corrects a link's values, and keeps the link and both its ends. If no
+document gives the record any more, it stays without its citation until you undo the correction. A correction that breaks a rule of your pack is
+refused. The citation shows what the document said, so show the correction beside it. This works with your own `writer`
+too.
 
 **The ontology review queue follows.** Entries still waiting for a decision lose the quotes from removed passages, and an
 entry goes once no document supports it. Decided entries stay.

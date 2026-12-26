@@ -14,6 +14,9 @@ class _Store:
     def __init__(self) -> None:
         self.calls: list[dict] = []
 
+    def kg_read(self, node_type, **_kw):
+        return []
+
     def kg_write(self, nodes, edges=(), *, ensure_edges=False):
         self.calls.append({"nodes": list(nodes), "edges": list(edges), "ensure_edges": ensure_edges})
 

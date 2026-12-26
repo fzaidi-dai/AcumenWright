@@ -227,6 +227,10 @@ category.
   own `writer` this is off**: pass `remove_outdated=True` if the writer stores the records and links it is handed under
   their own types and keys; if it derives others from them, clean those up yourself. An extractor that misses a fact it
   found before, in unchanged text, also removes it, so cache or repeat an unreliable extraction.
+- **A person's corrections.** When your product lets someone fix a value, record it with `correct_record(ws, record,
+  by=...)`, never a plain `kg_update` or `kg_write`: the next ingest would put the document's value back. It then
+  survives every re-ingest, with your own `writer` too. Show `corrections(ws, type, key)` beside the record's citation,
+  since the cited passage says what the document said, and offer `undo_correction`.
 
 ## 6. Verify (definition of done)
 

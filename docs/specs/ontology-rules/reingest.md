@@ -1,6 +1,6 @@
 # Re-ingesting a changed document: what is removed (RC-2b)
 
-**Status:** approved 2026-12-26, with the three recommended decisions. RI-1 done 2026-12-27. RI-2 done 2026-12-27. Implements SPEC FR-I.5 (idempotent) and FR-Q.6 (no
+**Status:** approved 2026-12-26, with the three recommended decisions. RI-1 done 2026-12-27. RI-2 done 2026-12-27. RI-3 done 2026-12-27. Implements SPEC FR-I.5 (idempotent) and FR-Q.6 (no
 claim without a citation).
 
 ## The problem
