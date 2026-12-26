@@ -47,8 +47,8 @@ optional `impl_ref`, and more) and registered under a canonical slug. A develope
 
 (The ARD format also defines a `dagster_asset` kind; the engine uses none.)
 
-The engine's catalog holds eleven canonical slugs (`canonical_capability_slugs()`); seven carry a manifest and are
-offered by `engine_capabilities()`:
+The engine's catalog holds these canonical slugs (`canonical_capability_slugs()`); those with a manifest are offered by
+`engine_capabilities()`:
 
 | slug | kind | what it does | manifest |
 |---|---|---|---|
@@ -59,10 +59,14 @@ offered by `engine_capabilities()`:
 | `rlm_synthesis` | agent_skill | recursive synthesis over candidate chunks | yes |
 | `span_relevance_judgment` | agent_skill | a per-span relevance verdict (`ajudge_spans`) | yes |
 | `jev_decision` | model | a typed decision from the decision model (ADR-0119) | yes |
+| `ontology_registry_derivation` | subgraph | proposes the terms a pack lacks, from documents, a database schema or an OKF bundle, each with its quote ([guide](domain-adaptation/ontology-derivation.md), ADR-0163) | yes |
+| `ontology_flags` | subgraph | lists the review queue: terms the documents use that the pack does not cover | yes |
+| `ontology_flag` | subgraph | puts a term the pack lacks into that queue | yes |
+| `ontology_question_coverage` | subgraph | says how much of a user's question the pack covers, and queues what it lacks | yes |
+| `ontology_term_update` | subgraph | applies a reviewer's decision on one queued term | yes |
 | `graph_extraction` | subgraph | the fan-out over a pack's extractors (`build_graph_extraction`) | no: composed by import |
 | `entity_disambiguation` | function | normalize, reject and cluster entity mentions (ADR-0151) | no: composed by import |
 | `entity_resolution` | function | link clusters to the registry, closed-world | no: composed by import |
-| `ontology_registry_derivation` | reserved | planned: derive an ontology for a domain that has none ready-made (SPEC FR-C.8) | no: not built yet |
 
 Parsing, embedding, search, reranking and graph reads are not capabilities: they are public functions a product
 calls directly (ADR-0118).

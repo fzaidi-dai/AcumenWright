@@ -86,9 +86,9 @@ Decisions API (ADR-0119, ADR-0147). Releases: release-please to PyPI (ADR-0123).
 ### FR-C. Capability catalog
 
 A capability is a registered unit with a kind (ADR-0117). The engine's catalog (`capabilities/registry.py`) holds
-eleven canonical slugs; seven have an ARD manifest and are published with `engine_capabilities()`. The runtime
-catalog starts empty: a product registers what it uses (`register_capability`, `load_pack`, ADR-0118). Only subgraph
-and model capabilities are invokable by name (ADR-0156). URNs embed the slug (`urn:air:dreamai.io:rag_wright:<slug>`).
+its canonical slugs; those with an ARD manifest are published with `engine_capabilities()`. The runtime
+catalog starts empty: a product registers what it uses (`register_capability`, `load_pack`, ADR-0118). Only subgraph,
+model and agent capabilities are invokable by name (ADR-0156, ADR-0161). URNs embed the slug (`urn:air:dreamai.io:rag_wright:<slug>`).
 Core functions that every product calls directly (parsing, embedding, search, reranking, graph reads) are public API
 functions, not slugs (ADR-0118).
 

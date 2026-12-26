@@ -182,7 +182,7 @@ Override one role with `RAG_MODEL_<ROLE>`, every role with `RAG_MODEL_ALL`; a wo
 
 - **The capability registry** (`capabilities/registry.py`, `capabilities/manifests.py`): each capability is registered
   under a canonical slug and carries an ARD manifest (`urn:air:…`) for discovery (ADR-0003; ARD is a standing
-  commitment, GraphWright is parked). The engine's eleven slugs are listed in
+  commitment, GraphWright is parked). The engine's slugs are listed in
   [`concepts.md`](concepts.md#capabilities-and-ard--the-unit-of-work); a pack adds its own with
   `register_canonical_slugs`.
 - **The entity registry** (`ontology/registry.py`): the domain-neutral `EntityRegistry` that entity resolution links
