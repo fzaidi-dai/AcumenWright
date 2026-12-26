@@ -14,6 +14,7 @@ properties."""
 from __future__ import annotations
 
 import logging
+import math
 import os
 import re
 from collections import defaultdict
@@ -32,6 +33,7 @@ _log = logging.getLogger(__name__)
 _SEVERITY = {SH.Warning: "warning", SH.Info: "info"}  # anything else is a violation, SHACL's default
 _NOT_SUPPORTED = (SH.sparql, SH.js, SH.rule, SH.target)
 _NAMES_A_PROPERTY = (SH.equals, SH.disjoint, SH.lessThan, SH.lessThanOrEquals)  # beside `sh:path`
+_PROVENANCE = {"span_id", "confidence"}  # the engine reads these on any record or link
 _DOUBLE = ("DOUBLE", "FLOAT")
 _FROM, _TO = _ENDS = (_eng("from"), _eng("to"))  # a link's two ends
 
@@ -55,11 +57,34 @@ class RuleBreach:
 class RuleCheck:
     """What checking records gave: the `nodes` and `edges` that may be written, in the order given, and every breach.
     A record that broke a `violation` is not in `nodes`, and no edge in `edges` touches it; a link that broke one is not
-    in `edges`."""
+    in `edges`. `undeclared` names, by type, the properties given that the pack does not list for that type: a
+    misspelling, or one missing from the pack."""
 
     nodes: list[KgNode] = field(default_factory=list)
     edges: list[KgEdge] = field(default_factory=list)
     breaches: list[RuleBreach] = field(default_factory=list)
+    undeclared: dict[str, list[str]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Stored:
+    """What the graph already holds that a check needs: records by `(type, key as text)`, and links."""
+
+    records: dict[tuple[str, str], dict] = field(default_factory=dict)
+    links: list[KgEdge] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class GroupsChecked:
+    """`PackRules.check_groups`: each group's records that may be written, and those refused; the breaches, the
+    `undeclared` names, and what the graph holds of refused ones from the same document: records as `(type, key field, key)`, and links."""
+
+    groups: list[tuple[list[KgNode], list[KgEdge]]]
+    refused: list[tuple[list[KgNode], list[KgEdge]]]
+    breaches: list[RuleBreach]
+    undeclared: dict[str, list[str]]
+    old_records: list[tuple[str, str, Any]]
+    old_links: list[KgEdge]
 
 
 def _local(iri: Any) -> str:
@@ -77,7 +102,12 @@ class PackRules:
         self._shapes = Graph()
         self._shape_of: dict[Any, Any] = {}  # an unnamed part of a shape -> the shape's name
         self._iris: dict[str, set[URIRef]] = defaultdict(set)  # property or link name -> the IRIs the rules call it
-        self._ruled_links: set[str] = set()  # the link types a rule targets
+        self.ruled_links: set[str] = set()  # the link types a rule targets
+        self.links_read: set[tuple[str, str]] = set()  # the links the rules follow, each "out" or "in"
+        self.hops: float = 0  # how many links away from a record a rule reads, at most
+        self.record_properties, self.link_properties = self._records.properties, self._links.properties
+        self.key_fields = {str(pack.value(v, _eng("vertexName"))): str(key)
+                           for v, key in pack.subject_objects(_eng("uniqueIndexOn"))}
         self.unused = self._read_shapes(pack)
         if self.unused:
             _log.warning("%s: %d rules target no type the pack declares, so they are not applied: %s%s", path,
@@ -85,7 +115,7 @@ class PackRules:
         if self._shapes:
             try:
                 # an empty record and link of each type, so a malformed rule fails here and not at the first document
-                links = [KgEdge(name, "", "", "", "", "", "", {}) for name in self._ruled_links]
+                links = [KgEdge(name, "", "", "", "", "", "", {}) for name in self.ruled_links]
                 self._breaches({(name, ""): {} for name in self._records.properties}, list(enumerate(links)))
             except Exception as exc:
                 raise ValueError(f"{path}: a rule cannot be read: {exc}") from exc
@@ -104,8 +134,9 @@ class PackRules:
             if not records and not links:
                 unused.append(str(shape))
                 continue
-            self._ruled_links |= links
+            self.ruled_links |= links
             self._keep(pack, shape, records, links)
+            self.hops = max(self.hops, self._hops(pack, shape, ()))
             for cls in classes:
                 self._shapes.add((shape, SH.targetClass, cls))
         return tuple(sorted(unused))
@@ -148,32 +179,108 @@ class PackRules:
                 if isinstance(value, BNode) or _is_shape(pack, value):
                     waiting.append((value, on_target and path is None))
 
-    def check(self, nodes: Iterable[KgNode], edges: Iterable[KgEdge] = ()) -> RuleCheck:
-        """Check `nodes` and `edges` together, as they would be written. A rule sees only what is given here, not what
-        the graph already holds. Several nodes with one key are checked as the one record they become."""
-        nodes, numbered = list(nodes), list(enumerate(edges))
+    def _hops(self, pack: Graph, node: Any, above: tuple) -> float:
+        """The most links a rule follows below `node`, noting each link and its direction."""
+        path = pack.value(node, SH.path)
+        steps = [] if path is None else [(_local(iri), direction) for iri, direction in _links_in(pack, path)
+                                         if _local(iri) in self.link_properties]
+        self.links_read.update(steps)
+        parts = [v for v in pack.objects(node) if v not in above and v != path
+                 and (isinstance(v, BNode) or _is_shape(pack, v))]
+        repeats = bool(steps) and _repeats(pack, path)
+        return (math.inf if repeats else len(steps)) + max(
+            (self._hops(pack, part, (*above, node)) for part in parts), default=0)
+
+    @property
+    def applies(self) -> bool:
+        """Whether any rule applies to a type the pack declares."""
+        return bool(self._shapes)
+
+    def names_read(self, properties: Iterable[str]) -> list[str]:
+        """Those of `properties` that a rule reads."""
+        return sorted(set(properties) & self._iris.keys())
+
+    def check(self, nodes: Iterable[KgNode], edges: Iterable[KgEdge] = (), *,
+              stored: Optional[Stored] = None) -> RuleCheck:
+        """Check `nodes` and `edges` together, as they would be once written. `stored` is what the graph already holds
+        (`read_stored`); without it a rule sees only what is given here. Several nodes with one key are checked as the
+        one record they become."""
+        checked = self.check_groups([(nodes, edges)], stored=stored)
+        [(kept_nodes, kept_edges)] = checked.groups
+        return RuleCheck(kept_nodes, kept_edges, checked.breaches, checked.undeclared)
+
+    def check_groups(self, groups: Iterable[tuple[Iterable[KgNode], Iterable[KgEdge]]], *,
+                     stored: Optional[Stored] = None, document: Optional[str] = None) -> GroupsChecked:
+        """`check` over the records of several groups together (a document's units), each kept in its own group. With
+        `document`, the result also names what the graph holds of a refused record or link from that same document."""
+        stored = stored or Stored()
+        groups = [(list(nodes), list(edges)) for nodes, edges in groups]
+        nodes = [(group, n) for group, (group_nodes, _) in enumerate(groups) for n in group_nodes]
+        edges = [(group, e) for group, (_, group_edges) in enumerate(groups) for e in group_edges]
+        undeclared = self._undeclared([n for _, n in nodes], [e for _, e in edges])
+        stored_links = {link_ends(link): link for link in stored.links}
+        # a write sets the values it gives and keeps the others, so that is what is judged
+        numbered = [(i, replace(e, props={**stored_links[link_ends(e)].props, **e.props})
+                     if link_ends(e) in stored_links else e) for i, (_group, e) in enumerate(edges)]
+        key_fields = {_key(n): (n.key_field, n.props.get(n.key_field)) for _, n in nodes}
         found: dict[RuleBreach, None] = {}
         refused: set = set()  # a record's (type, key), or a link's number
         doubtful: set = set()
+        old_records: dict[tuple[str, str], None] = {}
+        old_links: dict[tuple, KgEdge] = {}
         while self._shapes:  # refusing a link or a record can break a rule on what it was linked to
             records: dict[tuple[str, str], dict] = {}
-            for n in nodes:
-                records.setdefault(_key(n), {}).update(n.props)
-            breaches = self._breaches(records, numbered)
+            for _group, n in nodes:
+                records.setdefault(_key(n), dict(stored.records.get(_key(n), {}))).update(n.props)
+            context = Stored({key: props for key, props in stored.records.items()
+                              if key not in records and key not in old_records},
+                             [link for link in stored.links if link_ends(link) not in old_links
+                              and not {_from(link), _to(link)} & old_records.keys()])
+            breaches = self._breaches(records, numbered, context)
             found.update((breach, None) for _subject, breach in breaches)
             doubtful |= {subject for subject, breach in breaches if breach.severity == "warning"}
             newly = {subject for subject, breach in breaches if breach.severity == "violation"}
             if not newly:
                 break
             refused |= newly
-            nodes = [n for n in nodes if _key(n) not in refused]
-            numbered = [(i, e) for i, e in numbered
-                        if not {i, (e.from_type, str(e.from_key)), (e.to_type, str(e.to_key))} & refused]
-        return RuleCheck([_marked(n) if _key(n) in doubtful else n for n in nodes],
-                         [_marked(e) if i in doubtful else e for i, e in numbered], list(found))
+            for subject in sorted(newly, key=str) if document is not None else ():
+                if isinstance(subject, tuple):
+                    if _cites(stored.records.get(subject), document):
+                        old_records[subject] = None
+                else:
+                    link = stored_links.get(link_ends(edges[subject][1]))
+                    if link is not None and _link_cites(link, stored, document):
+                        old_links[link_ends(link)] = link
+            nodes = [(group, n) for group, n in nodes if _key(n) not in refused]
+            numbered = [(i, e) for i, e in numbered if not {i, _from(e), _to(e)} & refused]
+        kept: list[tuple[list[KgNode], list[KgEdge]]] = [([], []) for _ in groups]
+        left_out: list[tuple[list[KgNode], list[KgEdge]]] = [([], []) for _ in groups]
+        for group, (group_nodes, _) in enumerate(groups):
+            for n in group_nodes:
+                if _key(n) in refused:
+                    left_out[group][0].append(n)
+                else:
+                    kept[group][0].append(_marked(n) if _key(n) in doubtful else n)
+        staying = {i for i, _judged in numbered}
+        for i, (group, e) in enumerate(edges):
+            if i in staying:
+                kept[group][1].append(_marked(e) if i in doubtful else e)
+            else:
+                left_out[group][1].append(e)
+        return GroupsChecked(kept, left_out, list(found), undeclared,
+                             [(key[0], *key_fields[key]) for key in old_records], list(old_links.values()))
+
+    def _undeclared(self, nodes: list[KgNode], edges: list[KgEdge]) -> dict[str, list[str]]:
+        """The property names given for a type that lists its properties and does not list these."""
+        out: dict[str, set[str]] = defaultdict(set)
+        for given, listed in ((nodes, self.record_properties), (edges, self.link_properties)):
+            for record in given:
+                if listed.get(record.type):
+                    out[record.type] |= record.props.keys() - listed[record.type].keys() - _PROVENANCE
+        return {name: sorted(names) for name, names in sorted(out.items()) if names}
 
     def _breaches(self, records: dict[tuple[str, str], dict],
-                  numbered: Sequence[tuple[int, KgEdge]]) -> list[tuple[Any, RuleBreach]]:
+                  numbered: Sequence[tuple[int, KgEdge]], context: Stored = Stored()) -> list[tuple[Any, RuleBreach]]:
         """Each breach with its subject: a record's `(type, key)`, or a link's number."""
         from pyshacl import validate
 
@@ -185,8 +292,14 @@ class PackRules:
             node = self._record(data, type_name, key)
             subjects[node] = ((type_name, key), type_name, key)
             self._describe(data, node, props, self._records.properties[type_name])
+        for (type_name, key), props in context.records.items():  # read by the rules, never judged
+            if type_name in self._records.properties:
+                self._describe(data, self._record(data, type_name, key), props, self._records.properties[type_name])
+        for e in context.links:
+            for iri in self._iris.get(e.type, ()):
+                data.add((self._record(data, *_from(e)), iri, self._record(data, *_to(e))))
         for i, e in numbered:
-            iris, ruled = self._iris.get(e.type, ()), e.type in self._ruled_links
+            iris, ruled = self._iris.get(e.type, ()), e.type in self.ruled_links
             if not iris and not ruled:
                 continue
             start = self._record(data, e.from_type, e.from_key)
@@ -252,6 +365,34 @@ class _Types:
         return {p for name, props in self.properties.items() if types is None or name in types for p in props}
 
 
+def _from(edge: KgEdge) -> tuple[str, str]:
+    return edge.from_type, str(edge.from_key)
+
+
+def _to(edge: KgEdge) -> tuple[str, str]:
+    return edge.to_type, str(edge.to_key)
+
+
+def link_ends(edge: KgEdge) -> tuple:
+    """What makes a stored link the same link: its type and its two ends."""
+    return edge.type, _from(edge), _to(edge)
+
+
+def _cites(props: Optional[dict], document: str) -> bool:
+    """Whether a stored record or link cites a span of `document` (`<document>:<chunk index>:<hash>#<span index>`)."""
+    span_id = (props or {}).get("span_id")
+    return isinstance(span_id, str) and span_id.rsplit(":", 2)[0] == document
+
+
+def _link_cites(link: KgEdge, stored: Stored, document: str) -> bool:
+    """A link's own citation decides; without one, its ends do: one cites `document` and neither another document."""
+    if link.props.get("span_id"):
+        return _cites(link.props, document)
+    ends = [stored.records.get(end) or {} for end in (_from(link), _to(link))]
+    cited = [end for end in ends if end.get("span_id")]
+    return bool(cited) and all(_cites(end, document) for end in cited)
+
+
 def _key(node: KgNode) -> tuple[str, str]:
     return node.type, str(node.props.get(node.key_field))  # a key as text, since a link may name 5 as "5"
 
@@ -274,6 +415,25 @@ def _path_iris(pack: Graph, path: Any) -> list[URIRef]:
     if (path, RDF.first, None) in pack:
         return [iri for step in pack.items(path) for iri in _path_iris(pack, step)]
     return [iri for part in pack.objects(path) for iri in _path_iris(pack, part)]
+
+
+def _links_in(pack: Graph, path: Any, direction: str = "out") -> list[tuple[URIRef, str]]:
+    """The IRIs a SHACL path reads, each with the direction it follows a link of that name in."""
+    if isinstance(path, URIRef):
+        return [(path, direction)]
+    if (path, RDF.first, None) in pack:
+        return [found for step in pack.items(path) for found in _links_in(pack, step, direction)]
+    turned = "in" if direction == "out" else "out"
+    return [found for predicate, part in pack.predicate_objects(path)
+            for found in _links_in(pack, part, turned if predicate == SH.inversePath else direction)]
+
+
+def _repeats(pack: Graph, path: Any) -> bool:
+    """Whether a path follows a link any number of times (`sh:zeroOrMorePath`, `sh:oneOrMorePath`)."""
+    if isinstance(path, URIRef):
+        return False
+    return any(predicate in (SH.zeroOrMorePath, SH.oneOrMorePath) or _repeats(pack, part)
+               for predicate, part in pack.predicate_objects(path))
 
 
 def _values(value: Any, sql_type: Optional[str]) -> list[Literal]:

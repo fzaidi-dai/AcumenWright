@@ -89,7 +89,9 @@ Inside a running event loop (a web backend) use `aevaluate_ingestion`, which tak
 `aingest` returns an `IngestionReport` (`succeeded`, `failed`, `documents`). Each `DocumentReport` has the counts
 (`chunks`, `spans`, `units`, `records`), `extraction_failures`, `span_failures`, `dead_letter`,
 `skipped_hidden_sheets`, `embedded_skipped`, `children`, `links`, `unmapped_links`, `unreached_table_rows` (record
-table rows that produced no record) and `ocr_unreadable_pages` (pages whose text the scan gate still distrusts;
+table rows that produced no record), `rule_breaches` (what broke a rule of your pack, and whether it was left out,
+marked or only noted), `removed` (older copies, from this document, of what a rule refused this time),
+`undeclared_properties` (names your extractor gave that the pack does not list) and `ocr_unreadable_pages` (pages whose text the scan gate still distrusts;
 their vision text is kept unless your `page_judge` rejects it). Nothing is skipped silently.
 
 ## Identifiers and provenance
@@ -104,7 +106,8 @@ their vision text is kept unless your `page_judge` rejects it). Nothing is skipp
 Parse and chunk are cached; spans, records and `Document` nodes are upserted by key; the default writer keeps one
 edge per type and endpoints (a custom `writer` gets the same with `kg_write(ws, nodes, edges, ensure_edges=True)`).
 Extraction and the boundary decider run again ([G6](_engine-gaps.md)); cache inside your extractor if it is
-expensive. A re-ingest does not remove records a document no longer yields. A `writer` returns the number of records
+expensive. A re-ingest does not remove records a document no longer yields, except
+the older copy of one your rules now refuse. A `writer` returns the number of records
 written, or `None` to let the engine count them.
 
 To let other capabilities invoke your ingestion by name, wrap it as a `subgraph` capability

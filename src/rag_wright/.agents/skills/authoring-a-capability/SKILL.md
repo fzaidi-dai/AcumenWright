@@ -106,7 +106,7 @@ MCP) follows automatically for invokable kinds; 4b (a bespoke MCP server) is opt
 - **Invoke:** the co-located `async def ainvoke(resources, inputs)` factory (impl_ref target) builds + awaits the graph.
 - **An ingestion capability already has its graph.** `build_ingestion(...)` compiles one (LGI, ADR-0124): its
   `production_<slug>` returns `pipeline.graph(ws, cache_dir=...)` (the whole run: each source through the
-  per-document graph parse -> chunk -> segment -> index -> extract -> write -> hooks -> children), and its `ainvoke`
+  per-document graph parse -> chunk -> segment -> index -> extract -> check -> write -> hooks -> children), and its `ainvoke`
   runs `await pipeline.aingest(resources, sources, cache_dir=...)`. Do not wrap it in a second `StateGraph`. For a
   long ingest, pass your own LangGraph checkpointer and a `run_id` to `aingest` so an interrupted run resumes
   (`building-an-ingestion-capability`).

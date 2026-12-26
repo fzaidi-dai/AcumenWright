@@ -82,14 +82,18 @@ def check_records(ws: WorkspaceHandle, nodes: list, edges: Any = ()) -> "RuleChe
         kg_write(ws, checked.nodes, checked.edges)
 
     A record that breaks an `sh:Violation` rule is left out with its links, and a link that breaks one is left out alone;
-    either is marked AMBIGUOUS by an `sh:Warning` if it carries a confidence, and an `sh:Info` is only reported; `breaches` says which rule each broke. The
-    rules see only the records given together, not what the graph holds. With no pack, or a pack without rules, the
-    records come back unchanged. Raises `ValueError` for a rule that cannot work."""
+    either is marked AMBIGUOUS by an `sh:Warning` if it carries a confidence, and an `sh:Info` is only reported;
+    `breaches` says which rule each broke. A record is judged as it would be once written: with the values and links the
+    graph already holds for it, and the records those links lead to. `undeclared` names the properties you gave that the pack does not list for their type.
+    A refused record's stored copy is left as it is. With no pack, or a pack without rules, the records come back
+    unchanged. Raises `ValueError` for a rule that cannot work."""
     from rag_wright.ontology.rules import RuleCheck, load_pack_rules
+    from rag_wright.ontology.rules_in_store import read_stored
 
     if ws.config.pack is None:
         return RuleCheck(list(nodes), list(edges))
-    return load_pack_rules(ws.config.pack).check(nodes, edges)
+    rules, nodes, edges = load_pack_rules(ws.config.pack), list(nodes), list(edges)
+    return rules.check(nodes, edges, stored=read_stored(ws._store, rules, nodes, edges))
 
 
 def kg_edges(ws: WorkspaceHandle, from_type: Optional[str] = None, *, where: Optional[dict] = None,

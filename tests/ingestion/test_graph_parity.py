@@ -203,7 +203,8 @@ def test_each_document_runs_through_a_langgraph_graph_of_the_stages(tmp_path):
     pipe = build_ingestion(_extractor, embedder=_Embedder(), progress=lambda _l: None)
     graph = pipe.document_graph(ws, pipe.stages(ws, cache_dir=tmp_path))
     assert isinstance(graph, CompiledStateGraph)
-    chain = ["parse", "chunk", "segment", "index", "extract", "write", "document_hook", "document_node", "children"]
+    chain = ["parse", "chunk", "segment", "index", "extract", "check", "write", "document_hook", "document_node",
+             "children"]
     edges = {(e.source, e.target) for e in graph.get_graph().edges}
     assert {(a, b) for a, b in zip(["__start__"] + chain, chain + ["__end__"])} <= edges
     assert {(stage, "dead_letter") for stage in chain[:-1]} <= edges and ("dead_letter", "__end__") in edges

@@ -9,7 +9,9 @@ this file lists where the work is now and what is still open. The full task hist
 ## Now
 
 - **In progress:** checking records against the ontology's rules (gap G10), `docs/specs/ontology-rules/plan.md`, approved
-  2026-12-26. RC-1 (the checker, `check_records`, ADR-0170) done 2026-12-26; RC-2 is under way: next RC-2 (ingestion runs it) and RC-3 (live proof and docs).
+  2026-12-26. RC-1 (the checker, `check_records`, ADR-0170) done 2026-12-26; RC-2 (ingestion runs it, reads the graph
+  first, checks what it refused again at the end, removes a refused older copy, reports unlisted properties) done
+  2026-12-26. RC-2b (a re-ingest removes what its document no longer holds) is being designed; then RC-3 (live proof and docs).
 - **After it:** renaming the engine KnowWright (agreed 2026-12-26, needs its own plan), then publishing article A1
   (`docs/specs/content-roadmap/a1/`).
 - **Last:** worker patterns, Part 2 (`docs/specs/worker-patterns/plan.md`), COMPLETE 2026-12-25, redesigned and approved

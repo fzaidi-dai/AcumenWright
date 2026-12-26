@@ -10,7 +10,7 @@ The original phased build plan (Phase 0 to 5, July 2026) is complete or retired,
 
 | Workstream | Plan and ledger | State |
 |---|---|---|
-| Checking records against the ontology's rules | `docs/specs/ontology-rules/plan.md` | in progress (RC-2) |
+| Checking records against the ontology's rules | `docs/specs/ontology-rules/plan.md` | in progress (RC-2b) |
 | Evals from failed runs | `docs/specs/agent-run-evals/plan.md` | complete 2026-12-25 |
 | ATIF trajectories | `docs/specs/atif/plan.md` | complete 2026-12-24 |
 | Worker patterns | `docs/specs/worker-patterns/plan.md` | complete 2026-12-25 |

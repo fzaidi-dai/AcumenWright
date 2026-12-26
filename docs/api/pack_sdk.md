@@ -152,7 +152,7 @@ _(no docstring)_
 
 _(no docstring)_
 
-### `IngestionStages(store: 'Any', *, extractor: 'Extractor', segmenter: 'Optional[Segmenter]' = None, span_tagger: 'Optional[SpanTagger]' = None, unit_grouper: 'Optional[UnitGrouper]' = None, boundary_decider: 'Optional[BoundaryDecider]' = None, writer: 'Optional[RecordWriter]' = None, tuning: 'Optional[IngestionTuning]' = None, embedder: 'Any' = None, chunk_model: 'Optional[str]' = None, cache_dir: 'Union[str, Path]', discoverer: 'Any' = None, unit_representative: 'Optional[UnitRepresentative]' = None) -> 'None'`
+### `IngestionStages(store: 'Any', *, extractor: 'Extractor', segmenter: 'Optional[Segmenter]' = None, span_tagger: 'Optional[SpanTagger]' = None, unit_grouper: 'Optional[UnitGrouper]' = None, boundary_decider: 'Optional[BoundaryDecider]' = None, writer: 'Optional[RecordWriter]' = None, tuning: 'Optional[IngestionTuning]' = None, embedder: 'Any' = None, chunk_model: 'Optional[str]' = None, cache_dir: 'Union[str, Path]', discoverer: 'Any' = None, unit_representative: 'Optional[UnitRepresentative]' = None, rules: 'Any' = None) -> 'None'`
 
 The engine's per-document ingestion STAGES -- one implementation, driven by `IngestionPipeline.aingest` and by any other driver (the reference contract pipeline runs them as its LangGraph nodes). Each stage enforces its hook contract; a stage failure raises (the driver decides: dead-letter, retry).
 
@@ -179,6 +179,14 @@ Embed + store each span. Returns `{"span_count", "span_failures"}` (a failed spa
 #### `IngestionStages.extract(self, sd: 'Any', tagged: 'list[TaggedSpan]', *, table_mode: 'str' = 'auto') -> 'ExtractStage'`
 
 Group into units (checked), attach table rows, extract each unit concurrently (provenance checked); a failed unit is recorded and skipped.
+
+#### `IngestionStages.check(self, sd: 'Any', extractions: 'list') -> 'CheckStage'`
+
+Check the document's records together against the pack's rules, with what the graph already holds of them.
+
+#### `IngestionStages.remove_outdated(self, sd: 'Any', outdated: 'list[dict]') -> 'list[dict]'`
+
+Remove what `check` found outdated, once everything is written; only what still cites this document. Returns `DocumentReport.removed`.
 
 #### `IngestionStages.write(self, sd: 'Any', extractions: 'list') -> 'int'`
 
@@ -244,9 +252,17 @@ ADR-0067 P5b: a domain KG vertex-type declaration the store creates -- name, its
 
 The rules of one pack that apply to its record and link types (`load_pack_rules`). `unused` names the shapes that target no declared type: a misspelt target, or rules a product checks itself.
 
-#### `PackRules.check(self, nodes: 'Iterable[KgNode]', edges: 'Iterable[KgEdge]' = ()) -> 'RuleCheck'`
+#### `PackRules.names_read(self, properties: 'Iterable[str]') -> 'list[str]'`
 
-Check `nodes` and `edges` together, as they would be written. A rule sees only what is given here, not what the graph already holds. Several nodes with one key are checked as the one record they become.
+Those of `properties` that a rule reads.
+
+#### `PackRules.check(self, nodes: 'Iterable[KgNode]', edges: 'Iterable[KgEdge]' = (), *, stored: 'Optional[Stored]' = None) -> 'RuleCheck'`
+
+Check `nodes` and `edges` together, as they would be once written. `stored` is what the graph already holds (`read_stored`); without it a rule sees only what is given here. Several nodes with one key are checked as the one record they become.
+
+#### `PackRules.check_groups(self, groups: 'Iterable[tuple[Iterable[KgNode], Iterable[KgEdge]]]', *, stored: 'Optional[Stored]' = None, document: 'Optional[str]' = None) -> 'GroupsChecked'`
+
+`check` over the records of several groups together (a document's units), each kept in its own group. With `document`, the result also names what the graph holds of a refused record or link from that same document.
 
 ## Hook protocols
 
