@@ -177,8 +177,11 @@ The document set is worth making first, because several topics share it.
    name only the industry. This may change later.
 3. **Medium is where we publish.** Some articles also get a shorter or adapted version for LinkedIn or X, written for
    that place and linking to the full article.
+4. **Articles carry the name Farhan Zaidi, DreamAI**, in the first person. Each gets a humanizing pass as its last step.
+5. **How we describe the engine** is in `positioning.md`: knowledge, answers and agents.
+6. **The engine will be named KnowWright**, before the first article is published. The drafts say RAG_Wright until then.
 
 ## Still open
 
 1. **How to show what the graph adds (B8)**: to be agreed when we reach it.
-2. **Whose name the articles carry**, and where the videos are hosted.
+2. **Where the videos are hosted.**

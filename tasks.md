@@ -8,6 +8,10 @@ this file lists where the work is now and what is still open. The full task hist
 
 ## Now
 
+- **In progress:** checking records against the ontology's rules (gap G10), `docs/specs/ontology-rules/plan.md`, approved
+  2026-12-26. RC-1 (the checker) is under way; then RC-2 (ingestion runs it) and RC-3 (live proof and docs).
+- **After it:** renaming the engine KnowWright (agreed 2026-12-26, needs its own plan), then publishing article A1
+  (`docs/specs/content-roadmap/a1/`).
 - **Last:** worker patterns, Part 2 (`docs/specs/worker-patterns/plan.md`), COMPLETE 2026-12-25, redesigned and approved
   2026-12-25: several answers compared or judged. WP-6 (`Same` and `Judge`) done 2026-12-25; WP-7 done 2026-12-25, WP-8 done 2026-12-25, WP-9 done 2026-12-25, WP-10 done 2026-12-25, WP-10b done 2026-12-25, WP-10c done 2026-12-25, WP-11 done 2026-12-25.
   In a `dispatch` event and on a run's record, each attempt has the new

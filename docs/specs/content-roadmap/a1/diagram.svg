@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <rect width="1400" height="720" fill="#ffffff"/>
+  <!-- the product -->
+  <rect x="40" y="30" width="1320" height="150" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="70" y="70" font-size="24" font-weight="600" fill="#9a3412">Your product: what you bring</text>
+  <g fill="#ffffff" stroke="#ea580c" stroke-width="2">
+    <rect x="70" y="90" width="400" height="70" rx="10"/><rect x="500" y="90" width="400" height="70" rx="10"/><rect x="930" y="90" width="400" height="70" rx="10"/>
+  </g>
+  <g text-anchor="middle" fill="#1e293b" font-size="20">
+    <text x="270" y="132">Your documents and ontology</text><text x="700" y="132">Your screens and users</text><text x="1130" y="132">Your workers and their tools</text>
+  </g>
+  <!-- the engine -->
+  <rect x="40" y="225" width="1320" height="465" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="70" y="268" font-size="24" font-weight="600" fill="#075985">The engine: RAG_Wright</text>
+  <g fill="#ffffff" stroke="#0284c7" stroke-width="2">
+    <rect x="70" y="290" width="400" height="225" rx="10"/><rect x="500" y="290" width="400" height="225" rx="10"/><rect x="930" y="290" width="400" height="225" rx="10"/>
+  </g>
+  <g text-anchor="middle" fill="#1e293b">
+    <g font-size="26" font-weight="600"><text x="270" y="334">Knowledge</text><text x="700" y="334">Answers</text><text x="1130" y="334">Agents</text></g>
+    <g font-size="20">
+      <text x="270" y="378">reads documents</text><text x="270" y="414">builds a search index</text><text x="270" y="450">builds a knowledge graph</text><text x="270" y="486">shaped by your ontology</text>
+      <text x="700" y="378">search the text</text><text x="700" y="414">read the graph</text><text x="700" y="450">show the source</text><text x="700" y="486">or say it's not there</text>
+      <text x="1130" y="378">talk, plan and work</text><text x="1130" y="414">use the tools you give them</text><text x="1130" y="450">ask a person when needed</text><text x="1130" y="486">stop at your limits</text>
+    </g>
+  </g>
+  <rect x="70" y="545" width="1260" height="115" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <g text-anchor="middle" fill="#1e293b">
+    <text x="700" y="590" font-size="22" font-weight="600">Shared by all three</text>
+    <text x="700" y="628" font-size="20">models, hosted or your own  |  MCP  |  cost tracking  |  tracing  |  tests and evals</text>
+  </g>
+</svg>

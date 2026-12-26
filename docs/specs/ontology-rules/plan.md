@@ -1,0 +1,39 @@
+# Checking records against the ontology's rules (gap G10)
+
+Approved 2026-12-26. Implements SPEC FR-S.4 (provenance and confidence on graph facts) and ADR-0066 (constraints live in
+the ontology). Closes G10 in `docs/domain-adaptation/_engine-gaps.md`.
+
+## Why
+
+A pack can hold rules, such as "a tensile result needs a unit and a value above zero", written in SHACL, the standard
+language for them. Ingestion never reads them, so a record that breaks a rule is written like any other. A product has to
+write its own check in its extractor or writer.
+
+## What changes
+
+Before a document's records are written, the engine checks them against the pack's rules. The rule's own SHACL severity
+decides what happens, so the person who writes the ontology decides how strict each rule is:
+
+| Severity | What the engine does |
+|---|---|
+| `sh:Violation` (SHACL's default) | leaves the record, and every link to or from it, out of the graph, and reports why |
+| `sh:Warning` | writes the record marked `AMBIGUOUS`, and reports it |
+| `sh:Info` | writes the record unchanged, and reports it |
+
+- Only rules for record types the pack declares apply. A pack with none behaves as it does today.
+- No model is called.
+- The severities are there because of what the contracts project learned: rules resting on an unreliable label would have
+  penalized correct facts, so it ignores them.
+
+**Not covered:** a wrong value that still meets the rules; a rule across several documents; the wording of an answer;
+properties held on a link (RDF, which SHACL reads, has no place for them).
+
+## Tasks
+
+| Id | Task | Verified by | Status |
+|---|---|---|---|
+| RC-1 | **The checker.** A public function takes records and returns those that may be written and what broke which rule. Adds `pyshacl` (Apache 2.0) | tests on each severity, links, a rule that cannot work refused when read; a live check of written records | in progress |
+| RC-2 | **Ingestion runs it** on every document before writing, and the report says what was refused, marked or noted | pipeline tests; a live ingest | todo |
+| RC-3 | **Proof and docs.** Rules in an example, a bad record refused in a live run, the time it adds measured, G10 closed, the ontology guide, the skills, `positioning.md` and article A1 updated | live run | todo |
+
+Then the engine is renamed KnowWright (its own plan), and article A1 is published under that name.
