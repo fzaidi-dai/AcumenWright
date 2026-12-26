@@ -30,9 +30,9 @@ The ontology keeps the model on your terms:
 
 - The graph accepts only the kinds of record you declared.
 - A record can't cite text that isn't in the passage it was read from. The engine refuses it.
-- Your rules sit in one file that a domain expert can read, and your code can check records and answers against them.
+- Your rules sit in one file that a domain expert can read, and every record is checked against them on its way in. Say a tensile test must have a strength above zero. A test sheet that says 0 gives a record that stays out of the graph, and the report says which rule it broke. A rule can also be softer and let the record in, marked for a person to check.
 
-A model can still misread a real sentence. But an invented fact has fewer ways in, and a wrong one is easier to trace.
+A model can still misread a real sentence, and a wrong number that breaks no rule still gets in. But an invented fact has fewer ways in, and a wrong one is easier to trace. If a person corrects it, the correction stays when the document is read again.
 
 ## Answers: a source, or no answer
 

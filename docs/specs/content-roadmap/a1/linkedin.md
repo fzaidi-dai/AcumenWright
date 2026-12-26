@@ -2,7 +2,7 @@ A language model knows a great deal about the world and nothing about your busin
 
 RAG_Wright is the open-source Python engine I build at DreamAI for AI products that need to know it. It has three parts:
 
-Knowledge: it turns your documents into a search index and a knowledge graph, organized by an ontology, a file that defines the terms of your field.
+Knowledge: it turns your documents into a search index and a knowledge graph, organized by an ontology, a file that defines the terms of your field and the rules its facts must follow. A fact that breaks a strict rule stays out.
 
 Answers: it shows the source, or says the documents don't cover the question. I asked two quality reports for a batch's moisture content, which they don't mention, and got: "The evidence does not state the moisture content of batch B-2002."
 

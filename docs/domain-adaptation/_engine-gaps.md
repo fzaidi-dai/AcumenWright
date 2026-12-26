@@ -25,11 +25,6 @@ own `rdflib` code ([Ontology authoring](ontology-authoring.md)).
 `EngineConfig.pack` takes one `.ttl`; a second pack's schema needs the store-internal `ensure_pack_schema`.
 **Action:** accept several packs on `EngineConfig`, or a public helper that ensures a pack's schema.
 
-### G10: No SHACL step in `build_ingestion`
-Ingestion checks structure (`check_tiling`, `check_units`, `check_extraction`) but not records against a pack's
-SHACL shapes; a domain validates in its extractor or writer.
-**Action:** an optional SHACL validation step over the pack's shapes.
-
 ### G13: The clustering name normalizer is not injectable
 `EntityRules` carries role words and company forms, and the key folds accents and keeps every script (ADR-0151), but
 `disambiguate` takes no `normalize=` (`EntityRegistry` does), so a domain cannot change how names are keyed for
@@ -44,6 +39,8 @@ clustering.
 - **G5, G14**: `CapabilityManifest`, `load_pack`, `engine_capabilities`, `register_canonical_slugs`,
   `canonical_capability_slugs`, `publish` and `publish_all` are on `rag_wright.api`.
 - **G8**: the default writer keeps one edge per type and endpoints; `kg_write(..., ensure_edges=True)` (ADR-0142).
+- **G10**: ingestion checks every record against the pack's SHACL rules before writing it, and `check_records` does the
+  same for a tool's records (ADR-0170, [Ontology authoring](ontology-authoring.md)).
 - **G11**: the dead contract-pipeline knobs are gone.
 - **G12**: `register_decision_profile` / `DecisionModelProfile` and `register_model_profile` / `ModelProfile` are on
   `rag_wright.api`.

@@ -50,3 +50,4 @@ written as SHACL shapes had no effect unless a product wrote its own check (gap 
 - Values are compared as text, numbers and booleans, so `sh:in` lists those and not concept IRIs.
 - 5,000 linked records take about 0.3 s, and 0.7 s when a tenth break a rule (measured on a laptop).
   Reading what the graph holds of 5,000 stored records and links adds about 0.2 s.
+- In a whole ingest of a 500-row sheet (1,000 records, 50 refused) the check took 0.2 s of 7.6 s, with no model call.

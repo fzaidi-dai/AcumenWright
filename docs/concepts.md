@@ -115,7 +115,8 @@ Domain knowledge is declarative and lives in a `.ttl` pack: closed value sets, t
 edge types), constraints (applicability, cardinality, authored as SHACL) and synonyms. Code holds mechanism only. A
 new domain is a new pack, loaded with `EngineConfig(pack=...)`. Where a generated artifact needs something the
 ontology cannot express (prompt wording), the overlay is generated from the ontology with CI enforcing zero drift,
-never hand-edited into code. See [ontology authoring](domain-adaptation/ontology-authoring.md).
+never hand-edited into code. The engine enforces the constraints itself: a record that breaks one is left out of the
+graph, marked for a person to check, or only reported, as the constraint's severity says (ADR-0170). See [ontology authoring](domain-adaptation/ontology-authoring.md).
 
 ## Ingestion: the engine's pipeline, the domain's extractor (ADR-0124)
 

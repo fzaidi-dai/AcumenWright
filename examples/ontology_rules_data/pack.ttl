@@ -1,0 +1,27 @@
+@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix lab: <https://example.org/lab#> .
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+
+# What the graph holds: tests, batches, and which batch each test is of.
+lab:Test a eng:KgVertexType ; eng:vertexName "TensileTest" ; eng:uniqueIndexOn "test_id" ;
+    eng:kgProperty "test_id:STRING", "strength:DOUBLE", "unit:STRING", "operator:STRING", "span_id:STRING",
+                   "confidence:STRING" .
+lab:Batch a eng:KgVertexType ; eng:vertexName "ProductionBatch" ; eng:uniqueIndexOn "batch_id" ;
+    eng:kgProperty "batch_id:STRING", "span_id:STRING", "confidence:STRING" .
+lab:OF_BATCH a eng:KgStructuralEdge ; eng:edgeName "OF_BATCH" .
+
+# The rules, in SHACL. The severity says what happens to a record that breaks one.
+lab:TestRules a sh:NodeShape ; sh:targetClass lab:Test ;
+    # Certainly wrong: the record stays out of the graph (sh:Violation is the default).
+    sh:property [ sh:path lab:strength ; sh:minCount 1 ; sh:minExclusive 0.0 ;
+                  sh:message "a tensile test has a strength above zero" ] ;
+    sh:property [ sh:path lab:unit ; sh:minCount 1 ; sh:in ( "N" "kN" ) ;
+                  sh:message "a strength is in N or kN" ] ;
+    sh:property [ sh:path lab:OF_BATCH ; sh:minCount 1 ;
+                  sh:message "a tensile test is of a batch" ] ;
+    # Unlikely, but possible: it goes in marked AMBIGUOUS, for a person to look at.
+    sh:property [ sh:path lab:strength ; sh:maxInclusive 1000.0 ; sh:severity sh:Warning ;
+                  sh:message "woven cotton rarely holds more than 1000" ] ;
+    # Only worth knowing: it goes in unchanged.
+    sh:property [ sh:path lab:operator ; sh:minCount 1 ; sh:severity sh:Info ;
+                  sh:message "the sheet does not name the operator" ] .

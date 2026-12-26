@@ -166,7 +166,8 @@ capability's eval first:
    `Span`, `Document`, `EmbeddedIn`, `AttachedTo`); your pack's types exist only if you pass `pack=` (the path to your
    `.ttl`; `open_workspace` then creates the types it declares).
 2. **Author the `.ttl` pack** — your closed value sets, KG schema (`eng:` vocabulary), SHACL constraints, SKOS
-   synonyms. Knowledge in the `.ttl`, never in Python (ADR-0066). → `ontology-authoring.md`. To find what the pack
+   synonyms. Ingestion enforces the constraints on the types the pack declares; a tool that writes records calls
+   `check_records` first. Knowledge in the `.ttl`, never in Python (ADR-0066). → `ontology-authoring.md`. To find what the pack
    misses, derive additions from your documents (or a schema) and review them → the `deriving-an-ontology` skill.
 3. **Build + register capabilities** — compose the engine's generic primitives by import; register YOUR domain
    graphs/models/skills via `register_capability(manifest)` with an `impl_ref`. → `authoring-capabilities.md`.

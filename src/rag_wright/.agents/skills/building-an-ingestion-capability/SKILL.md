@@ -227,6 +227,12 @@ category.
   own `writer` this is off**: pass `remove_outdated=True` if the writer stores the records and links it is handed under
   their own types and keys; if it derives others from them, clean those up yourself. An extractor that misses a fact it
   found before, in unchanged text, also removes it, so cache or repeat an unreliable extraction.
+- **The pack's rules are enforced.** What must hold of a record (a value above zero, a unit from a list, a link it
+  needs) is a SHACL shape in the pack, not an `if` in the extractor: the extractor gives what the document says, and the
+  engine leaves out, marks `AMBIGUOUS` or only reports a record that breaks a rule, by the rule's severity
+  (`ontology-authoring.md`, section 2; `examples/ontology_rules.py` in the engine's repository). Show
+  `DocumentReport.rule_breaches` to whoever owns the documents: a refused record is not in the graph, so nobody finds it
+  there. On your sample, read every breach before a full run: many of one rule mean the rule or the extractor is wrong.
 - **A person's corrections.** When your product lets someone fix a value, record it with `correct_record(ws, record,
   by=...)`, never a plain `kg_update` or `kg_write`: the next ingest would put the document's value back. It then
   survives every re-ingest, with your own `writer` too. Show `corrections(ws, type, key)` beside the record's citation,
@@ -259,7 +265,7 @@ category.
 
 ## Anti-patterns
 
-- Putting domain rules (section words, abbreviations, value lists) in Python: they belong in your pack `.ttl`.
+- Putting domain rules (section words, abbreviations, value lists, what makes a record invalid) in Python: they belong in your pack `.ttl`.
 - Overriding the segmenter or grouper before `evaluate_ingestion` shows the default fails on your documents.
 - An extractor that returns records without `span_id`, or cites a span outside its unit (the run reports it as an
   extraction failure, and the records are not written).

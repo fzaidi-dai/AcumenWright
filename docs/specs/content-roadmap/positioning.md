@@ -1,7 +1,8 @@
 # How we describe the engine
 
 2026-12-26, agreed. The wording every article, video and front page starts from. It comes from the topic roadmap, the
-achievements list and the core docs, and each claim was checked against the code as of 0.26.0.
+achievements list and the core docs, and each claim was checked against the code as of 0.26.0. The rule claims were
+updated on 2026-12-27, when the engine began enforcing the ontology's rules; they are true of the release after 0.26.0.
 
 ## The idea underneath
 
@@ -48,12 +49,15 @@ Series J is about how we build it, not what it is.
 | You can write an ontology, import one from a SQL schema, a live PostgreSQL database or an OKF bundle, or have one drafted from your documents for a person to review | ADR-0163, `ontology-derivation.md` |
 | The graph holds only the types your ontology declares | a write to an undeclared type fails |
 | Records cannot cite text that is not there | `check_extraction` refuses a source that is not in the passage being read, and a set of records with no source at all |
-| Your code can check records and answers against the ontology's rules | the rules are in the pack; the check is in the product's code |
+| The engine enforces your ontology's rules on what goes into the graph: a record that breaks one stays out, is marked for a person, or is only reported, as the rule says | ADR-0170; `examples/ontology_rules.py` shows it |
+| What a person corrected or rejected stays that way when the document is read again | ADR-0171; the product records it with `correct_record` or `reject_record` |
+| When a document changes, what it no longer says leaves the graph | ADR-0171; with the engine's own writer, or when a product with its own turns it on |
 
 | Do not say | Because |
 |---|---|
 | It removes hallucinations | it reduces them and makes them easier to catch; a model can still misread a real source |
-| The engine enforces your ontology's rules on its own | not yet: `build_ingestion` has no SHACL step (gap G10 in `_engine-gaps.md`) |
+| The engine checks answers against your ontology's rules | it checks records as they go into the graph; checking an answer is the product's code |
+| The rules catch every wrong value | a wrong value that still meets the rules goes in |
 | Every record is guaranteed a citation | the check is on each passage's records together, so a shared value may carry none |
 
 ## The name

@@ -89,8 +89,8 @@ Inside a running event loop (a web backend) use `aevaluate_ingestion`, which tak
 `aingest` returns an `IngestionReport` (`succeeded`, `failed`, `documents`). Each `DocumentReport` has the counts
 (`chunks`, `spans`, `units`, `records`), `extraction_failures`, `span_failures`, `dead_letter`,
 `skipped_hidden_sheets`, `embedded_skipped`, `children`, `links`, `unmapped_links`, `unreached_table_rows` (record
-table rows that produced no record), `rule_breaches` (what broke a rule of your pack, and whether it was left out,
-marked or only noted), `removed` (older copies, from this document, of what a rule refused this time),
+table rows that produced no record), `rule_breaches` (what broke a [rule of your pack](ontology-authoring.md#2-the-rules-enforced-by-the-engine), and whether
+it was left out, marked or only noted), `removed` (older copies, from this document, of what a rule refused this time),
 `undeclared_properties` (names your extractor gave that the pack does not list) and `ocr_unreadable_pages` (pages whose text the scan gate still distrusts;
 their vision text is kept unless your `page_judge` rejects it). Nothing is skipped silently.
 

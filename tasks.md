@@ -8,12 +8,13 @@ this file lists where the work is now and what is still open. The full task hist
 
 ## Now
 
-- **In progress:** checking records against the ontology's rules (gap G10), `docs/specs/ontology-rules/plan.md`, approved
+- **Done:** checking records against the ontology's rules (gap G10), `docs/specs/ontology-rules/plan.md`, approved
   2026-12-26. RC-1 (the checker, `check_records`, ADR-0170) done 2026-12-26; RC-2 (ingestion runs it, reads the graph
   first, checks what it refused again at the end, removes a refused older copy, reports unlisted properties) done
   2026-12-26. RC-2b (a re-ingest removes what its document no longer holds, `reingest.md`): RI-1 (each document's list, and the clean-up after a complete reading) is done 2026-12-27.
   RI-2 (shared records, documents from before the lists, `remove_document`, the review queue) is done 2026-12-27. RI-3 (a person's corrections) is done 2026-12-27.
-  RI-4 (a person's rejections, and two corrections at one moment) is done 2026-12-27. Next: RC-3 (live proof and docs).
+  RI-4 (a person's rejections, and two corrections at one moment) is done 2026-12-27.
+  RC-3 (live proof, `examples/ontology_rules.py`, the docs, G10 closed) is done 2026-12-27. COMPLETE. Next: PS-121, then the KnowWright plan.
 - **After it:** renaming the engine KnowWright (agreed 2026-12-26, needs its own plan), then publishing article A1
   (`docs/specs/content-roadmap/a1/`).
 - **Last:** worker patterns, Part 2 (`docs/specs/worker-patterns/plan.md`), COMPLETE 2026-12-25, redesigned and approved
@@ -22,8 +23,8 @@ this file lists where the work is now and what is still open. The full task hist
   fields `judged` and `number`, and the dispatch `settled`, `agreed` and `within`; a `member` event has `attempt`.
 - **Migration guide:** every "for the migration notes" below is in `docs/specs/public-surface/migration-0.25.0.md`
   (2026-12-25), and everything since is in
-  `docs/specs/public-surface/migration-0.26.0.md` (2026-12-26). A later change that a product would notice goes into a guide for the next
-  release.
+  `docs/specs/public-surface/migration-0.26.0.md` (2026-12-26). What changed since is in
+  `docs/specs/public-surface/migration-0.27.0.md`, kept up to date until that release.
 - **Before it:** evals from failed runs, `docs/specs/agent-run-evals/plan.md`, COMPLETE 2026-12-25: an answer judged wrong
   becomes a test case. EF-1 (collect them from the runs' records), EF-2 (turn them into cases), EF-3 (run the agent on
   them), EF-4 (compare before and after a fix) and EF-5 (live proof and docs) done. Then PS-113, PS-114 and PS-115, below.
