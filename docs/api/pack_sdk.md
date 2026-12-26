@@ -180,9 +180,9 @@ Embed + store each span. Returns `{"span_count", "span_failures"}` (a failed spa
 
 Group into units (checked), attach table rows, extract each unit concurrently (provenance checked); a failed unit is recorded and skipped.
 
-#### `IngestionStages.correct(self, sd: 'Any', extractions: 'list') -> 'tuple[list, list[dict]]'`
+#### `IngestionStages.correct(self, sd: 'Any', extractions: 'list', *, version: 'Optional[str]' = None) -> 'tuple[list, list[dict], list[dict]]'`
 
-The extractions with the values a person corrected in place of the document's (`correct_record`), and those the document says differently, as in `DocumentReport.kept`. Before `check`, so the rules see what is written.
+The extractions with the values a person corrected in place of the document's (`correct_record`) and without what a person rejected (`reject_record`); the values the document says differently, as in `DocumentReport.kept`; and what was left out, as in `DocumentReport.rejected`, which still goes on that `version` of the document's list. Before `check`, so the rules see what is written.
 
 #### `IngestionStages.check(self, sd: 'Any', extractions: 'list', *, replaced: 'Optional[dict[str, str]]' = None) -> 'CheckStage'`
 

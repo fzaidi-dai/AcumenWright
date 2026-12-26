@@ -62,6 +62,7 @@ from rag_wright.contracts.ingestion import (
     check_units,
 )
 from rag_wright.ingestion.corrections import Correction, correct_record, corrections, undo_correction
+from rag_wright.ingestion.rejections import Rejection, reject_record, rejections, undo_rejection
 from rag_wright.ingestion.builder import (
     DocumentHook,
     DocumentReport,
@@ -177,6 +178,7 @@ __all__ = [
     "build_ingestion", "default_chunk_discoverer", "BoundaryDiscoverer", "IngestionPipeline", "DocumentHook",
     "UnitsHook", "IngestionReport", "DocumentReport", "aremove_document", "remove_document",
     "Correction", "correct_record", "corrections", "undo_correction",
+    "Rejection", "reject_record", "rejections", "undo_rejection",
     "aevaluate_ingestion", "evaluate_ingestion", "IngestionEvaluation", "DocumentEvaluation", "LabelEvaluation",
     "GoldItem", "GoldSet", "GoldMapping", "GoldImportError", "load_gold_set", "aload_gold_set", "EvalReport",
     "ItemResult", "ScorerResult", "score_classification", "score_candidate_choice", "lenient_match",

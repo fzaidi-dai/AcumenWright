@@ -9,6 +9,7 @@ import pytest
 
 from rag_wright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, correct_record, corrections, kg_count, kg_edges,
                             kg_read, kg_write, remove_document, temporary_workspace, undo_correction)
+from rag_wright.ingestion.corrections import Corrections
 from tests.ingestion import test_reingest_live
 from tests.ingestion.test_reingest_live import PACK, _Lab
 from tests.ingestion.test_shared_and_removed_live import _before
@@ -210,9 +211,46 @@ def test_what_cannot_be_corrected_is_refused(lab):
     lab.ingest(sheet=["The reading r1 is 410 N."])
     for record, by, why in ((_reading("r9", value=1.0), "x", "no Reading 'r9'"), (_reading("r1"), "x", "no value"),
                             (_reading("r1", value=1.0), " ", "who"), (_reading("r1", valeu=1.0), "x", "valeu"),
-                            (_reading("r1", span_id="other:0:h#0"), "x", "cites the passage")):
+                            (_reading("r1", span_id="other:0:h#0"), "x", "cites the passage"),
+                            (KgNode("Document", "doc_id", {"doc_id": "sheet", "note": "x"}), "x", "the engine writes")):
         with pytest.raises(ValueError, match=why):
             correct_record(lab.ws, record, by=by)
     with pytest.raises(TypeError):
         correct_record(lab.ws, _reading("r1", note=date(2026, 1, 2)), by="x")
     assert corrections(lab.ws) == [] and lab.readings() == {"r1": (410.0, "N")}
+
+
+def test_two_people_correcting_one_record_at_the_same_moment(lab, monkeypatch):
+    """The second one's correction is made just before the first one's is recorded."""
+    lab.ingest(sheet=["The reading r1 is 410 N."])
+    write, late = Corrections._write, [("second", {"unit": "kN"}), ("second", {"value": 413.0})]
+
+    def overtaken(self, rows):
+        if late:
+            by, values = late.pop()
+            correct_record(lab.ws, _reading("r1", **values), by=by)
+        write(self, rows)
+
+    monkeypatch.setattr(Corrections, "_write", overtaken)
+    correct_record(lab.ws, _reading("r1", value=412.0), by="first")
+    assert {(c.property, c.value, c.by, c.before) for c in corrections(lab.ws)} == {
+        ("value", 412.0, "first", 410.0), ("unit", "kN", "second", "N")}
+    assert lab.readings() == {"r1": (412.0, "kN")}
+
+
+def test_the_graph_holds_the_correction_that_was_recorded_last(lab, monkeypatch):
+    """Another person corrects, or undoes, the same value after the first one's is recorded and before it is set."""
+    lab.ingest(sheet=["The reading r1 is 410 N."])
+    set_, late = Corrections._set, [lambda: correct_record(lab.ws, _reading("r1", value=413.0), by="second")]
+
+    def overtaken(self, *args):
+        if late:
+            late.pop()()
+        set_(self, *args)
+
+    monkeypatch.setattr(Corrections, "_set", overtaken)
+    correct_record(lab.ws, _reading("r1", value=412.0), by="first")
+    assert lab.readings()["r1"][0] == corrections(lab.ws)[0].value == 413.0
+    late.append(lambda: undo_correction(lab.ws, _reading("r1")))
+    correct_record(lab.ws, _reading("r1", value=414.0), by="first")
+    assert lab.readings()["r1"][0] == corrections(lab.ws)[0].value == 414.0

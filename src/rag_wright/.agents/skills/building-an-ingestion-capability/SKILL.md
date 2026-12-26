@@ -231,6 +231,10 @@ category.
   by=...)`, never a plain `kg_update` or `kg_write`: the next ingest would put the document's value back. It then
   survives every re-ingest, with your own `writer` too. Show `corrections(ws, type, key)` beside the record's citation,
   since the cited passage says what the document said, and offer `undo_correction`.
+- **A person's rejections.** When someone removes a wrong record or link, call `reject_record(ws, record, by=...)`, never
+  a plain `kg_delete`: the next ingest would write it again. To move a link, write the right one with `kg_write` and
+  reject the wrong one. `DocumentReport.rejected` lists what was left out; list them with `rejections` and offer
+  `undo_rejection`.
 
 ## 6. Verify (definition of done)
 

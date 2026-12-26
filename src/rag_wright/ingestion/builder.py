@@ -46,6 +46,7 @@ from rag_wright.contracts.ingestion import (
     check_units,
 )
 from rag_wright.ingestion.corrections import Corrections
+from rag_wright.ingestion.rejections import Rejections
 from rag_wright.ingestion.given import (ANOTHER_DOCUMENT, CORRECTED, FOR_A_CORRECTED, CleanUp, GivenRecords,
                                         Reading)
 from rag_wright.ontology.rules import load_pack_rules
@@ -77,9 +78,11 @@ class DocumentReport:
     `kept`: what the document no longer gives and stayed, `{type, key, reason}`; for a record another document also gave,
     `document` is the one it now cites and `properties` the values that went back to what the other documents say; for one
     a person corrected (`correct_record`), `document_says` holds the document's own values, which were not used; for
-    other reasons, `properties` means only those values are out of date. `not_removed`: why nothing the document no
-    longer gives was removed (its reading was incomplete); None when it was, or there was nothing. `undeclared_properties`: by type,
-    the property names the extractor gave that the pack does not list (written all the same).
+    other reasons, `properties` means only those values are out of date. `rejected`: what the document gives and a
+    person rejected (`reject_record`), with the links of such a record, `{type, key, reason}`; it was left out.
+    `not_removed`: why nothing the document no longer gives was removed (its reading was incomplete); None when it was,
+    or there was nothing. `undeclared_properties`: by type, the property names the extractor gave that the pack does not
+    list (written all the same).
     `ocr_unreadable_pages`: the pages the tiered OCR could not read even after the vision model (a degraded scan); the
     rest of the document lands and those pages need a rescan. `dead_letter`: why the whole document failed (None when it landed)."""
 
@@ -101,6 +104,7 @@ class DocumentReport:
     removed: list[dict] = field(default_factory=list)
     removed_passages: int = 0
     kept: list[dict] = field(default_factory=list)
+    rejected: list[dict] = field(default_factory=list)
     not_removed: Optional[str] = None
     undeclared_properties: dict[str, list[str]] = field(default_factory=dict)
     ocr_unreadable_pages: list[int] = field(default_factory=list)  # GR-3a: pages that need a rescan
@@ -187,6 +191,7 @@ class IngestionStages:
         self.store = store
         self.given = given  # the lists of what each document gave; None = none is kept, and nothing is cleaned up
         self.corrections = Corrections(store)
+        self.rejections = Rejections(store)
         self.rules = rules  # the pack's rules for `check` (`load_pack_rules`); None = nothing to check
         self.discoverer = discoverer  # a chunk-boundary discoverer; default: structural + `chunk_model` refinement
         self.extractor = extractor
@@ -309,10 +314,19 @@ class IngestionStages:
         stage.extractions = [e for e in await asyncio.gather(*(one(u) for u in stage.units)) if e is not None]
         return stage
 
-    async def correct(self, sd: Any, extractions: list) -> tuple[list, list[dict]]:
-        """The extractions with the values a person corrected in place of the document's (`correct_record`), and those
-        the document says differently, as in `DocumentReport.kept`. Before `check`, so the rules see what is written."""
-        return await asyncio.to_thread(self.corrections.apply, sd.source_doc_id, extractions)
+    async def correct(self, sd: Any, extractions: list, *,
+                      version: Optional[str] = None) -> tuple[list, list[dict], list[dict]]:
+        """The extractions with the values a person corrected in place of the document's (`correct_record`) and without
+        what a person rejected (`reject_record`); the values the document says differently, as in `DocumentReport.kept`;
+        and what was left out, as in `DocumentReport.rejected`, which still goes on that `version` of the document's
+        list. Before `check`, so the rules see what is written."""
+        def correct() -> tuple[list, list[dict], list[dict]]:
+            corrected, kept = self.corrections.apply(sd.source_doc_id, extractions)
+            left, rejected = self.rejections.leave_out(sd.source_doc_id, corrected, version)
+            out = {(r["type"], r["key"]) for r in rejected}
+            return left, [k for k in kept if (k["type"], k["key"]) not in out], rejected
+
+        return await asyncio.to_thread(correct)
 
     async def check(self, sd: Any, extractions: list, *, replaced: Optional[dict[str, str]] = None) -> CheckStage:
         """Check the document's records together against the pack's rules, with what the graph already holds of them,
@@ -376,6 +390,7 @@ class IngestionStages:
             # PS-63 (G8): an edge several units emit (an entity several rows mention), or a re-ingest, lands once
             await asyncio.to_thread(self.store.kg_write, nodes, edges, ensure_edges=True)
         await asyncio.to_thread(self.corrections.restore, sd.source_doc_id, extractions)
+        await asyncio.to_thread(self.rejections.hold, extractions)
         return sum(len(e.nodes) for e in extractions) if landed is None else int(landed)
 
     def write_document_node(self, doc_id: str, *, parent_id: Optional[str], filename: str, media_type: str,
@@ -723,11 +738,12 @@ class IngestionPipeline:
             incomplete = _incomplete(document(state), state["indexed"], extracted)
             gave = any(e.nodes or e.edges for e in extracted.extractions)
             replaced = {state["doc_id"]: state["version"]} if state.get("version") and not incomplete else None
-            corrected, kept = await stages.correct(document(state), extracted.extractions)
+            corrected, kept, rejected = await stages.correct(document(state), extracted.extractions,
+                                                             version=state.get("version"))
             checked = await stages.check(document(state), corrected, replaced=replaced)
             extracted.extractions = checked.extractions
             return {"extracted": _dump_extract_stage(extracted), "rule_breaches": checked.rule_breaches,
-                    "undeclared_properties": checked.undeclared_properties, "kept": kept,
+                    "undeclared_properties": checked.undeclared_properties, "kept": kept, "rejected": rejected,
                     "refused": _dump(list[UnitExtraction], checked.refused), "incomplete": incomplete, "gave": gave}
 
         async def write(state: _DocumentState) -> dict:
@@ -961,7 +977,8 @@ class _DocumentState(TypedDict, total=False):
     extracted: dict  # the `ExtractStage`
     rule_breaches: list  # these two as in `DocumentReport`
     undeclared_properties: dict
-    kept: list  # as in `DocumentReport`
+    kept: list  # these two as in `DocumentReport`
+    rejected: list
     refused: list  # `UnitExtraction`s
     incomplete: Optional[str]  # these two as in `Reading`
     gave: bool
@@ -1022,6 +1039,7 @@ def _document_report(state: Any) -> DocumentReport:
     return DocumentReport(doc_id=state["doc_id"], parent_doc_id=state.get("parent_id"),
                           records=state.get("records", 0), rule_breaches=state.get("rule_breaches", []),
                           undeclared_properties=state.get("undeclared_properties", {}), kept=state.get("kept", []),
+                          rejected=state.get("rejected", []),
                           skipped_hidden_sheets=list(sd["skipped_hidden_sheets"]) if sd is not None else [],
                           embedded_skipped=list(sd["embedded_skipped"]) if sd is not None else [],
                           ocr_unreadable_pages=list(sd["ocr_unreadable_pages"]) if sd is not None else [])

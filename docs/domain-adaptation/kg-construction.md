@@ -116,6 +116,7 @@ document also gave stays, and its values and citation go back to what that docum
 |---|---|
 | `removed`, `removed_passages` | what was taken out of the graph and the index |
 | `kept` | what the document no longer gives and stayed, each with the reason: another document gave it (`document` names it), a record of another document is linked to it, its value was changed since, a person corrected it (`document_says` holds the document's own values), or your own code wrote it and it cites a removed passage |
+| `rejected` | what the document gives and a person rejected, with the links of such a record; it was left out |
 | `not_removed` | why nothing was removed: the new version was not read completely (a page, passage or table row was lost, or it gave no text or no record) |
 
 This is on with the engine's writer. With your own `writer`, pass `build_ingestion(..., remove_outdated=True)` if it
@@ -153,9 +154,32 @@ undo_correction(ws, record)        # back to what the documents say now
 
 No later ingest overwrites that value or removes the record; the record's other values go on following its documents. A
 value of `None` says there is none. A `KgEdge` corrects a link's values, and keeps the link and both its ends. If no
-document gives the record any more, it stays without its citation until you undo the correction. A correction that breaks a rule of your pack is
-refused. The citation shows what the document said, so show the correction beside it. This works with your own `writer`
-too.
+document gives the record any more, it stays without its citation until you undo the correction. A correction that breaks
+a rule of your pack is refused. The citation shows what the document said, so show the correction beside it. This works
+with your own `writer` too.
+
+**What a person rejected does not come back.** When someone says a record or a link is wrong altogether, take it out with
+`reject_record` instead of `kg_delete`; after a plain delete the next ingest writes it again.
+
+```python
+from rag_wright.api import KgEdge, KgNode, kg_write, reject_record, rejections, undo_rejection
+
+reject_record(ws, KgNode("Reading", "reading_id", {"reading_id": "r7"}), by="lab lead", note="a page number")
+rejections(ws, "Reading")   # who, when, what it held, and which documents still give it
+
+def link(sample):
+    return KgEdge("OF_SAMPLE", "Reading", "reading_id", "r1", "Sample", "sample_id", sample, {})
+
+kg_write(ws, [], [link("S-2")], ensure_edges=True)   # to move a link: write the right one,
+reject_record(ws, link("S-1"), by="lab lead")        # and reject the wrong one
+undo_rejection(ws, link("S-1"))
+```
+
+A rejected record goes with its links, and every ingest leaves both out before your pack's rules are checked, so a rule
+that needs such a link will report the record that lacks it. `undo_rejection` brings the record back with its links as
+the documents give them now, with people's corrections and the values your own code wrote. It returns `False` when no
+document gives the record any more or it breaks a rule. Both calls are for what your extractor gives, not for the
+engine's own records such as `Document`.
 
 **The ontology review queue follows.** Entries still waiting for a decision lose the quotes from removed passages, and an
 entry goes once no document supports it. Decided entries stay.

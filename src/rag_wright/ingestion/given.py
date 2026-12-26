@@ -12,23 +12,28 @@ import time
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
-from typing import Any, Collection, Iterable, Iterator, Mapping, Optional
+from typing import Any, Collection, Iterable, Iterator, Mapping, Optional, Union
 
 from rag_wright.ontology.pack_schema import load_kg_schema
 from rag_wright.ontology.rules import Stored
-from rag_wright.store.arcadedb import DOCUMENT_TYPE, ENTITY_TYPE, FLAG_TYPE, GIVEN_TYPE, REL_EDGE_TYPE, SPAN_TYPE
+from rag_wright.store.arcadedb import (ATTACHED_TO_EDGE_TYPE, CHUNK_TYPE, DELTA_TYPE, DOCUMENT_TYPE,
+                                       EMBEDDED_IN_EDGE_TYPE, ENTITY_TYPE, FLAG_TYPE, GIVEN_TYPE, REL_EDGE_TYPE, SPAN_TYPE)
 from rag_wright.store.seam import Contains, KgEdge, KgNode, Range
 
 _BATCH = 500  # keys per query
 _BEFORE = "0"  # sorts before every version: what a document gave before the engine kept lists
 PERSON = "!person"  # in place of a document id, and sorts before every one: what a person corrected (`corrections.py`)
 _REMOVED = "~"  # sorts after every version: the document is gone, so every version of it is an earlier one
+_ENGINE_TYPES = {ATTACHED_TO_EDGE_TYPE, CHUNK_TYPE, DELTA_TYPE, DOCUMENT_TYPE, EMBEDDED_IN_EDGE_TYPE, ENTITY_TYPE,
+                 FLAG_TYPE, GIVEN_TYPE, REL_EDGE_TYPE, SPAN_TYPE}  # on no document's list
 _LINK_FIELDS = ("type", "from_type", "from_key_field", "from_key", "to_type", "to_key_field", "to_key")
 
 ANOTHER_DOCUMENT = "another document also gave it"
 LINKED_FROM_ANOTHER = "a record another document gave is linked to it"
 CORRECTED = "a person corrected it"
 FOR_A_CORRECTED = "it belongs to a record a person corrected"
+REJECTED = "a person rejected it"
+FOR_A_REJECTED = "it is a link of a record a person rejected"
 CHANGED_SINCE = "its value was changed after the document was read"
 PASSAGE_REMOVED = "it cites a passage that was removed"
 LINK_REMOVED = "a record it was linked to was removed"
@@ -84,6 +89,40 @@ class _Item:
         """As the report names it, and as a `RuleBreach` does."""
         t = self.thing
         return {"type": t["type"], "key": f"{t['from_key']} -> {t['to_key']}" if self.is_link else str(t["key"])}
+
+    @property
+    def subject(self) -> str:
+        return _thing_subject(self.thing) if self.is_link else _subject(self.thing["type"], self.thing["key"])
+
+    @property
+    def ends(self) -> list[tuple]:
+        """The records a link joins, `(type, key field, key)`; none for a record."""
+        return [tuple(self.thing[f"{end}_{f}"] for f in ("type", "key_field", "key"))
+                for end in (("from", "to") if self.is_link else ())]
+
+
+def _item(record: Union[KgNode, KgEdge]) -> _Item:
+    if isinstance(record, KgEdge):
+        return _Item({f: getattr(record, f) for f in _LINK_FIELDS}, dict(record.props))
+    values = {p: v for p, v in record.props.items() if p != record.key_field}
+    return _Item({"type": record.type, "key_field": record.key_field, "key": record.props.get(record.key_field)}, values)
+
+
+def _items_of(extractions: Iterable[Any]) -> dict[str, _Item]:
+    """The records and links of `extractions`, by subject."""
+    items = [_item(record) for x in extractions for record in (*x.nodes, *x.edges)]
+    return {i.subject: i for i in items}
+
+
+def _named_by_a_person(record: Union[KgNode, KgEdge], by: str) -> _Item:
+    """The record or link a person corrects or rejects, `by` whom."""
+    item = _item(record)
+    if not by.strip():
+        raise ValueError("say who says so: `by` is empty")
+    if item.thing["type"] in _ENGINE_TYPES:
+        raise ValueError(f"the engine writes {item.thing['type']} itself; only what an extractor gives can be corrected "
+                         "or rejected")
+    return item
 
 
 def _subject(*parts: Any) -> str:
@@ -161,12 +200,33 @@ class GivenRecords:
                  "correction": json.loads(r.get("correction") or "null")} for r in rows]
 
     def givers(self, subjects: Iterable[str]) -> dict[str, list[dict]]:
-        """Every list entry for each of `subjects`, whichever document and version it is of."""
+        """Every list entry for each of `subjects`, whichever document and version it is of; what a person corrected is
+        one, what a person rejected is not."""
         found: dict[str, list[dict]] = defaultdict(list)
         for some in _batches(subjects):
             for row in self.rows(where={"subject": some}):
-                found[row["subject"]].append(row)
+                if row["kind"] != "rejection":
+                    found[row["subject"]].append(row)
         return found
+
+    def rejected(self, items: Iterable[_Item], lifting: Optional[str] = None) -> dict[str, str]:
+        """Those of `items` that a person rejected, or an end of which a person did, by subject, each with that reason.
+        `lifting`: a subject not to count. Usually there are none, for the price of one read; a product may run the
+        write stage with its own writer and no store."""
+        where = {"document_id": PERSON, "kind": "rejection"}
+        if self.store is None or not self.store.kg_read(GIVEN_TYPE, where=where, fields=["given_key"], limit=1):
+            return {}
+        ends = {i.subject: {_subject(name, key) for name, _field, key in i.ends} for i in items}
+        found = {r["subject"] for some in _batches({*ends, *(e for both in ends.values() for e in both)})
+                 for r in self.store.kg_read(GIVEN_TYPE, where={**where, "subject": some}, fields=["subject"])} - {lifting}
+        return {s: REJECTED if s in found else FOR_A_REJECTED for s, both in ends.items() if s in found or both & found}
+
+    def stored(self, item: _Item) -> Optional[dict]:
+        """The values the graph holds of the record or link; None when it is not there."""
+        for target in self.targets(item):
+            for row in self.store.kg_read(item.thing["type"], where=target):
+                return {p: v for p, v in row.items() if not p.startswith("@")}
+        return None
 
     def _is_listed(self, doc_id: str) -> bool:
         return bool(self.store.kg_read(GIVEN_TYPE, where={"document_id": doc_id, "kind": "document"},
@@ -178,7 +238,7 @@ class GivenRecords:
     def _earlier(self, reading: Reading) -> list[dict]:
         return self.rows(where={"document_id": reading.doc_id}, key_range=("version", "", reading.version))
 
-    def _not_listed(self, documents: Iterable[str]) -> set[str]:
+    def not_listed(self, documents: Iterable[str]) -> set[str]:
         """Those whose lists do not say all they gave, since they were first ingested before lists were kept."""
         documents, versions = set(documents), defaultdict(set)
         for some in _batches(documents):
@@ -213,10 +273,9 @@ class GivenRecords:
             records = self.store.kg_read(name, key_range=("span_id", first, last))
             for r in records:
                 thing = {"type": name, "key_field": key_field, "key": r[key_field]}
-                props = {p: v for p, v in r.items() if not p.startswith("@") and v is not None}
-                items[_subject(name, r[key_field])] = _Item(thing, props)
+                items[_subject(name, r[key_field])] = _Item(thing, _values(r))
             for some in _batches(r[key_field] for r in records):
-                links += self._touching(name, key_field, some)
+                links += self.touching(name, key_field, some)
         links += self._cited_links(Range(ge=first, lt=last))
         unlisted = self._unlisted((link["far_span"] for link in links if not link["span"]), doc_id, replaced)
         for link in links:
@@ -345,7 +404,7 @@ class GivenRecords:
             return [], [{"type": DOCUMENT_TYPE, "key": doc_id, "reason": why} for doc_id in self._old_embedded(reading)]
         gone = self._with_embedded(reading)
         removing = {one.doc_id: _REMOVED for one in gone}
-        for doc_id in self._not_listed(removing):
+        for doc_id in self.not_listed(removing):
             self._adopt(doc_id, removing)
         return gone, []
 
@@ -360,7 +419,7 @@ class GivenRecords:
         reading = Reading(doc_id, _REMOVED)
         readings = [reading, *self._with_embedded(reading)]
         removing = {r.doc_id: _REMOVED for r in readings}
-        adopting = self._not_listed(removing)
+        adopting = self.not_listed(removing)
         if types is None:
             cited = {i.thing["type"] for d in adopting for i in self._from_citations(d, removing).values()}
             if unknown := sorted(cited - self._listed_types(cited)):
@@ -386,17 +445,20 @@ class GivenRecords:
         givers = self.givers(by_subject)
         gone: dict[str, _Item] = {}
         corrected: set[str] = set()  # what only its correction keeps
-        for subject, old in by_subject.items():
-            item, live = _joined(old), [r for r in givers[subject] if not _is_replaced(r, replaced)]
+        items = {subject: _joined(old) for subject, old in by_subject.items()}
+        rejected = self.rejected(items.values())  # out of the graph already
+        for subject, item in items.items():
+            if subject in rejected:
+                continue
+            live = [r for r in givers[subject] if not _is_replaced(r, replaced)]
             if any(r["document_id"] != PERSON for r in live):
                 self._settle_values(item, live, reading.doc_id, done)
             elif live:
-                self._keep_corrected(item, live[0], done)
+                self._keep_corrected(item, live, done)
                 corrected.add(subject)
             else:
                 gone[subject] = item
-        staying = {s for s, i in gone.items() if i.is_link and corrected & {
-            _subject(i.thing["from_type"], i.thing["from_key"]), _subject(i.thing["to_type"], i.thing["to_key"])}}
+        staying = {s for s, i in gone.items() if corrected & {_subject(name, key) for name, _field, key in i.ends}}
         done.kept += [{**gone.pop(s).named, "reason": FOR_A_CORRECTED} for s in sorted(staying)]
         self.remove_links([i for i in gone.values() if i.is_link], reading.doc_id, replaced, done)
         held = corrected | staying | self.remove_records({s: i for s, i in gone.items() if not i.is_link},
@@ -413,18 +475,19 @@ class GivenRecords:
             self.store.kg_delete(GIVEN_TYPE, where={"given_key": some})
         return done
 
-    def _keep_corrected(self, item: _Item, correction: dict, done: CleanUp) -> None:
+    def _keep_corrected(self, item: _Item, corrections: list[dict], done: CleanUp) -> None:
         """A record or link no document gives any more and a person corrected: it stays as it is, without its citation."""
         if cited := item.props.get("span_id"):
             self._set_values(item, {"span_id": (cited, None)})
-        if not correction["correction"]["dropped"]:  # which undoing the correction needs to know
-            self.update_correction(correction, {**correction["correction"], "dropped": True})
-        done.kept.append({**item.named, "properties": sorted(correction["properties"]), "reason": CORRECTED})
+        for row in corrections:
+            self.update_correction(row, {**row["correction"], "dropped": True})  # undoing it needs to know
+        done.kept.append({**item.named, "properties": sorted(_latest(corrections, empty=True)), "reason": CORRECTED})
 
-    def update_correction(self, row: dict, correction: dict) -> None:
-        """Note something on a correction, unless a person changed it since `row` was read."""
-        self.store.kg_update(GIVEN_TYPE, set={"correction": json.dumps(correction, default=str)}, where={
-            "given_key": row["given_key"], "correction": json.dumps(row["correction"], default=str)})
+    def update_correction(self, row: dict, correction: dict) -> bool:
+        """Note something on a correction. False when a person changed it since `row` was read, and nothing is noted."""
+        before, after = (json.dumps(c, default=str) for c in (row["correction"], correction))
+        return before == after or bool(self.store.kg_update(GIVEN_TYPE, set={"correction": after}, where={
+            "given_key": row["given_key"], "correction": before}))
 
     def _settle_values(self, item: _Item, live: list[dict], doc_id: str, done: CleanUp) -> None:
         """A record or link that stays: each value (its citation is one) that only the document's earlier versions gave
@@ -543,7 +606,7 @@ class GivenRecords:
                     replaced: Mapping[str, str], staying: Collection[str]) -> tuple[dict[str, str], list[tuple[str, dict]]]:
         """What the links still on these records say: which of the records must stay for a link, with the reason, and
         the records no document gave (a product's own step wrote them) that would lose a link, `(key, record)`."""
-        touching = self._touching(name, key_field, list(going.values()))
+        touching = self.touching(name, key_field, list(going.values()))
         givers = self.givers({s for t in touching for s in (t["link"], t["far"])})
         unlisted = self._unlisted((span for t in touching for span in (t["span"], t["far_span"])), doc_id, replaced)
         linked, cut = {}, []
@@ -562,31 +625,33 @@ class GivenRecords:
         return linked, cut
 
     def _unlisted(self, cited: Iterable[Any], doc_id: str, replaced: Mapping[str, str]) -> set[str]:
-        """The other documents among those cited that a citation alone says gave something (`_not_listed`)."""
-        return self._not_listed({d for d in map(_document_of, cited) if d and d != doc_id and d not in replaced})
+        """The other documents among those cited that a citation alone says gave something (`not_listed`)."""
+        return self.not_listed({d for d in map(_document_of, cited) if d and d != doc_id and d not in replaced})
 
     def _key_fields(self) -> dict[str, str]:
         return {v.name: v.unique_index for pack in self.store.schema_packs() for v in load_kg_schema(pack)[0]
                 if v.unique_index}
 
-    def _touching(self, name: str, key_field: str, keys: list) -> list[dict]:
-        """The links on these records to the pack's own records: `{key, link, span, thing, far, far_named, far_span}`."""
+    def touching(self, name: str, key_field: str, keys: list, engine: Mapping[str, str] = {}) -> list[dict]:
+        """The links on these records to the pack's own records, and to the `engine`'s of these types (type -> key
+        field): `{key, rid, link, span, thing, far, far_named, far_span}`."""
         out: list[dict] = []
         if not keys:
             return out
-        key_fields = self._key_fields()
+        key_fields = {**self._key_fields(), **engine}
         far = {f"far_{f}": f"v.{f}" for f in set(key_fields.values()) | {"span_id"}}
         for direction in ("out", "in"):
             for row in self.store.kg_edges(name, where={key_field: keys}, direction=direction,
-                                           select={"key": f"c.{key_field}", "link": "e.@type", "span": "e.span_id",
-                                                   "far_type": "v.@type", **far}):
+                                           select={"key": f"c.{key_field}", "rid": "e.@rid", "link": "e.@type",
+                                                   "span": "e.span_id", "far_type": "v.@type", **far}):
                 far_type = row["far_type"]
                 if far_type not in key_fields:
                     continue  # an engine record (a passage, a document)
                 near, end = (name, key_field, row["key"]), (far_type, key_fields[far_type],
                                                             row[f"far_{key_fields[far_type]}"])
                 thing = _link_thing(row["link"], *((near, end) if direction == "out" else (end, near)))
-                out.append({"key": str(row["key"]), "link": _thing_subject(thing), "span": row["span"], "thing": thing,
+                out.append({"key": str(row["key"]), "rid": row["rid"], "link": _thing_subject(thing),
+                            "span": row["span"], "thing": thing,
                             "far": _subject(end[0], end[2]), "far_named": {"type": far_type, "key": str(end[2])},
                             "far_span": row["far_span_id"]})
         return out
@@ -647,10 +712,15 @@ def _joined(rows: Iterable[dict]) -> _Item:
     return item
 
 
-def _latest(rows: Iterable[dict]) -> dict:
+def _latest(rows: Iterable[dict], *, empty: bool = False) -> dict:
     """What these entries for one record say, value by value; the latest wins, so its values come from one document as
-    far as that one gives them."""
-    return {p: v for r in sorted(rows, key=_version) for p, v in r["properties"].items() if v is not None}
+    far as that one gives them. `empty`: a value one of them says there is none of counts, as None."""
+    return {p: v for r in sorted(rows, key=_version) for p, v in r["properties"].items() if empty or v is not None}
+
+
+def _values(row: dict) -> dict:
+    """A stored record's own values."""
+    return {p: v for p, v in row.items() if not p.startswith("@") and v is not None}
 
 
 def _same(a: Any, b: Any) -> bool:

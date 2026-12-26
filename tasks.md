@@ -12,7 +12,8 @@ this file lists where the work is now and what is still open. The full task hist
   2026-12-26. RC-1 (the checker, `check_records`, ADR-0170) done 2026-12-26; RC-2 (ingestion runs it, reads the graph
   first, checks what it refused again at the end, removes a refused older copy, reports unlisted properties) done
   2026-12-26. RC-2b (a re-ingest removes what its document no longer holds, `reingest.md`): RI-1 (each document's list, and the clean-up after a complete reading) is done 2026-12-27.
-  RI-2 (shared records, documents from before the lists, `remove_document`, the review queue) is done 2026-12-27. RI-3 (a person's corrections) is done 2026-12-27. Next: RC-3 (live proof and docs).
+  RI-2 (shared records, documents from before the lists, `remove_document`, the review queue) is done 2026-12-27. RI-3 (a person's corrections) is done 2026-12-27.
+  RI-4 (a person's rejections, and two corrections at one moment) is done 2026-12-27. Next: RC-3 (live proof and docs).
 - **After it:** renaming the engine KnowWright (agreed 2026-12-26, needs its own plan), then publishing article A1
   (`docs/specs/content-roadmap/a1/`).
 - **Last:** worker patterns, Part 2 (`docs/specs/worker-patterns/plan.md`), COMPLETE 2026-12-25, redesigned and approved

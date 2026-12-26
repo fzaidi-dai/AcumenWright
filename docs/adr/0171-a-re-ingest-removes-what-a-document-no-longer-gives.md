@@ -46,6 +46,13 @@ document also gives the record, and deleting by citation could lose what that do
     writer. This holds with or without `remove_outdated`.
 14. **A corrected record no document gives any more stays whole**, with its links and the records they lead to. It loses
     its citation, since the passage is gone.
+15. **Each corrected value is an entry of its own** (RI-4), so two people correcting one record at the same moment do not
+    lose each other's. After setting a value the engine reads the entries again and sets what was recorded last.
+16. **A person's rejection is an entry too** (RI-4), recorded with `reject_record`. The record or link leaves the graph,
+    and every ingest leaves it out before the rule check. The documents' lists go on naming it, so undoing the rejection
+    gives what they say by then. The entry keeps what no list says: values and links a product's own code wrote.
+17. **Neither call takes a type the engine writes itself**, such as `Document`: those are on no list, and every ingest
+    writes them again.
 
 ## Consequences
 
@@ -62,6 +69,8 @@ document also gives the record, and deleting by citation could lose what that do
   first, and the second would cite text the record did not come from.
 - When a workspace has no corrections, looking for them costs a document 6 ms. With 100 of them on a document of 2,000
   records it took 0.1 s.
+- Rejecting a record took 10 ms, and 0.1 s for one with 2,000 links; bringing that one back took 1.4 s in a workspace
+  with 24,000 list entries, which it searches for the record's links.
 - Taking out a document that shares 2,000 records with another took 4.2 s, about 2 ms a record.
 - Two documents from before the lists that gave the same record: it cites only the last, so it goes when that one drops
   it, unless a record of the other is linked to it. Ingesting the other again brings it back.
