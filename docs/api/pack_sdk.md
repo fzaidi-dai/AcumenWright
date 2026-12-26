@@ -152,7 +152,7 @@ _(no docstring)_
 
 _(no docstring)_
 
-### `IngestionStages(store: 'Any', *, extractor: 'Extractor', segmenter: 'Optional[Segmenter]' = None, span_tagger: 'Optional[SpanTagger]' = None, unit_grouper: 'Optional[UnitGrouper]' = None, boundary_decider: 'Optional[BoundaryDecider]' = None, writer: 'Optional[RecordWriter]' = None, tuning: 'Optional[IngestionTuning]' = None, embedder: 'Any' = None, chunk_model: 'Optional[str]' = None, cache_dir: 'Union[str, Path]', discoverer: 'Any' = None, unit_representative: 'Optional[UnitRepresentative]' = None, rules: 'Any' = None) -> 'None'`
+### `IngestionStages(store: 'Any', *, extractor: 'Extractor', segmenter: 'Optional[Segmenter]' = None, span_tagger: 'Optional[SpanTagger]' = None, unit_grouper: 'Optional[UnitGrouper]' = None, boundary_decider: 'Optional[BoundaryDecider]' = None, writer: 'Optional[RecordWriter]' = None, tuning: 'Optional[IngestionTuning]' = None, embedder: 'Any' = None, chunk_model: 'Optional[str]' = None, cache_dir: 'Union[str, Path]', discoverer: 'Any' = None, unit_representative: 'Optional[UnitRepresentative]' = None, rules: 'Any' = None, given: 'Optional[GivenRecords]' = None) -> 'None'`
 
 The engine's per-document ingestion STAGES -- one implementation, driven by `IngestionPipeline.aingest` and by any other driver (the reference contract pipeline runs them as its LangGraph nodes). Each stage enforces its hook contract; a stage failure raises (the driver decides: dead-letter, retry).
 
@@ -180,17 +180,17 @@ Embed + store each span. Returns `{"span_count", "span_failures"}` (a failed spa
 
 Group into units (checked), attach table rows, extract each unit concurrently (provenance checked); a failed unit is recorded and skipped.
 
-#### `IngestionStages.check(self, sd: 'Any', extractions: 'list') -> 'CheckStage'`
+#### `IngestionStages.check(self, sd: 'Any', extractions: 'list', *, replaced: 'Optional[dict[str, str]]' = None) -> 'CheckStage'`
 
-Check the document's records together against the pack's rules, with what the graph already holds of them.
+Check the document's records together against the pack's rules, with what the graph already holds of them, less what the earlier versions in `replaced` (document -> its new version) alone gave.
 
-#### `IngestionStages.remove_outdated(self, sd: 'Any', outdated: 'list[dict]') -> 'list[dict]'`
+#### `IngestionStages.remove_outdated(self, sd: 'Any', outdated: 'list[dict]') -> 'tuple[list[dict], list[dict]]'`
 
-Remove what `check` found outdated, once everything is written; only what still cites this document. Returns `DocumentReport.removed`.
+Remove what `check` found outdated, once everything is written; only what still cites this document and no other document gave. Returns `DocumentReport.removed` and `kept`.
 
-#### `IngestionStages.write(self, sd: 'Any', extractions: 'list') -> 'int'`
+#### `IngestionStages.write(self, sd: 'Any', extractions: 'list', *, version: 'Optional[str]' = None) -> 'int'`
 
-Persist the records (the domain's writer, else `kg_write` with idempotent edges). Returns the number that landed: the writer's own count when it returns one; else the record nodes handed over, which the default `kg_write` lands in one transaction (it raises rather than land part of them).
+Persist the records (the domain's writer, else `kg_write` with idempotent edges). Returns the number that landed: the writer's own count when it returns one; else the record nodes handed over, which the default `kg_write` lands in one transaction (it raises rather than land part of them). With `version`, they are first added to that version of the document's list.
 
 #### `IngestionStages.write_document_node(self, doc_id: 'str', *, parent_id: 'Optional[str]', filename: 'str', media_type: 'str', sha256: 'str', metadata: 'Optional[dict]' = None) -> 'None'`
 

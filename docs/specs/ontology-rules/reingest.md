@@ -1,6 +1,6 @@
 # Re-ingesting a changed document: what is removed (RC-2b)
 
-**Status:** approved 2026-12-26, with the three recommended decisions. RI-1 in progress. Implements SPEC FR-I.5 (idempotent) and FR-Q.6 (no
+**Status:** approved 2026-12-26, with the three recommended decisions. RI-1 done 2026-12-27. Implements SPEC FR-I.5 (idempotent) and FR-Q.6 (no
 claim without a citation).
 
 ## The problem
@@ -22,8 +22,9 @@ value back.
 A record holds one citation, the last writer's. That is not enough to delete safely: if documents A and B both give
 supplier S-1, the record cites B, and removing it because B dropped it would lose what A still says.
 
-So each document keeps **a list of what it gave**: a link from its `Document` node to each record, holding the values and
-the citation it gave. With it the engine can tell which records only this document gave, and which value came from where.
+So each document keeps **a list of what it gave**: every record and link, with the values and the citation it gave. The
+list is kept in records of the engine's own (`GivenRecord`), not as links from the `Document` node: a product that follows
+all of a record's links would otherwise find them (RuleWright does in three places). With it the engine can tell which records only this document gave, and which value came from where.
 
 ## The rules
 
@@ -66,5 +67,9 @@ is taken as its own, unless a record from another document links to it, in which
 Until RI-2, a record another document also gave is left as it is and reported. The time the list adds to a write is
 measured in RI-1, before RI-2 starts.
 
-**To check while building:** the entity graph (`Entity`, its relationships and mentions), which a product's
-`document_hook` writes, and the ontology review queue, which counts passages. Both cite passages this removes.
+**Checked while building RI-1.** The entity graph (`Entity` and its relationships) is written only by a product's
+`document_hook`, so rule 9 applies: it stays, and the report lists what cites a removed passage. Ontology terms accepted
+on a passage move with it. The ontology review queue still quotes removed passages:
+
+**The review queue (approved for RI-2, 2026-12-27):** in entries still waiting for a decision, take out quotes from removed passages, and
+take out an entry once no document supports it. Decided entries stay as the record of the decision.

@@ -35,7 +35,7 @@ class _FakeStore:
         self.spans[record.span_id] = record
 
     def kg_write(self, nodes, edges=(), *, ensure_edges=False):
-        self.nodes += list(nodes)
+        self.nodes += [n for n in nodes if n.type != "GivenRecord"]  # what the document gives, not the list of it
         self.edges += list(edges)
 
     def kg_ensure_edges(self, edges):
@@ -43,6 +43,13 @@ class _FakeStore:
                                                                          for x in self.ensured}]
         self.ensured += new
         return len(new)
+
+
+    def kg_read(self, type_name, **_selection):
+        return []  # nothing from an earlier ingest
+
+    def kg_delete(self, type_name, **_selection):
+        return 0
 
 
 class _FakeEmbedder:

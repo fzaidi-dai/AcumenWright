@@ -146,7 +146,8 @@ def test_a_rule_that_cannot_work_stops_the_run_before_any_document(tmp_path):
 def test_a_document_whose_write_fails_still_reports_what_broke(tmp_path):
     class _Down(_Store):
         def kg_write(self, nodes, edges=(), *, ensure_edges=False):
-            raise RuntimeError("the database is down")
+            if any(n.type == "Reading" for n in nodes):
+                raise RuntimeError("the database is down")
 
     doc, _store, _lines = _ingest(tmp_path, store=_Down())
     assert "database is down" in doc.dead_letter and len(doc.rule_breaches) == 3
@@ -236,7 +237,8 @@ def test_a_live_reingest_removes_the_refused_older_copy_of_its_own_document_only
         doc = ingest(sheet=["r1 is -5 N", "r2 is 300 N", "r3 is -7 N"])  # r3 is the other document's record
         print(stored(), doc.removed, doc.rule_breaches)
         assert stored() == {"r2": (300.0, "sheet"), "r3": (200.0, "other")}
-        assert doc.removed == [{"type": "Reading", "key": "r1"}]
+        assert doc.removed == [{"type": "OF_SAMPLE", "key": "r1 -> S-1"}, {"type": "Reading", "key": "r1"}]
+        assert doc.kept == []  # this version gave r3 only as a refused record, so it is not this document's to keep
         links = kg_edges(ws, edge_type="OF_SAMPLE", select={"reading": "outV().reading_id"})
         assert sorted(e["reading"] for e in links) == ["r2", "r3"]
 

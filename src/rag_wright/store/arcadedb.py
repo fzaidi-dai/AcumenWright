@@ -54,6 +54,7 @@ SCOPED_CANDIDATE_POOL = 1000  # issue 0031: a larger KNN pool when a `documents`
 #   legs, so a small workspace does not under-fill k (the vector functions do not pre-filter; ADR-0008)
 
 SPAN_TYPE = "Span"  # FR-R (ADR-0025): the operative-span hybrid index; dense+sparse over the span text
+GIVEN_TYPE = "GivenRecord"  # ADR-0171: one entry per record or link a document's version gave
 FLAG_TYPE = "OntologyFlag"  # OD-13 (ADR-0163): the workspace's ontology review queue, one vertex per term
 DELTA_TYPE = "OntologyDelta"  # OD-14 (ADR-0163): one applied review decision, a numbered additions delta
 DOCUMENT_TYPE = "Document"  # ING-4b (ADR-0124): one node per ingested document, incl. embedded children
@@ -549,6 +550,10 @@ class ArcadeDBStore:
             self._command(f"CREATE VERTEX TYPE {DOCUMENT_TYPE}")
             for prop in ("doc_id", "parent_doc_id", "filename", "media_type", "sha256"):
                 self._command(f"CREATE PROPERTY {DOCUMENT_TYPE}.{prop} STRING")
+        if GIVEN_TYPE not in types:
+            self._command(f"CREATE VERTEX TYPE {GIVEN_TYPE}")
+            for prop in ("given_key", "document_id", "version", "kind", "subject", "thing", "properties"):
+                self._command(f"CREATE PROPERTY {GIVEN_TYPE}.{prop} STRING")
         if FLAG_TYPE not in types:
             self._command(f"CREATE VERTEX TYPE {FLAG_TYPE}")
             for prop in ("flag_key", "status", "source", "kind", "label", "flag"):
@@ -567,6 +572,11 @@ class ArcadeDBStore:
             self._command(f"CREATE INDEX ON {CHUNK_TYPE} (chunk_id) UNIQUE")
         if _DOCUMENT_ID_INDEX not in indexes:
             self._command(f"CREATE INDEX ON {DOCUMENT_TYPE} (doc_id) UNIQUE")
+        if f"{GIVEN_TYPE}[given_key]" not in indexes:
+            self._command(f"CREATE INDEX ON {GIVEN_TYPE} (given_key) UNIQUE")
+        for prop in ("document_id", "subject"):
+            if f"{GIVEN_TYPE}[{prop}]" not in indexes:
+                self._command(f"CREATE INDEX ON {GIVEN_TYPE} ({prop}) NOTUNIQUE")
         if _FLAG_KEY_INDEX not in indexes:
             self._command(f"CREATE INDEX ON {FLAG_TYPE} (flag_key) UNIQUE")
         if _DELTA_VERSION_INDEX not in indexes:
@@ -894,7 +904,9 @@ class ArcadeDBStore:
         if terms is None:
             return 0
         enc = {k: _kg_encode(v, types.get(k)) for k, v in set.items()}
-        differs = " OR ".join(f"{k} IS NULL OR {k} <> {v}" for k, v in enc.items())
+        # `<> null` is never true, so clearing a field asks whether it holds anything
+        differs = " OR ".join(f"{k} IS NOT NULL" if set[k] is None else f"{k} IS NULL OR {k} <> {v}"
+                              for k, v in enc.items())
         sql = (f"UPDATE {type_name} SET " + ", ".join(f"{k} = {v}" for k, v in enc.items())
                + " WHERE " + " AND ".join([*terms, f"({differs})"]))
         return _kg_changed_count(self._command(sql))

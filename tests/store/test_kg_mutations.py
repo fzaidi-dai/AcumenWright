@@ -54,6 +54,12 @@ def test_kg_count_of_a_whole_type():
     assert s.kg_count("Relationship") == 7 and sql == ["SELECT count(*) AS n FROM Relationship"]
 
 
+def test_kg_update_clears_a_field_that_holds_something():
+    s, sql = _store()
+    s.kg_update("Entity", set={"name": None, "entity_type": "org"}, where={"entity_id": "x"})
+    assert sql[-1].endswith("AND (name IS NOT NULL OR entity_type IS NULL OR entity_type <> 'org')")
+
+
 def test_kg_delete_a_vertex_type_and_an_edge_type():
     s, sql = _store()
     assert s.kg_delete("Entity", where={"entity_id": "x"}) == 3

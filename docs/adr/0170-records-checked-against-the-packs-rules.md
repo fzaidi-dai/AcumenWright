@@ -37,7 +37,8 @@ written as SHACL shapes had no effect unless a product wrote its own check (gap 
    country, say, came with an earlier document. Only what the rules can reach is read.
 9. **A refused record's older copy is removed when this document gave it**, which its `span_id` tells; likewise a link's
    (its own `span_id`, else those of its ends). A copy another document gave stays, and so does one that cites nothing,
-   since nothing says whose it is. `check_records` removes nothing: a refused update leaves the record as it was.
+   since nothing says whose it is. `check_records` removes nothing: a refused update leaves the record as it was. Where
+   documents list what they gave (ADR-0171), the list decides instead of the citation.
 10. **What was refused is checked once more when the whole run is written**, since a record may need one that a later
     document gave: the order of the documents does not decide what is refused. Only then are older copies removed.
 11. **A property the pack does not list for its type is reported, not refused** (`undeclared_properties`), so a

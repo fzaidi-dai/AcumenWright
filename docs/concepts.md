@@ -154,7 +154,8 @@ read from each unit) in the one store. Two identifiers are load-bearing and fixe
 
 They link chunks to graph nodes, so changing either scheme is an ask-first change. Every fact carries provenance
 (source document and span) and a confidence tag (`EXTRACTED`, `INFERRED` or `AMBIGUOUS`); expensive stages are
-content-hash gated, so a re-ingest is cheap. No claim without a citation.
+content-hash gated, so a re-ingest is cheap. A re-ingest also removes what the document no longer gives and no other
+document does ([Re-ingesting](domain-adaptation/kg-construction.md#re-ingesting)). No claim without a citation.
 
 ## Next
 

@@ -106,9 +106,25 @@ their vision text is kept unless your `page_judge` rejects it). Nothing is skipp
 Parse and chunk are cached; spans, records and `Document` nodes are upserted by key; the default writer keeps one
 edge per type and endpoints (a custom `writer` gets the same with `kg_write(ws, nodes, edges, ensure_edges=True)`).
 Extraction and the boundary decider run again ([G6](_engine-gaps.md)); cache inside your extractor if it is
-expensive. A re-ingest does not remove records a document no longer yields, except
-the older copy of one your rules now refuse. A `writer` returns the number of records
-written, or `None` to let the engine count them.
+expensive. A `writer` returns the number of records written, or `None` to let the engine count them.
+
+**What the document no longer gives is removed** once the whole run is written: passages, records, links, single values,
+and embedded files taken out of their parent. The engine keeps a list of what each document gave, so a record another
+document also gave stays. Read these on each `DocumentReport`:
+
+| Field | What it tells you |
+|---|---|
+| `removed`, `removed_passages` | what was taken out of the graph and the index |
+| `kept` | what is out of date and was left, each with the reason: another document gave it, a record of another document is linked to it, its value was changed since, or your own code wrote it and it cites a removed passage |
+| `not_removed` | why nothing was removed: the new version was not read completely (a page, passage or table row was lost, or it gave no text or no record) |
+
+This is on with the engine's writer. With your own `writer`, pass `build_ingestion(..., remove_outdated=True)` if it
+stores the records and links it is handed under their own types and keys. A document ingested before the engine kept the
+list removes nothing yet, and says so. What a `document_hook` or your own tools wrote is never removed.
+
+**The document id decides what is a new version of what.** It defaults to the file's name, so `a/report.pdf` and
+`b/report.pdf` are one document, and ingesting the second later replaces the first. Give each document its own id with
+`IngestSource(doc_id=...)`. When both are in one run, neither removes anything.
 
 To let other capabilities invoke your ingestion by name, wrap it as a `subgraph` capability
 ([Authoring capabilities](authoring-capabilities.md)).

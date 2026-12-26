@@ -197,7 +197,8 @@ category.
 - **Nesting.** A file embedded in an embedded file is ingested; anything deeper is listed in
   `DocumentReport.embedded_skipped`, not walked.
 - **Stable ids.** `IngestSource(doc_id=...)` gives a document your own id (an upload's record id, say), so a re-ingest
-  of the same file lands on the same `Document`.
+  of the same file lands on the same `Document`. Without it the id is the file's name, and a different file with the
+  same name replaces the first one's records: set it whenever names can repeat.
 - **Several sheets with different roles.** A per-row unit's `unit.table_row.sheet` names its sheet, so one extractor
   dispatches per sheet. When two sources describe the same record (an authoritative sheet and a supplemental log, say),
   give each its own provenance on the records and decide precedence per field in your own code, explicitly.
@@ -217,9 +218,13 @@ category.
   sources, raise `ValueError`: a new run gets a new id. The graph state is built-in values only, so it works under
   LangGraph's strict msgpack mode; a tuple inside a record's free-form `props` comes back as a list after a resume.
 - **Re-ingest.** Parsing is cached by content hash, so re-running is cheap. The default writer upserts nodes by their
-  key and writes each edge once, updating its props, so a re-run leaves no duplicates. It does not remove what a
-  source no longer yields: when a re-run should drop records, remove its previous records first (`kg_delete` on the
-  provenance your records carry, such as a per-source property) and write again.
+  key and writes each edge once, updating its props, so a re-run leaves no duplicates. When the run ends, what only the
+  document's earlier version gave is removed: passages, records, links, single values and embedded files. Do not delete
+  a source's records before a re-run: a reading that then fails has destroyed good data. Show `DocumentReport.removed`
+  and `kept` to whoever owns the documents, and treat `not_removed` as a document to fix and ingest again. **With your
+  own `writer` this is off**: pass `remove_outdated=True` if the writer stores the records and links it is handed under
+  their own types and keys; if it derives others from them, clean those up yourself. An extractor that misses a fact it
+  found before, in unchanged text, also removes it, so cache or repeat an unreliable extraction.
 
 ## 6. Verify (definition of done)
 

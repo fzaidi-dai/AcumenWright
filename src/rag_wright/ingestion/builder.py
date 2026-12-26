@@ -45,6 +45,7 @@ from rag_wright.contracts.ingestion import (
     check_tiling,
     check_units,
 )
+from rag_wright.ingestion.given import ANOTHER_DOCUMENT, GivenRecords, Reading
 from rag_wright.ontology.rules import load_pack_rules
 from rag_wright.ontology.rules_in_store import read_stored
 from rag_wright.store.seam import KgEdge, KgNode
@@ -69,7 +70,10 @@ class DocumentReport:
     `rule_breaches`: what broke a rule (SHACL shape) of the pack, `{severity, type, key, rule, message, name, value}`
     (see `RuleBreach`): a `violation` was left out of the graph, a `warning` was written marked AMBIGUOUS if it
     carries a confidence, an `info` was written unchanged. `removed`: the older copies, from this same document, of
-    records and links a rule refused this time, `{type, key}`, taken out of the graph. `undeclared_properties`: by type,
+    records and links a rule refused this time or the document no longer gives, `{type, key}`, taken out of the graph; with
+    `properties`, only those values were. `removed_passages`: how many passages the document no longer has were removed.
+    `kept`: what else is out of date and was left, `{type, key, reason}`. `not_removed`: why nothing the document no
+    longer gives was removed (its reading was incomplete); None when it was, or there was nothing. `undeclared_properties`: by type,
     the property names the extractor gave that the pack does not list (written all the same).
     `ocr_unreadable_pages`: the pages the tiered OCR could not read even after the vision model (a degraded scan); the
     rest of the document lands and those pages need a rescan. `dead_letter`: why the whole document failed (None when it landed)."""
@@ -90,6 +94,9 @@ class DocumentReport:
     unreached_table_rows: list[dict] = field(default_factory=list)  # PS-62: record tables that lost rows
     rule_breaches: list[dict] = field(default_factory=list)
     removed: list[dict] = field(default_factory=list)
+    removed_passages: int = 0
+    kept: list[dict] = field(default_factory=list)
+    not_removed: Optional[str] = None
     undeclared_properties: dict[str, list[str]] = field(default_factory=dict)
     ocr_unreadable_pages: list[int] = field(default_factory=list)  # GR-3a: pages that need a rescan
     dead_letter: Optional[str] = None
@@ -170,8 +177,10 @@ class IngestionStages:
                  boundary_decider: Optional[BoundaryDecider] = None, writer: Optional[RecordWriter] = None,
                  tuning: Optional[IngestionTuning] = None, embedder: Any = None, chunk_model: Optional[str] = None,
                  cache_dir: Union[str, Path], discoverer: Any = None,
-                 unit_representative: Optional[UnitRepresentative] = None, rules: Any = None) -> None:
+                 unit_representative: Optional[UnitRepresentative] = None, rules: Any = None,
+                 given: Optional[GivenRecords] = None) -> None:
         self.store = store
+        self.given = given  # the lists of what each document gave; None = none is kept, and nothing is cleaned up
         self.rules = rules  # the pack's rules for `check` (`load_pack_rules`); None = nothing to check
         self.discoverer = discoverer  # a chunk-boundary discoverer; default: structural + `chunk_model` refinement
         self.extractor = extractor
@@ -185,16 +194,18 @@ class IngestionStages:
         self.embedder = embedder
         self.chunk_model = chunk_model
         self.cache = Path(cache_dir)
-        self._parsed: dict[str, Any] = {}
+        self._parsed: dict[tuple[str, str], Any] = {}
 
     def parsed(self, sd: Any) -> Any:
         """The document's parse: its own (`parse_document`), else a one-item-per-line text parse (text-only input)."""
         from rag_wright.capabilities.document_parse import parsed_text_document
 
-        if sd.source_doc_id not in self._parsed:
-            self._parsed[sd.source_doc_id] = sd.parsed if sd.parsed is not None else parsed_text_document(
-                sd.source_doc_id, sd.text, self.cache / "parsed")
-        return self._parsed[sd.source_doc_id]
+        if sd.parsed is not None:
+            return sd.parsed
+        key = (sd.source_doc_id, sd.text)  # not the id alone: two sources of one run can share it
+        if key not in self._parsed:
+            self._parsed[key] = parsed_text_document(sd.source_doc_id, sd.text, self.cache / "parsed")
+        return self._parsed[key]
 
     def document(self, sd: Any) -> Any:
         from rag_wright.capabilities.parsing import load_document
@@ -292,14 +303,16 @@ class IngestionStages:
         stage.extractions = [e for e in await asyncio.gather(*(one(u) for u in stage.units)) if e is not None]
         return stage
 
-    async def check(self, sd: Any, extractions: list) -> CheckStage:
-        """Check the document's records together against the pack's rules, with what the graph already holds of them."""
+    async def check(self, sd: Any, extractions: list, *, replaced: Optional[dict[str, str]] = None) -> CheckStage:
+        """Check the document's records together against the pack's rules, with what the graph already holds of them,
+        less what the earlier versions in `replaced` (document -> its new version) alone gave."""
         if self.rules is None:
             return CheckStage(extractions)
-        checked = await asyncio.to_thread(self._check, sd.source_doc_id, [(e.nodes, e.edges) for e in extractions])
-        outdated = [{"type": name, "key": str(key), "where": {key_field: key}}
+        checked = await asyncio.to_thread(self._check, sd.source_doc_id, extractions, replaced)
+        outdated = [{"type": name, "key": str(key), "subject": (name, key), "where": {key_field: key}}
                     for name, key_field, key in checked.old_records]
         outdated += [{"type": e.type, "key": f"{e.from_key} -> {e.to_key}", "from_type": e.from_type,
+                      "subject": (e.type, e.from_type, e.from_key, e.to_type, e.to_key),
                       "from_where": {e.from_key_field: e.from_key}, "to_where": {e.to_key_field: e.to_key}}
                      for e in checked.old_links]
         return CheckStage([e.model_copy(update={"nodes": nodes, "edges": edges})
@@ -309,14 +322,16 @@ class IngestionStages:
                            if nodes or edges],
                           outdated)
 
-    def _check(self, document: str, groups: list) -> Any:
-        stored = read_stored(self.store, self.rules, [n for nodes, _ in groups for n in nodes],
-                             [e for _, edges in groups for e in edges])
-        return self.rules.check_groups(groups, stored=stored, document=document)
+    def _check(self, document: str, extractions: list, replaced: Optional[dict[str, str]]) -> Any:
+        stored = read_stored(self.store, self.rules, [n for x in extractions for n in x.nodes],
+                             [e for x in extractions for e in x.edges])
+        if self.given is not None and replaced:
+            stored = self.given.without_replaced(stored, replaced, extractions)
+        return self.rules.check_groups([(x.nodes, x.edges) for x in extractions], stored=stored, document=document)
 
-    async def remove_outdated(self, sd: Any, outdated: list[dict]) -> list[dict]:
-        """Remove what `check` found outdated, once everything is written; only what still cites this document. Returns
-        `DocumentReport.removed`."""
+    async def remove_outdated(self, sd: Any, outdated: list[dict]) -> tuple[list[dict], list[dict]]:
+        """Remove what `check` found outdated, once everything is written; only what still cites this document and no
+        other document gave. Returns `DocumentReport.removed` and `kept`."""
         cites = ("span_id", f"{sd.source_doc_id}:", f"{sd.source_doc_id};")  # every span id that starts `<doc>:`
 
         def remove(item: dict) -> int:
@@ -327,13 +342,22 @@ class IngestionStages:
             return sum(self.store.kg_delete(item["type"], where={"@rid": link["rid"]}) for link in links
                        if not link["span"] or link["span"].startswith(cites[1]))
 
-        return [{"type": item["type"], "key": item["key"]} for item in outdated
-                if await asyncio.to_thread(remove, item)]
+        def given_by_another() -> list[dict]:
+            found = self.given.given_by_another(sd.source_doc_id, [i["subject"] for i in outdated])
+            return [i for i in outdated if i["subject"] in found]
 
-    async def write(self, sd: Any, extractions: list) -> int:
+        shared = await asyncio.to_thread(given_by_another) if self.given is not None and outdated else []
+        removed = [{"type": item["type"], "key": item["key"]} for item in outdated
+                   if item not in shared and await asyncio.to_thread(remove, item)]
+        return removed, [{"type": i["type"], "key": i["key"], "reason": ANOTHER_DOCUMENT} for i in shared]
+
+    async def write(self, sd: Any, extractions: list, *, version: Optional[str] = None) -> int:
         """Persist the records (the domain's writer, else `kg_write` with idempotent edges). Returns the number that
         landed: the writer's own count when it returns one; else the record nodes handed over, which the default
-        `kg_write` lands in one transaction (it raises rather than land part of them)."""
+        `kg_write` lands in one transaction (it raises rather than land part of them). With `version`, they are first
+        added to that version of the document's list."""
+        if self.given is not None and version is not None:
+            await asyncio.to_thread(self.given.add, sd.source_doc_id, version, extractions)
         if self.writer is not None:
             landed = await self.writer(sd.source_doc_id, extractions)
             if landed is not None:
@@ -383,7 +407,9 @@ class IngestionPipeline:
                  chunk_model: Optional[str], progress: Callable[[str], Any],
                  document_hook: Optional[DocumentHook] = None,
                  unit_representative: Optional[UnitRepresentative] = None,
-                 chunk_discoverer: Any = None, units_hook: Optional[UnitsHook] = None) -> None:
+                 chunk_discoverer: Any = None, units_hook: Optional[UnitsHook] = None,
+                 remove_outdated: Optional[bool] = None) -> None:
+        self._remove_outdated = writer is None if remove_outdated is None else remove_outdated
         self._hooks = dict(extractor=extractor, segmenter=segmenter, span_tagger=span_tagger,
                            unit_grouper=unit_grouper, boundary_decider=boundary_decider, writer=writer,
                            unit_representative=unit_representative)
@@ -406,8 +432,9 @@ class IngestionPipeline:
             self._embedder = build_ingest_embedder(ws._config.embeddings.get("text", "bge-m3"))
         pack = ws._config.pack
         rules = None if pack is None else load_pack_rules(pack)  # a rule that cannot work stops the run here
-        return IngestionStages(ws._store, **self._hooks, rules=rules, tuning=tuning, embedder=self._embedder,
-                               discoverer=self._chunk_discoverer,
+        given = GivenRecords(ws._store) if self._remove_outdated else None
+        return IngestionStages(ws._store, **self._hooks, rules=rules, given=given, tuning=tuning,
+                               embedder=self._embedder, discoverer=self._chunk_discoverer,
                                chunk_model=self._chunk_model, cache_dir=cache_dir)
 
     async def aingest(self, ws: Any, sources: Sequence[Union[str, Path, IngestSource]], *,
@@ -505,7 +532,7 @@ class IngestionPipeline:
         async def document(state: _SourceState) -> dict:
             src = _load(IngestSource, state["source"])
             async with sem:
-                docs, held = await self._ingest_file(ws, stages, src.doc_id or _doc_id(src.display_name), src,
+                docs, readings = await self._ingest_file(ws, stages, src.doc_id or _doc_id(src.display_name), src,
                                                      parent_id=None, child=None, depth=0, graph=document_graph)
             counter["done"] += 1
             top = docs[0]
@@ -524,11 +551,11 @@ class IngestionPipeline:
                 for name, properties in d.undeclared_properties.items():
                     self._progress(f"[ingest] warning: {d.doc_id}: {name} was given properties the pack does not list: "
                                    f"{', '.join(properties)}")
-            return {"documents": [_dump(list[DocumentReport], docs)], "held": held}
+            return {"documents": [_dump(list[DocumentReport], docs)], "readings": _dump(list[Reading], readings)}
 
         async def finish(state: _RunState) -> dict:
             report = IngestionReport.from_dict({"documents": [d for docs in state.get("documents", []) for d in docs]})
-            await self._recheck(stages, report, state.get("held", []))
+            await self._settle(stages, report, _load(list[Reading], state.get("readings", [])))
             self._progress(f"[ingest] done {report.succeeded} ok, {report.failed} dead-lettered")
             return {"report": _dump(IngestionReport, report)}
 
@@ -542,13 +569,38 @@ class IngestionPipeline:
         g.add_edge("finish", END)
         return g.compile(checkpointer=checkpointer, name="ingestion_run")
 
-    async def _recheck(self, stages: IngestionStages, report: IngestionReport, held: list[dict]) -> None:
-        """Check what was refused again, now that every document is written: a record may need one that a later document
-        gave. Writes what keeps the rules now, until nothing more does; then removes the older copies of the rest."""
+    async def _settle(self, stages: IngestionStages, report: IngestionReport, readings: list[Reading]) -> None:
+        """What waits until every document is written: check again what was refused, then remove what the documents'
+        earlier versions alone gave."""
+        given = stages.given
+        reports = {d.doc_id: d for d in report.documents}
+        sources = Counter(d.doc_id for d in report.documents)
+        replaced: dict[str, str] = {}
+        for r in readings if given is not None else ():
+            rep = reports[r.doc_id]
+            try:
+                if sources[r.doc_id] > 1:  # two files, not two versions of one
+                    replaces, rep.not_removed = False, "more than one source of this run has this document id"
+                else:
+                    replaces, rep.not_removed = await asyncio.to_thread(given.replaces, r)
+            except Exception as exc:  # noqa: BLE001 - the document landed; the next ingest cleans up after it
+                replaces, rep.not_removed = False, f"its list could not be read: {type(exc).__name__}: {exc}"
+            if replaces:
+                replaced[r.doc_id] = r.version
+            elif rep.not_removed:
+                self._progress(f"[ingest] warning: {r.doc_id}: nothing it no longer gives was removed: {rep.not_removed}")
+        await self._recheck(stages, reports, readings, replaced)
+        if given is not None:
+            await self._clean_up(given, reports, readings, replaced)
+
+    async def _recheck(self, stages: IngestionStages, reports: dict[str, DocumentReport], readings: list[Reading],
+                       replaced: dict[str, str]) -> None:
+        """Check what was refused again: a record may need one that a later document gave. Writes what keeps the rules
+        now, until nothing more does; then removes the older copies of the rest."""
         from rag_wright.capabilities.document_parse import SourceDocument
 
-        reports = {d.doc_id: d for d in report.documents}
-        waiting = {h["doc_id"]: _load(list[UnitExtraction], h["extractions"]) for h in held}
+        waiting = {r.doc_id: _load(list[UnitExtraction], r.refused) for r in readings if r.refused}
+        versions = {r.doc_id: r.version for r in readings}
         outdated: dict[str, list[dict]] = {}
         recovered = True
         while recovered:
@@ -556,14 +608,15 @@ class IngestionPipeline:
             for doc_id, extractions in list(waiting.items()):
                 rep, sd = reports[doc_id], SourceDocument(source_doc_id=doc_id, text="")
                 try:
-                    checked = await stages.check(sd, extractions)
+                    checked = await stages.check(sd, extractions, replaced=replaced)
                     kept = [e for e in checked.extractions if e.nodes or e.edges]
                     if kept:
-                        rep.records += await stages.write(sd, kept)
+                        rep.records += await stages.write(sd, kept, version=versions[doc_id])
                 except Exception as exc:  # noqa: BLE001 - as in a document's own stages
                     rep.dead_letter = f"{type(exc).__name__}: {exc}"
                     del waiting[doc_id]
                     outdated.pop(doc_id, None)
+                    replaced.pop(doc_id, None)  # not read completely after all
                     continue
                 again = _subjects(extractions)
                 rep.rule_breaches = [b for b in rep.rule_breaches if (b["type"], b["key"]) not in again]
@@ -576,25 +629,70 @@ class IngestionPipeline:
         for doc_id, items in outdated.items():
             rep = reports[doc_id]
             try:
-                rep.removed = await stages.remove_outdated(SourceDocument(source_doc_id=doc_id, text=""), items)
+                rep.removed, rep.kept = await stages.remove_outdated(SourceDocument(source_doc_id=doc_id, text=""), items)
             except Exception as exc:  # noqa: BLE001 - as above
                 rep.dead_letter = f"{type(exc).__name__}: {exc}"
+                replaced.pop(doc_id, None)
             if rep.removed:
                 self._progress(f"[ingest] warning: {doc_id}: removed from the graph the older copy of "
                                f"{len(rep.removed)} refused (first: {rep.removed[0]['type']} {rep.removed[0]['key']})")
 
+    async def _clean_up(self, given: GivenRecords, reports: dict[str, DocumentReport], readings: list[Reading],
+                        replaced: dict[str, str]) -> None:
+        """Remove what the earlier versions in `replaced` alone gave, and the embedded files taken out with them."""
+        work: list[tuple[DocumentReport, Reading]] = []  # an embedded file taken out is on its parent's report
+        for r in readings:
+            if r.version is not None and replaced.get(r.doc_id) == r.version:
+                try:
+                    gone, kept = await asyncio.to_thread(given.taken_out, r)
+                except Exception as exc:  # noqa: BLE001 - as above
+                    reports[r.doc_id].not_removed = f"its list could not be read: {type(exc).__name__}: {exc}"
+                    continue
+                reports[r.doc_id].kept += kept
+                replaced.update((g.doc_id, g.version) for g in gone)
+                work += [(reports[r.doc_id], one) for one in (r, *gone)]
+        passages: dict[str, DocumentReport] = {}
+        for i, (rep, r) in enumerate(work, 1):
+            try:
+                done = await asyncio.to_thread(given.clean_up, r, replaced)
+            except Exception as exc:  # noqa: BLE001 - the document itself landed; the next ingest cleans up after it
+                rep.not_removed = f"removing it failed: {type(exc).__name__}: {exc}"
+                self._progress(f"[ingest] warning: {r.doc_id}: {rep.not_removed}")
+                continue
+            rep.removed += done.removed
+            rep.kept += done.kept
+            rep.removed_passages += len(done.passages)
+            passages.update(dict.fromkeys(done.passages, rep))
+            if done.removed or done.passages:
+                self._progress(f"[ingest] clean-up {i}/{len(work)} {r.doc_id}: removed {len(done.passages)} passages and "
+                               f"{len(done.removed)} records, links or values it no longer gives")
+        try:
+            citing = await asyncio.to_thread(given.citing, passages)
+        except Exception as exc:  # noqa: BLE001 - only what the reports would add is missing
+            citing = []
+            self._progress(f"[ingest] warning: what cites the removed passages could not be read: {exc}")
+        for passage, entry in citing:
+            kept = passages[passage].kept
+            if (entry["type"], entry["key"]) not in {(k["type"], k["key"]) for k in kept}:
+                kept.append(entry)
+        for rep in {id(rep): rep for rep, _r in work}.values():
+            if rep.kept:
+                first = rep.kept[0]
+                self._progress(f"[ingest] warning: {rep.doc_id}: {len(rep.kept)} out of date but left in the graph "
+                               f"(first: {first['type']} {first['key']}: {first['reason']})")
+
     async def _ingest_file(self, ws: Any, stages: IngestionStages, doc_id: str, src: IngestSource, *,
                            parent_id: Optional[str], child: Optional[Any], depth: int,
-                           graph: Any = None) -> tuple[list[DocumentReport], list[dict]]:
+                           graph: Any = None) -> tuple[list[DocumentReport], list[Reading]]:
         """Ingest one document (`child` = its `EmbeddedChild` record when it was extracted from `parent_id`), then
-        its own embedded children, by running the per-document graph (`document_graph`). Returns their reports, and the
-        records to check again when the run ends (`_RunState.held`)."""
+        its own embedded children, by running the per-document graph (`document_graph`). Returns their reports, and what
+        the end of the run needs of each that was written."""
         from rag_wright.capabilities.document_parse import EmbeddedChild
 
         graph = graph or self.document_graph(ws, stages)
         state = await graph.ainvoke({"doc_id": doc_id, "source": _dump(IngestSource, src), "parent_id": parent_id,
                                      "child": None if child is None else _dump(EmbeddedChild, child), "depth": depth})
-        return _load(list[DocumentReport], state["reports"]), state.get("held", [])
+        return _load(list[DocumentReport], state["reports"]), _load(list[Reading], state.get("readings", []))
 
     def document_graph(self, ws: Any, stages: IngestionStages) -> Any:
         """The per-document ingestion graph, a compiled LangGraph `StateGraph` over `stages` (bound to `ws`):
@@ -636,7 +734,9 @@ class IngestionPipeline:
                                                      cache_dir=stages.cache / "parsed",
                                                      include_hidden_sheets=src.include_hidden_sheets,
                                                      tuning=stages.tuning)
-            return {"document": _dump(SourceDocument, parsed), "sha256": hashlib.sha256(data).hexdigest()}
+            version = None if stages.given is None else await asyncio.to_thread(stages.given.open, state["doc_id"])
+            return {"document": _dump(SourceDocument, parsed), "sha256": hashlib.sha256(data).hexdigest(),
+                    "version": version}
 
         async def chunk(state: _DocumentState) -> dict:
             return {"chunks": _dump(list[Chunk], await stages.chunk(document(state)))}
@@ -653,15 +753,18 @@ class IngestionPipeline:
 
         async def check(state: _DocumentState) -> dict:
             extracted = _load_extract_stage(state["extracted"])
-            checked = await stages.check(document(state), extracted.extractions)
+            incomplete = _incomplete(document(state), state["indexed"], extracted)
+            gave = any(e.nodes or e.edges for e in extracted.extractions)
+            replaced = {state["doc_id"]: state["version"]} if state.get("version") and not incomplete else None
+            checked = await stages.check(document(state), extracted.extractions, replaced=replaced)
             extracted.extractions = checked.extractions
             return {"extracted": _dump_extract_stage(extracted), "rule_breaches": checked.rule_breaches,
                     "undeclared_properties": checked.undeclared_properties,
-                    "refused": _dump(list[UnitExtraction], checked.refused)}
+                    "refused": _dump(list[UnitExtraction], checked.refused), "incomplete": incomplete, "gave": gave}
 
         async def write(state: _DocumentState) -> dict:
             extracted = _load_extract_stage(state["extracted"])
-            return {"records": await stages.write(document(state), extracted.extractions)}
+            return {"records": await stages.write(document(state), extracted.extractions, version=state.get("version"))}
 
         async def document_hook(state: _DocumentState) -> dict:
             if self._document_hook is not None:
@@ -691,24 +794,26 @@ class IngestionPipeline:
             rep.extraction_failures = extracted.failures
             rep.unreached_table_rows = extracted.unreached_rows
             reports = [rep]
-            held = [{"doc_id": doc_id, "extractions": state["refused"]}] if state.get("refused") else []
+            readings = [Reading(doc_id, state.get("version"), [t.span.span_id for t in tagged_of(state)],
+                                [emb.doc_id for emb in sd.embedded], bool(sd.embedded_skipped),
+                                state.get("incomplete"), state.get("gave", True), state.get("refused", []))]
             for j, emb in enumerate(sd.embedded, 1):
                 if depth + 1 > _MAX_CHILD_DEPTH:
                     rep.embedded_skipped.append(f"{emb.doc_id}: nested deeper than {_MAX_CHILD_DEPTH}")
                     continue
                 emb_src = IngestSource(path=emb.path, doc_id=emb.doc_id, table_mode=src.table_mode,
                                        include_hidden_sheets=src.include_hidden_sheets, metadata=src.metadata)
-                kids, kids_held = await self._ingest_file(ws, stages, emb.doc_id, emb_src, parent_id=doc_id, child=emb,
-                                               depth=depth + 1, graph=compiled)
+                kids, kids_readings = await self._ingest_file(ws, stages, emb.doc_id, emb_src, parent_id=doc_id,
+                                                              child=emb, depth=depth + 1, graph=compiled)
                 reports.extend(kids)
-                held += kids_held
+                readings += kids_readings
                 if kids[0].dead_letter is None:
                     rep.children.append(emb.doc_id)
                     await asyncio.to_thread(stages.write_child_links, doc_id, emb, extracted.row_spans, rep)
                 self._progress(f"[ingest]   {doc_id} child {j}/{len(sd.embedded)} {emb.filename or emb.doc_id} "
                                + (f"DEAD-LETTER: {kids[0].dead_letter}" if kids[0].dead_letter else
                                   f"spans={kids[0].spans} units={kids[0].units}"))
-            return {"reports": _dump(list[DocumentReport], reports), "held": held}
+            return {"reports": _dump(list[DocumentReport], reports), "readings": _dump(list[Reading], readings)}
 
         def dead_letter(state: _DocumentState) -> dict:
             rep = _document_report(state)
@@ -771,7 +876,7 @@ class _RunState(TypedDict, total=False):
 
     sources: list  # each an `IngestSource`
     documents: Annotated[list, operator.add]  # one entry per source: its document's reports, children included
-    held: Annotated[list, operator.add]  # `{doc_id, extractions}`: what broke a rule, checked again at the end
+    readings: Annotated[list, operator.add]  # a `Reading` per document written, children included
     report: dict  # the `IngestionReport`
 
 
@@ -793,6 +898,7 @@ class _DocumentState(TypedDict, total=False):
     depth: int
     document: dict  # the `SourceDocument`
     sha256: str
+    version: Optional[str]  # of the document's list (`GivenRecords`)
     chunks: list  # `Chunk`s
     tagged: list  # `TaggedSpan`s
     indexed: dict
@@ -800,7 +906,9 @@ class _DocumentState(TypedDict, total=False):
     rule_breaches: list  # these two as in `DocumentReport`
     undeclared_properties: dict
     refused: list  # `UnitExtraction`s
-    held: list  # `_RunState.held`, of this document and its children
+    incomplete: Optional[str]  # these two as in `Reading`
+    gave: bool
+    readings: list  # `Reading`s, of this document and its children
     records: int
     dead_letter: Optional[str]
     reports: list  # `DocumentReport`s
@@ -821,6 +929,21 @@ def _dead_lettering(fn: Callable[[Any], Awaitable[dict]]) -> Callable[[Any], Awa
 
 def _next_unless_dead(nxt: str, state: Any) -> str:
     return "dead_letter" if state.get("dead_letter") else nxt
+
+
+def _incomplete(document: Any, indexed: dict, extracted: ExtractStage) -> Optional[str]:
+    """Why this reading of the document may lack something the document still holds; None when it does not."""
+    def some(count: int, thing: str) -> str:
+        return f"{count} {thing}" + ("" if count == 1 else "s")
+
+    lost_rows = sum(t["total"] - t["reached"] for t in extracted.unreached_rows)
+    for count, thing, what in ((len(document.ocr_unreadable_pages), "page", "could not be read"),
+                               (len(indexed["span_failures"]), "passage", "could not be indexed"),
+                               (len(extracted.failures), "passage", "could not be extracted"),
+                               (lost_rows, "table row", "did not reach the extractor")):
+        if count:
+            return f"{some(count, thing)} {what}"
+    return None
 
 
 def _subjects(extractions: list) -> set[tuple[str, str]]:
@@ -960,7 +1083,8 @@ def build_ingestion(extractor: Extractor, *, segmenter: Optional[Segmenter] = No
                     progress: Callable[[str], Any] = functools.partial(print, flush=True),
                     document_hook: Optional[DocumentHook] = None,
                     unit_representative: Optional[UnitRepresentative] = None,
-                    chunk_discoverer: Any = None, units_hook: Optional[UnitsHook] = None) -> IngestionPipeline:
+                    chunk_discoverer: Any = None, units_hook: Optional[UnitsHook] = None,
+                    remove_outdated: Optional[bool] = None) -> IngestionPipeline:
     """The engine's generic ingestion pipeline: pass your `extractor` (a `Unit` -> `UnitExtraction`) and override
     any other hook you need; `tuning` sets the thresholds of the default hooks. `embedder` (an `encode_batch`
     object) defaults to the workspace's ingest embedder; `chunk_model` is used only to refine an over-cap section.
@@ -974,7 +1098,10 @@ def build_ingestion(extractor: Extractor, *, segmenter: Optional[Segmenter] = No
     operative sentence rather than a heading; None = the grouper's own choice. `chunk_discoverer` (a
     `BoundaryDiscoverer`) sets the chunk-boundary rule; None = the engine default (structural boundaries, `chunk_model`
     refining only over-cap sections), and `default_chunk_discoverer(guidance=...)` is that default with your domain's
-    wording. Returns an `IngestionPipeline`; run it with
+    wording. `remove_outdated`: when a document is ingested again, remove the passages, records, links and embedded files
+    only its earlier versions gave, once the run has written everything and only if the document was read completely
+    (`DocumentReport.removed`, `kept`, `not_removed`). None = on without a `writer`; with your own `writer`, pass True if it
+    stores the records and links it is handed under their own types and keys. Returns an `IngestionPipeline`; run it with
     `await pipeline.aingest(ws, sources, cache_dir=...)`."""
     t = tuning or IngestionTuning()
     if t.extract_concurrency < 1 or t.document_concurrency < 1:
@@ -984,7 +1111,7 @@ def build_ingestion(extractor: Extractor, *, segmenter: Optional[Segmenter] = No
                              boundary_decider=boundary_decider, writer=writer, tuning=tuning, embedder=embedder,
                              chunk_model=chunk_model, progress=progress, document_hook=document_hook,
                              unit_representative=unit_representative, chunk_discoverer=chunk_discoverer,
-                             units_hook=units_hook)
+                             units_hook=units_hook, remove_outdated=remove_outdated)
 
 
 def _check_parse_processes(tuning: IngestionTuning) -> None:
