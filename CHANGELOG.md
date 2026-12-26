@@ -13,6 +13,7 @@ All notable changes to RAG_Wright are documented here. The format follows
 * **WP-7:** Vote, the answer most of several attempts give, and a worker's temperature ([819718b](https://github.com/fzaidi-dai/RAG_Wright/commit/819718b3a47bfca8e4c784d53387e0033249a3b2))
 * **WP-8:** BestOf, the answer of several attempts that meets the most of a judge's criteria ([041b390](https://github.com/fzaidi-dai/RAG_Wright/commit/041b390fa04e14f0d418c9656b8c7d269e53b2dc))
 * **WP-9:** a cascade of any number of models, each of which may try again with the judge's reasons ([5722335](https://github.com/fzaidi-dai/RAG_Wright/commit/5722335c3f963ba831cb63180f0cc34b020d0b6e))
+* **WP-10:** a cascade may begin with a vote, whose majority answer the check reads too ([12e4d2c](https://github.com/fzaidi-dai/RAG_Wright/commit/12e4d2c4d2705f8833190fcf767df4aef317b96c))
 
 
 ### Bug Fixes

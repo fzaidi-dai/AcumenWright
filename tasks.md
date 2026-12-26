@@ -14,7 +14,8 @@ this file lists where the work is now and what is still open. The full task hist
   fields `judged` and `number`, and the dispatch `settled`, `agreed` and `within`; a `member` event has `attempt`.
 - **Migration guide:** every "for the migration notes" below is in `docs/specs/public-surface/migration-0.25.0.md`
   (2026-12-25), and everything since is in
-  `docs/specs/public-surface/migration-0.26.0.md` (2026-12-26), for the next release.
+  `docs/specs/public-surface/migration-0.26.0.md` (2026-12-26). A later change that a product would notice goes into a guide for the next
+  release.
 - **Before it:** evals from failed runs, `docs/specs/agent-run-evals/plan.md`, COMPLETE 2026-12-25: an answer judged wrong
   becomes a test case. EF-1 (collect them from the runs' records), EF-2 (turn them into cases), EF-3 (run the agent on
   them), EF-4 (compare before and after a fix) and EF-5 (live proof and docs) done. Then PS-113, PS-114 and PS-115, below.
@@ -50,7 +51,7 @@ this file lists where the work is now and what is still open. The full task hist
   MA-0 to MA-5 COMPLETE 2026-12-17, live in MCPJam and in claude.ai behind OAuth.
 - **Earlier workstream:** MCP credits, `docs/specs/mcp-credits/plan.md` (ADR-0162): metered capabilities over MCP,
   charged from prepaid credits the tenant buys on the product's portal. CR-1 to CR-9 (metering, tenancy, prices, ledger, paywall, Stripe purchases, long runs on the direct server, an MCP front for a remote backend, the paid desk example) COMPLETE 2026-12-09; 0.23.0 waits for TexWright to migrate.
-- **Last release:** `rag-wright` 0.25.0 (2026-12-25, PR #34; migration guide `docs/specs/public-surface/migration-0.25.0.md`); TexWright adopts and tests against it. Release only when asked (`docs/releasing.md`).
+- **Last release:** `rag-wright` 0.26.0 (2026-12-26, PR #35; migration guide `docs/specs/public-surface/migration-0.26.0.md`); TexWright adopts and tests against it. Release only when asked (`docs/releasing.md`).
 - **Earlier workstream:** harness over MCP, `docs/specs/harness-mcp/plan.md`, COMPLETE 2026-12-07 (ADR-0159): one door
   with the entry tier by configuration, the agent served over MCP (questions inline or returned; long runs as
   progress, MCP tasks or background runs with liveness on Valkey) the product's operations as typed MCP tools,
