@@ -37,7 +37,7 @@ decides what happens, so the person who writes the ontology decides how strict e
 |---|---|---|---|
 | RC-1 | **The checker.** A public function takes records and returns those that may be written and what broke which rule. Adds `pyshacl` (Apache 2.0) | tests on each severity, links, a rule that cannot work refused when read; a live check of written records | done 2026-12-26 |
 | RC-2 | **Ingestion runs it** on every document before writing, and the report says what was refused, marked or noted | pipeline tests; a live ingest | done 2026-12-26 |
-| RC-2b | **A re-ingest removes what a document no longer holds**: once the new version is written, the old version's passages and the records that cite them go. It deletes data, so its exact rules (a record a person corrected, one other documents also give) are agreed before it is built | live re-ingest of a changed document | design in progress |
+| RC-2b | **A re-ingest removes what a document no longer holds.** Rules and tasks (RI-1 to RI-3): [`reingest.md`](reingest.md) | live re-ingest of a changed document | RI-1 in progress |
 | RC-3 | **Proof and docs.** Rules in an example, a bad record refused in a live run, the time it adds measured, G10 closed, the ontology guide, the skills, `positioning.md` and article A1 updated | live run | todo |
 
 Then the engine is renamed KnowWright (its own plan), and article A1 is published under that name.
