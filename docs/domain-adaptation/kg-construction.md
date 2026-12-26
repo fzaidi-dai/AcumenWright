@@ -110,17 +110,37 @@ expensive. A `writer` returns the number of records written, or `None` to let th
 
 **What the document no longer gives is removed** once the whole run is written: passages, records, links, single values,
 and embedded files taken out of their parent. The engine keeps a list of what each document gave, so a record another
-document also gave stays. Read these on each `DocumentReport`:
+document also gave stays, and its values and citation go back to what that document says. Read these on each `DocumentReport`:
 
 | Field | What it tells you |
 |---|---|
 | `removed`, `removed_passages` | what was taken out of the graph and the index |
-| `kept` | what is out of date and was left, each with the reason: another document gave it, a record of another document is linked to it, its value was changed since, or your own code wrote it and it cites a removed passage |
+| `kept` | what the document no longer gives and stayed, each with the reason: another document gave it (`document` names it), a record of another document is linked to it, its value was changed since, or your own code wrote it and it cites a removed passage |
 | `not_removed` | why nothing was removed: the new version was not read completely (a page, passage or table row was lost, or it gave no text or no record) |
 
 This is on with the engine's writer. With your own `writer`, pass `build_ingestion(..., remove_outdated=True)` if it
-stores the records and links it is handed under their own types and keys. A document ingested before the engine kept the
-list removes nothing yet, and says so. What a `document_hook` or your own tools wrote is never removed.
+stores the records and links it is handed under their own types and keys. What a `document_hook` or your own tools wrote
+is never removed.
+
+**Documents ingested before the engine kept the lists** are cleaned up on their first complete re-ingest: a record that
+cites the document counts as given by it, if its type is on some document's list. Two things need care that first time.
+A value left from the old version stays and is reported, because nothing says who set it. A record two such documents
+gave cites only the last one, so when that one drops it, it goes, unless a record of the other is linked to it; ingest
+the other again to bring it back.
+
+**To take a whole document out**, with the files embedded in it, call `remove_document` (or `aremove_document`):
+
+```python
+from rag_wright.api import remove_document
+
+report = remove_document(ws, "report_pdf")   # report.removed, report.kept
+```
+
+What another document also gave stays, as above. For a document from before the lists it may ask for `record_types`, the
+types your ingestion writes, and touches nothing until you give them. The parsed copy in your `cache_dir` stays.
+
+**The ontology review queue follows.** Entries still waiting for a decision lose the quotes from removed passages, and an
+entry goes once no document supports it. Decided entries stay.
 
 **The document id decides what is a new version of what.** It defaults to the file's name, so `a/report.pdf` and
 `b/report.pdf` are one document, and ingesting the second later replaces the first. Give each document its own id with

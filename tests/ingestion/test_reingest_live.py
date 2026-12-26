@@ -276,14 +276,6 @@ def test_a_clean_up_that_fails_is_reported_and_the_next_one_finishes_it(lab, mon
     assert set(lab.readings()) == {"r1"} and lab.samples() == {"S-1"} and doc.not_removed is None
 
 
-def test_a_document_from_before_the_list_removes_nothing_and_says_so(lab):
-    lab.options = {"remove_outdated": False}
-    lab.ingest(sheet=["The reading r1 is 410 N.", "The reading r2 is 300 N."])
-    lab.options = {}
-    doc = lab.ingest(sheet=["The reading r1 is 410 N."])["sheet"]
-    assert "before the engine listed" in doc.not_removed and set(lab.readings()) == {"r1", "r2"}
-
-
 def test_a_run_that_stopped_resumes_and_still_cleans_up(lab, tmp_path):
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer

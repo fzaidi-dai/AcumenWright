@@ -67,8 +67,10 @@ from rag_wright.ingestion.builder import (
     UnitsHook,
     IngestionPipeline,
     IngestionReport,
+    aremove_document,
     build_ingestion,
     default_chunk_discoverer,
+    remove_document,
 )
 from rag_wright.capabilities.rlm_chunking import BoundaryDiscoverer
 from rag_wright.ingestion.evaluate import DocumentEvaluation, IngestionEvaluation, LabelEvaluation, aevaluate_ingestion, evaluate_ingestion
@@ -172,7 +174,7 @@ __all__ = [
     # ING-4b: tuning + sources
     "IngestionTuning", "RecordTableRule", "IdentifierRule", "IngestSource", "TableMode",
     "build_ingestion", "default_chunk_discoverer", "BoundaryDiscoverer", "IngestionPipeline", "DocumentHook",
-    "UnitsHook", "IngestionReport", "DocumentReport",
+    "UnitsHook", "IngestionReport", "DocumentReport", "aremove_document", "remove_document",
     "aevaluate_ingestion", "evaluate_ingestion", "IngestionEvaluation", "DocumentEvaluation", "LabelEvaluation",
     "GoldItem", "GoldSet", "GoldMapping", "GoldImportError", "load_gold_set", "aload_gold_set", "EvalReport",
     "ItemResult", "ScorerResult", "score_classification", "score_candidate_choice", "lenient_match",

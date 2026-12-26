@@ -219,7 +219,9 @@ category.
   LangGraph's strict msgpack mode; a tuple inside a record's free-form `props` comes back as a list after a resume.
 - **Re-ingest.** Parsing is cached by content hash, so re-running is cheap. The default writer upserts nodes by their
   key and writes each edge once, updating its props, so a re-run leaves no duplicates. When the run ends, what only the
-  document's earlier version gave is removed: passages, records, links, single values and embedded files. Do not delete
+  document's earlier version gave is removed: passages, records, links, single values and embedded files.
+  A record another document also gave goes back to what that one says. To take a document out, call
+  `remove_document(ws, doc_id)`. Do not delete
   a source's records before a re-run: a reading that then fails has destroyed good data. Show `DocumentReport.removed`
   and `kept` to whoever owns the documents, and treat `not_removed` as a document to fix and ingest again. **With your
   own `writer` this is off**: pass `remove_outdated=True` if the writer stores the records and links it is handed under

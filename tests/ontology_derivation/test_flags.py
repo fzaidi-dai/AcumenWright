@@ -136,3 +136,12 @@ async def test_AN_ENTRY_IS_LABELLED_BY_ITS_MOST_OFTEN_FLAGGED_WORDING() -> None:
     (entry,) = term_flags(ws)
     assert (entry.label, entry.alt_labels) == ("Borehole", ["Boreholes"])
     assert entry.wording_counts == {"Boreholes": 1, "Borehole": 2}
+
+
+async def test_THE_LATEST_QUOTES_ARE_THE_ONES_KEPT() -> None:
+    ws = _Ws()
+    for i in [*range(12), 5]:
+        await flag_terms(ws, [_flag("Borehole", "d1").model_copy(update={
+            "evidence": [Evidence(unit_id="u", chunk_id=f"d1:{i}:h", quote="borehole")]})])
+    (entry,) = term_flags(ws)
+    assert [e.chunk_id for e in entry.evidence] == [f"d1:{i}:h" for i in (2, 3, 4, 6, 7, 8, 9, 10, 11, 5)]

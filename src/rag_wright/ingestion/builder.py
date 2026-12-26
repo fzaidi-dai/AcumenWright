@@ -45,7 +45,7 @@ from rag_wright.contracts.ingestion import (
     check_tiling,
     check_units,
 )
-from rag_wright.ingestion.given import ANOTHER_DOCUMENT, GivenRecords, Reading
+from rag_wright.ingestion.given import ANOTHER_DOCUMENT, CleanUp, GivenRecords, Reading
 from rag_wright.ontology.rules import load_pack_rules
 from rag_wright.ontology.rules_in_store import read_stored
 from rag_wright.store.seam import KgEdge, KgNode
@@ -72,7 +72,9 @@ class DocumentReport:
     carries a confidence, an `info` was written unchanged. `removed`: the older copies, from this same document, of
     records and links a rule refused this time or the document no longer gives, `{type, key}`, taken out of the graph; with
     `properties`, only those values were. `removed_passages`: how many passages the document no longer has were removed.
-    `kept`: what else is out of date and was left, `{type, key, reason}`. `not_removed`: why nothing the document no
+    `kept`: what the document no longer gives and stayed, `{type, key, reason}`; for a record another document also gave,
+    `document` is the one it now cites and `properties` the values that went back to what the other documents say; for
+    other reasons, `properties` means only those values are out of date. `not_removed`: why nothing the document no
     longer gives was removed (its reading was incomplete); None when it was, or there was nothing. `undeclared_properties`: by type,
     the property names the extractor gave that the pack does not list (written all the same).
     `ocr_unreadable_pages`: the pages the tiered OCR could not read even after the vision model (a degraded scan); the
@@ -582,7 +584,7 @@ class IngestionPipeline:
                 if sources[r.doc_id] > 1:  # two files, not two versions of one
                     replaces, rep.not_removed = False, "more than one source of this run has this document id"
                 else:
-                    replaces, rep.not_removed = await asyncio.to_thread(given.replaces, r)
+                    replaces, rep.not_removed = await asyncio.to_thread(given.replaces, r, replaced)
             except Exception as exc:  # noqa: BLE001 - the document landed; the next ingest cleans up after it
                 replaces, rep.not_removed = False, f"its list could not be read: {type(exc).__name__}: {exc}"
             if replaces:
@@ -591,7 +593,7 @@ class IngestionPipeline:
                 self._progress(f"[ingest] warning: {r.doc_id}: nothing it no longer gives was removed: {rep.not_removed}")
         await self._recheck(stages, reports, readings, replaced)
         if given is not None:
-            await self._clean_up(given, reports, readings, replaced)
+            await _clean_up(given, reports, readings, replaced, self._progress)
 
     async def _recheck(self, stages: IngestionStages, reports: dict[str, DocumentReport], readings: list[Reading],
                        replaced: dict[str, str]) -> None:
@@ -636,50 +638,6 @@ class IngestionPipeline:
             if rep.removed:
                 self._progress(f"[ingest] warning: {doc_id}: removed from the graph the older copy of "
                                f"{len(rep.removed)} refused (first: {rep.removed[0]['type']} {rep.removed[0]['key']})")
-
-    async def _clean_up(self, given: GivenRecords, reports: dict[str, DocumentReport], readings: list[Reading],
-                        replaced: dict[str, str]) -> None:
-        """Remove what the earlier versions in `replaced` alone gave, and the embedded files taken out with them."""
-        work: list[tuple[DocumentReport, Reading]] = []  # an embedded file taken out is on its parent's report
-        for r in readings:
-            if r.version is not None and replaced.get(r.doc_id) == r.version:
-                try:
-                    gone, kept = await asyncio.to_thread(given.taken_out, r)
-                except Exception as exc:  # noqa: BLE001 - as above
-                    reports[r.doc_id].not_removed = f"its list could not be read: {type(exc).__name__}: {exc}"
-                    continue
-                reports[r.doc_id].kept += kept
-                replaced.update((g.doc_id, g.version) for g in gone)
-                work += [(reports[r.doc_id], one) for one in (r, *gone)]
-        passages: dict[str, DocumentReport] = {}
-        for i, (rep, r) in enumerate(work, 1):
-            try:
-                done = await asyncio.to_thread(given.clean_up, r, replaced)
-            except Exception as exc:  # noqa: BLE001 - the document itself landed; the next ingest cleans up after it
-                rep.not_removed = f"removing it failed: {type(exc).__name__}: {exc}"
-                self._progress(f"[ingest] warning: {r.doc_id}: {rep.not_removed}")
-                continue
-            rep.removed += done.removed
-            rep.kept += done.kept
-            rep.removed_passages += len(done.passages)
-            passages.update(dict.fromkeys(done.passages, rep))
-            if done.removed or done.passages:
-                self._progress(f"[ingest] clean-up {i}/{len(work)} {r.doc_id}: removed {len(done.passages)} passages and "
-                               f"{len(done.removed)} records, links or values it no longer gives")
-        try:
-            citing = await asyncio.to_thread(given.citing, passages)
-        except Exception as exc:  # noqa: BLE001 - only what the reports would add is missing
-            citing = []
-            self._progress(f"[ingest] warning: what cites the removed passages could not be read: {exc}")
-        for passage, entry in citing:
-            kept = passages[passage].kept
-            if (entry["type"], entry["key"]) not in {(k["type"], k["key"]) for k in kept}:
-                kept.append(entry)
-        for rep in {id(rep): rep for rep, _r in work}.values():
-            if rep.kept:
-                first = rep.kept[0]
-                self._progress(f"[ingest] warning: {rep.doc_id}: {len(rep.kept)} out of date but left in the graph "
-                               f"(first: {first['type']} {first['key']}: {first['reason']})")
 
     async def _ingest_file(self, ws: Any, stages: IngestionStages, doc_id: str, src: IngestSource, *,
                            parent_id: Optional[str], child: Optional[Any], depth: int,
@@ -834,6 +792,94 @@ class IngestionPipeline:
         g.add_edge("dead_letter", END)
         compiled = g.compile(name="document_ingestion")
         return compiled
+
+
+async def _clean_up(given: GivenRecords, reports: dict[str, DocumentReport], readings: list[Reading],
+                    replaced: dict[str, str], progress: Callable[[str], Any]) -> None:
+    """Remove what the earlier versions in `replaced` alone gave, and the embedded files taken out with them."""
+    work: list[tuple[DocumentReport, Reading]] = []  # an embedded file taken out is on its parent's report
+    for r in readings:
+        if r.version is not None and replaced.get(r.doc_id) == r.version:
+            try:
+                gone, kept = await asyncio.to_thread(given.taken_out, r)
+            except Exception as exc:  # noqa: BLE001 - as above
+                reports[r.doc_id].not_removed = f"its list could not be read: {type(exc).__name__}: {exc}"
+                continue
+            reports[r.doc_id].kept += kept
+            replaced.update((g.doc_id, g.version) for g in gone)
+            work += [(reports[r.doc_id], one) for one in (r, *gone)]
+    await _remove(given, work, replaced, progress)
+
+
+async def _remove(given: GivenRecords, work: list[tuple[DocumentReport, Reading]], replaced: dict[str, str],
+                  progress: Callable[[str], Any]) -> None:
+    """Clean up after each reading of `work`, then what else rests on the passages removed. Each report says what went."""
+    from rag_wright.ontology.flags import settle_flags
+
+    passages: dict[str, DocumentReport] = {}
+    cleaned: dict[str, tuple[DocumentReport, CleanUp]] = {}
+    for i, (rep, r) in enumerate(work, 1):
+        try:
+            done = await asyncio.to_thread(given.clean_up, r, replaced)
+        except Exception as exc:  # noqa: BLE001 - the document itself landed; the next ingest cleans up after it
+            rep.not_removed = f"removing it failed: {type(exc).__name__}: {exc}"
+            progress(f"[ingest] warning: {r.doc_id}: {rep.not_removed}")
+            continue
+        rep.removed += done.removed
+        rep.kept += done.kept
+        rep.removed_passages += len(done.passages)
+        passages.update(dict.fromkeys(done.passages, rep))
+        cleaned[r.doc_id] = (rep, done)
+        if done.removed or done.passages:
+            progress(f"[ingest] clean-up {i}/{len(work)} {r.doc_id}: removed {len(done.passages)} passages and "
+                           f"{len(done.removed)} records, links or values it no longer gives")
+    try:
+        citing = await asyncio.to_thread(given.citing, passages)
+    except Exception as exc:  # noqa: BLE001 - only what the reports would add is missing
+        citing = []
+        progress(f"[ingest] warning: what cites the removed passages could not be read: {exc}")
+    for passage, entry in citing:
+        kept = passages[passage].kept
+        if (entry["type"], entry["key"]) not in {(k["type"], k["key"]) for k in kept}:
+            kept.append(entry)
+    try:
+        settled = await asyncio.to_thread(settle_flags, given.store, {d: done for d, (_rep, done) in cleaned.items()})
+    except Exception as exc:  # noqa: BLE001 - the records are cleaned up; the next ingest of the document tries again
+        settled = []
+        for rep, _done in cleaned.values():
+            rep.not_removed = f"the ontology review queue could not be brought up to date: {type(exc).__name__}: {exc}"
+        progress(f"[ingest] warning: the ontology review queue could not be brought up to date: {exc}")
+    for doc_id, entry in settled:
+        cleaned[doc_id][0].removed.append(entry)
+    for rep in {id(rep): rep for rep, _r in work}.values():
+        left = [k for k in rep.kept if k["reason"] != ANOTHER_DOCUMENT]
+        if left:
+            progress(f"[ingest] warning: {rep.doc_id}: {len(left)} out of date but left in the graph "
+                     f"(first: {left[0]['type']} {left[0]['key']}: {left[0]['reason']})")
+
+
+async def aremove_document(ws: Any, document: str, *, record_types: Optional[Sequence[str]] = None,
+                           progress: Callable[[str], Any] = functools.partial(print, flush=True)) -> DocumentReport:
+    """Take a whole document out of the workspace: its passages, the records, links and values only it gave, the files
+    embedded in it, its `Document` node and its quotes in the ontology review queue. What another document also gave
+    stays and says what that document says; what your own code wrote stays and is reported (`DocumentReport.removed`,
+    `kept`). `record_types`: the record and link types your ingestion writes, needed only for a document ingested before
+    the engine listed what each document gives; without it such a document raises `ValueError`, naming the types, and
+    nothing is touched. An unknown document raises `ValueError`. When removing fails half way it raises `RuntimeError`:
+    run it again. Do not run it while the document is being ingested. The files of your `cache_dir` stay."""
+    given = GivenRecords(ws._store)
+    readings = await asyncio.to_thread(given.whole, document, record_types)
+    report = DocumentReport(document)
+    await _remove(given, [(report, r) for r in readings], {r.doc_id: r.version for r in readings}, progress)
+    if report.not_removed:
+        raise RuntimeError(f"{document!r} was not removed completely, run it again: {report.not_removed}")
+    return report
+
+
+def remove_document(ws: Any, document: str, *, record_types: Optional[Sequence[str]] = None,
+                    progress: Callable[[str], Any] = functools.partial(print, flush=True)) -> DocumentReport:
+    """`aremove_document` for a caller that is not async."""
+    return asyncio.run(aremove_document(ws, document, record_types=record_types, progress=progress))
 
 
 def _sources(sources: Sequence[Union[str, Path, IngestSource]]) -> list[IngestSource]:
@@ -1133,4 +1179,4 @@ def default_chunk_discoverer(chunk_model: Optional[str] = None, *, guidance: Opt
     return StructuralModelFallbackDiscoverer(chunk_model, guidance=guidance)
 
 
-__all__ = ["build_ingestion", "default_chunk_discoverer", "IngestionPipeline", "IngestionStages", "ExtractStage", "IngestionReport", "DocumentReport"]
+__all__ = ["build_ingestion", "aremove_document", "remove_document", "default_chunk_discoverer", "IngestionPipeline", "IngestionStages", "ExtractStage", "IngestionReport", "DocumentReport"]

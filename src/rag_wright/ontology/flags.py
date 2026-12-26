@@ -5,7 +5,8 @@ ingestion hook that fills it.
   lemma key, as Consolidate's first step keys). `flag_terms` merges each flag into its pending entry (equal key, or,
   given an embedder and a judge, the matcher's `same`), adding its documents, quotes and wordings; a term whose entry
   was rejected (or accepted) is never flagged again. `term_flags` lists the queue; `set_flag_status` records a
-  decision (OD-14 applies it).
+  decision (OD-14 applies it). When a document is ingested again or removed, `settle_flags` takes what it no longer
+  says out of the pending entries.
 - **The flagger** (`ontology_flagger`) is a `build_ingestion(units_hook=...)`: Propose, Ground, Consolidate and Link
   on one document's units against the pack, and every new or uncertain term flagged with its quotes, their chunks
   and its ranked seed parents. The pack is read, never written.
@@ -16,18 +17,21 @@ A mention a product's resolver cannot place in the ontology, or a term an agent 
 
 from __future__ import annotations
 
-from typing import Any, Optional, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Mapping, Optional, Sequence
 
 from rdflib import Graph
 
 from rag_wright.contracts.ontology_derivation import Evidence, OntologyProposal, ProposedTerm, TermFlag
 from rag_wright.evals.ontology import ontology_terms
 from rag_wright.ontology.matching import Embed, Judge, Term, TermMatcher, Wording, family, term_key
-from rag_wright.store.arcadedb import FLAG_TYPE
+from rag_wright.store.arcadedb import FLAG_TYPE, SPAN_TYPE
 from rag_wright.store.seam import KgNode
 
+if TYPE_CHECKING:
+    from rag_wright.ingestion.given import CleanUp
+
 _NAMESPACE = "urn:rag-wright:flag#"  # Link mints ids for new terms; a flag is keyed by its label, never by these
-_EVIDENCE_LIMIT = 10  # quotes kept per entry: enough to decide on, bounded however often a term recurs
+_EVIDENCE_LIMIT = 10  # quotes kept per entry, the latest flagged: enough to decide on, however often a term recurs
 
 
 def flag_key(kind: str, label: str, *, lang: str = "en") -> str:
@@ -60,6 +64,10 @@ def _counts(flag: TermFlag) -> dict[str, int]:
     return flag.wording_counts or {flag.label: 1}
 
 
+def _by_quote(evidence: Sequence[Evidence]) -> dict[tuple, Evidence]:
+    return {(e.chunk_id, e.quote): e for e in evidence}
+
+
 def _merge(entry: TermFlag, flag: TermFlag) -> TermFlag:
     """`flag` joined to `entry`; the label is the most often flagged wording (the entry's on a tie), as Consolidate
     labels a term by its most frequent wording."""
@@ -67,14 +75,15 @@ def _merge(entry: TermFlag, flag: TermFlag) -> TermFlag:
     for w, n in _counts(flag).items():
         counts[w] = counts.get(w, 0) + n
     label = max(counts, key=lambda w: (counts[w], w == entry.label))
+    new = _by_quote(flag.evidence)
     wordings = dict.fromkeys([entry.label, *entry.alt_labels, flag.label, *flag.alt_labels])
     return entry.model_copy(update={
         "label": label, "wording_counts": counts,
         "alt_labels": [w for w in wordings if w != label],
         "definition": entry.definition or flag.definition,
         "documents": [*entry.documents, *(d for d in flag.documents if d not in entry.documents)],
-        "evidence": list({(e.chunk_id, e.quote): e for e in [*entry.evidence, *flag.evidence]}.values())[
-            :_EVIDENCE_LIMIT],
+        "evidence": [*(e for q, e in _by_quote(entry.evidence).items() if q not in new), *new.values()][
+            -_EVIDENCE_LIMIT:],
         "parent_candidates": entry.parent_candidates or flag.parent_candidates,
         "uncertain": entry.uncertain and flag.uncertain})
 
@@ -101,6 +110,81 @@ async def flag_terms(ws: Any, flags: Sequence[TermFlag], *, embed: Optional[Embe
         written[f.key] = _merge(entry, f) if entry else f
     _write(ws, list(written.values()))
     return list(written.values())
+
+
+def settle_flags(store: Any, cleaned: Mapping[str, "CleanUp"]) -> list[tuple[str, dict]]:
+    """Take out of the pending entries what these documents no longer say (`cleaned`: document -> its clean-up): the
+    quotes from passages that are gone, the document from the support of a term it no longer names, and the entry once no
+    document supports it. A quote whose passage only moved follows it. Decided entries stay as they are. Returns
+    `(document, DocumentReport.removed entry)` for each entry changed."""
+    out: list[tuple[str, dict]] = []
+    texts: dict[str, str] = {}
+
+    def text_of(document: str) -> str:
+        if document not in texts:
+            texts[document] = "\n".join(r["text"] for r in store.kg_read(
+                SPAN_TYPE, where={"document_id": document}, fields=["text"])).casefold()
+        return texts[document]
+
+    for row in store.kg_read(FLAG_TYPE, where={"status": "pending"}, fields=["flag_key", "flag"]):
+        for _ in range(3):  # an entry that changed under us is read again
+            flag = TermFlag.model_validate_json(row["flag"])
+            document = next((d for d in cleaned if d in flag.documents or any(_from(e) == d for e in flag.evidence)), None)
+            left = flag if document is None else _without_support(flag, cleaned, text_of)
+            if left == flag:
+                break
+            unsupported = bool(flag.documents) and not left.documents
+            same = {"flag_key": flag.key, "status": "pending", "flag": row["flag"]}
+            if store.kg_delete(FLAG_TYPE, where=same) if unsupported else store.kg_update(
+                    FLAG_TYPE, set={"flag": left.model_dump_json(), "support": len(left.documents)}, where=same):
+                entry = {"type": FLAG_TYPE, "key": flag.key}
+                fewer = [p for p in ("documents", "evidence") if len(getattr(left, p)) < len(getattr(flag, p))]
+                if unsupported:
+                    out.append((document, entry))
+                elif fewer:
+                    out.append((document, {**entry, "properties": fewer}))
+                break
+            again = store.kg_read(FLAG_TYPE, where={"flag_key": flag.key, "status": "pending"},
+                                  fields=["flag_key", "flag"])
+            if not again:
+                break  # decided meanwhile
+            row = again[0]
+    return out
+
+
+def _from(evidence: Evidence) -> Optional[str]:
+    """The document a quote is from (a span or chunk id starts with it); None when the quote names neither."""
+    cited = evidence.span_id or evidence.chunk_id
+    return cited.rsplit(":", 2)[0] if cited else None
+
+
+def _without_support(flag: TermFlag, cleaned: Mapping[str, "CleanUp"], text_of: Callable[[str], str]) -> TermFlag:
+    """`flag` without what these documents no longer say; `text_of` gives a document's text as it is now, casefolded."""
+    evidence, lost = [], set()
+    for e in flag.evidence:
+        document = _from(e)
+        done = cleaned.get(document or "")
+        if done is not None and e.span_id in done.moved:
+            span_id = done.moved[e.span_id]
+            e = e.model_copy(update={"span_id": span_id, "chunk_id": span_id.rsplit("#", 1)[0]})
+        if done is None or (e.span_id in done.now if e.span_id else e.chunk_id in {s.rsplit("#", 1)[0] for s in done.now}):
+            evidence.append(e)
+        else:
+            lost.add(document)
+    quoted = {_from(e) for e in evidence}
+    wordings = [w.casefold() for w in (flag.label, *flag.alt_labels)]
+
+    def supports(document: str) -> bool:
+        done = cleaned.get(document)
+        if done is None or document in quoted:
+            return True
+        if done.whole:
+            return False
+        named_before = document in lost or any(w in done.lost_text.casefold() for w in wordings)
+        return not named_before or any(w in text_of(document) for w in wordings)
+
+    return flag.model_copy(update={"evidence": list(_by_quote(evidence).values()),
+                                   "documents": [d for d in flag.documents if supports(d)]})
 
 
 def _flag(term: ProposedTerm, document: str, chunk_of: dict[str, str], *, uncertain: bool,
@@ -162,4 +246,5 @@ def ontology_flagger(seed: Sequence[str], *, embed: Optional[Embed] = None, judg
     return hook
 
 
-__all__ = ["FLAG_TYPE", "flag_key", "flag_terms", "ontology_flagger", "set_flag_status", "term_flags"]
+__all__ = ["FLAG_TYPE", "flag_key", "flag_terms", "ontology_flagger", "set_flag_status", "settle_flags",
+           "term_flags"]

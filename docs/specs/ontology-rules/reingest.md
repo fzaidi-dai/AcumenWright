@@ -1,6 +1,6 @@
 # Re-ingesting a changed document: what is removed (RC-2b)
 
-**Status:** approved 2026-12-26, with the three recommended decisions. RI-1 done 2026-12-27. Implements SPEC FR-I.5 (idempotent) and FR-Q.6 (no
+**Status:** approved 2026-12-26, with the three recommended decisions. RI-1 done 2026-12-27. RI-2 done 2026-12-27. Implements SPEC FR-I.5 (idempotent) and FR-Q.6 (no
 claim without a citation).
 
 ## The problem
@@ -64,12 +64,15 @@ is taken as its own, unless a record from another document links to it, in which
 | RI-2 | Records several documents give (rule 5), documents from before this change, and `remove_document`, which takes a whole document out by the same rules | two documents that share a record, live, in both orders |
 | RI-3 | A person's corrections (rule 8) | a corrected record through a re-ingest that changes it and one that drops it, live |
 
-Until RI-2, a record another document also gave is left as it is and reported. The time the list adds to a write is
-measured in RI-1, before RI-2 starts.
-
 **Checked while building RI-1.** The entity graph (`Entity` and its relationships) is written only by a product's
 `document_hook`, so rule 9 applies: it stays, and the report lists what cites a removed passage. Ontology terms accepted
 on a passage move with it. The ontology review queue still quotes removed passages:
 
 **The review queue (approved for RI-2, 2026-12-27):** in entries still waiting for a decision, take out quotes from removed passages, and
 take out an entry once no document supports it. Decided entries stay as the record of the decision.
+
+**Checked while building RI-2.** Rule 5 moves the citation; the values must move with it. If A says 410 and B, read last,
+says 411, then after B drops the record it must say 410 again, or it would cite A for B's number. Two more things a
+document from before the lists needs: its values stay and are reported, and records of a type on no list stay, because
+a product's own step may have written them. RI-1 could also remove a record that a document without a list still used
+through a link; it now stays.

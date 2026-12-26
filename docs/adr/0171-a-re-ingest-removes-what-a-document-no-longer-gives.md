@@ -1,6 +1,6 @@
 # ADR-0171: A re-ingest removes what a document no longer gives
 
-**Status:** accepted (RI-1; `docs/specs/ontology-rules/reingest.md`) · **Date:** 2026-12-26 ·
+**Status:** accepted (RI-1, RI-2; `docs/specs/ontology-rules/reingest.md`) · **Date:** 2026-12-26 ·
 **Builds on:** ADR-0124, ADR-0142, ADR-0170
 
 ## Context
@@ -27,7 +27,16 @@ document also gives the record, and deleting by citation could lose what that do
    count for or against a rule.
 7. **On by default with the engine's writer; a product with its own `writer` turns it on** (`remove_outdated=True`), since
    the list says what the extractor gave, and only the product knows whether its writer stores that.
-8. **A citation stands in for a list only for a document that has none.**
+8. **A citation stands in for a list only for a document that has none.** On its first complete reading, the records that
+   cite it are listed as an earlier version, of the types some list already holds; the rest may be a product's own. Its
+   values stay and are reported, since nothing says who set them.
+9. **A shared record says what the remaining documents say** (RI-2). Each value that only the removed version gave, the
+   citation included, goes back to the latest remaining document's, or is taken off. Leaving the value and moving only
+   the citation would have cited a document for something it does not say.
+10. **`remove_document` takes a whole document out by the same rules.** For a document from before the lists whose record
+    types no list holds, it asks for them before touching anything.
+11. **The ontology review queue follows** (RI-2): pending entries lose quotes from removed passages and go once no
+    document supports them; a document still supports a term it names. Decided entries stay.
 
 ## Consequences
 
@@ -40,4 +49,6 @@ document also gives the record, and deleting by citation could lose what that do
 - The document id decides what is a new version of what. Two sources of one run with the same id remove nothing. In
   separate runs the later one replaces the earlier, so a product whose file names repeat sets `IngestSource(doc_id=...)`.
 - A run removes nothing of a document once a newer reading of it has started.
-- Until RI-2, a record another document also gives keeps its citation, which may be of a removed passage; `kept` lists it.
+- Taking out a document that shares 2,000 records with another took 4.2 s, about 2 ms a record.
+- Two documents from before the lists that gave the same record: it cites only the last, so it goes when that one drops
+  it, unless a record of the other is linked to it. Ingesting the other again brings it back.
