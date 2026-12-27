@@ -40,4 +40,4 @@ decides what happens, so the person who writes the ontology decides how strict e
 | RC-2b | **A re-ingest removes what a document no longer holds.** Rules and tasks (RI-1 to RI-4): [`reingest.md`](reingest.md) | live re-ingest of a changed document | RI-1 done 2026-12-27; RI-2 done 2026-12-27; RI-3 done 2026-12-27; RI-4 done 2026-12-27 |
 | RC-3 | **Proof and docs.** Rules in an example, a bad record refused in a live run, the time it adds measured, G10 closed, the ontology guide, the skills, `positioning.md` and article A1 updated | live run | done 2026-12-27 |
 
-Then the engine is renamed KnowWright (its own plan), and article A1 is published under that name.
+Then the engine is renamed AcumenWright (its own plan), and article A1 is published under that name.

@@ -81,7 +81,7 @@ After these, I suggest alternating: one topic that teaches the engine, then one 
 | D1 | Stop asking the provider for JSON | The same call: about 60 s with a JSON schema, 1.5 s as plain text with simple tags | 13.1, 7.2 | article | a fresh run, since providers change |
 | D2 | Your 60-second timeout can take ten minutes | Each byte received restarts the clock. What a real deadline looks like | 13.2 | article | a small script that shows it |
 | D3 | Change models without changing code | A profile holds what is odd about each model. Why we changed our default several times, and why you should pin a dated one | 7.1, 7.5, 7.6, 17.5, 13.4, 13.8 | both | nothing |
-| D4 | Many LLM calls are really decisions | Rule, trained classifier, decision model or LLM: how to choose. One contract fell from $0.277 to $0.013 | 7.3, 7.4, 13.5 to 13.7, 6.3 | both | nothing |
+| D4 | Many LLM calls are really decisions | Rule, classifier, decision model or LLM: how to choose. One contract fell from $0.277 to $0.013 | 7.3, 7.4, 13.5 to 13.7, 6.3 | both | nothing |
 | D5 | Turn reasoning on for each step, not for the whole system | The same tool chosen in 4.3 s and in 34.8 s | 13.3 | article | more than the one question we measured |
 | D6 | Run a 27B model on one GPU | Fitting 52 requests at once, starting faster from a snapshot, and closing the door the usual recipe leaves open | 11.3, 16.1 to 16.3 | both | approval for GPU time to film (`model_server.py`) |
 
@@ -178,8 +178,8 @@ The document set is worth making first, because several topics share it.
 3. **Medium is where we publish.** Some articles also get a shorter or adapted version for LinkedIn or X, written for
    that place and linking to the full article.
 4. **Articles carry the name Farhan Zaidi, DreamAI**, in the first person. Each gets a humanizing pass as its last step.
-5. **How we describe the engine** is in `positioning.md`: knowledge, answers and agents.
-6. **The engine will be named KnowWright**, before the first article is published. The drafts say RAG_Wright until then.
+5. **How we describe the engine** is in `positioning.md`, the master document: knowledge, answers, agents, connection and improvement.
+6. **The engine will be named AcumenWright** (chosen 2026-12-27), before the first article is published. The drafts say RAG_Wright until then.
 
 ## Still open
 

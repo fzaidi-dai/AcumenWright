@@ -14,8 +14,8 @@ this file lists where the work is now and what is still open. The full task hist
   2026-12-26. RC-2b (a re-ingest removes what its document no longer holds, `reingest.md`): RI-1 (each document's list, and the clean-up after a complete reading) is done 2026-12-27.
   RI-2 (shared records, documents from before the lists, `remove_document`, the review queue) is done 2026-12-27. RI-3 (a person's corrections) is done 2026-12-27.
   RI-4 (a person's rejections, and two corrections at one moment) is done 2026-12-27.
-  RC-3 (live proof, `examples/ontology_rules.py`, the docs, G10 closed) is done 2026-12-27. COMPLETE. PS-121 is done too. Next: the KnowWright plan.
-- **After it:** renaming the engine KnowWright (`docs/specs/knowwright-rename/plan.md`, approved 2026-12-27, KW-0 in progress), then publishing article A1
+  RC-3 (live proof, `examples/ontology_rules.py`, the docs, G10 closed) is done 2026-12-27. COMPLETE. PS-121 is done too. Next: the AcumenWright plan.
+- **After it:** renaming the engine AcumenWright (`docs/specs/acumenwright-rename/plan.md`, approved 2026-12-27; KW-0, choosing the name, done 2026-12-27; KW-1, release 0.27.0, next), then publishing article A1
   (`docs/specs/content-roadmap/a1/`).
 - **Last:** worker patterns, Part 2 (`docs/specs/worker-patterns/plan.md`), COMPLETE 2026-12-25, redesigned and approved
   2026-12-25: several answers compared or judged. WP-6 (`Same` and `Judge`) done 2026-12-25; WP-7 done 2026-12-25, WP-8 done 2026-12-25, WP-9 done 2026-12-25, WP-10 done 2026-12-25, WP-10b done 2026-12-25, WP-10c done 2026-12-25, WP-11 done 2026-12-25.

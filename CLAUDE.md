@@ -59,7 +59,7 @@ The failure mode to avoid, which has happened before: a command fails with "modu
 > `docs/specs/public-surface/migration-0.26.0.md`). Release only when we ask (`docs/releasing.md`).
 > On `main`, not released: **the ontology's rules enforced** (`docs/specs/ontology-rules/plan.md`, ADR-0170, ADR-0171):
 > records checked against the pack's SHACL rules, re-ingests that remove what a document no longer gives, and people's
-> corrections and rejections kept. Next: renaming the engine KnowWright (needs its own plan), then article A1.
+> corrections and rejections kept. Next: renaming the engine AcumenWright (`docs/specs/acumenwright-rename/plan.md`), then article A1.
 > Released in 0.26.0, COMPLETE: worker patterns, Part 2 (`docs/specs/worker-patterns/plan.md`, WP-6 to WP-11): votes,
 > judged answers and longer cascades.
 >

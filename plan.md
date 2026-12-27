@@ -11,7 +11,7 @@ The original phased build plan (Phase 0 to 5, July 2026) is complete or retired,
 | Workstream | Plan and ledger | State |
 |---|---|---|
 | Checking records against the ontology's rules | `docs/specs/ontology-rules/plan.md` | COMPLETE 2026-12-27 |
-| Renaming the engine KnowWright | `docs/specs/knowwright-rename/plan.md` | approved 2026-12-27, KW-0 in progress |
+| Renaming the engine AcumenWright | `docs/specs/acumenwright-rename/plan.md` | approved 2026-12-27; KW-0 done (the name), KW-1 next |
 | Evals from failed runs | `docs/specs/agent-run-evals/plan.md` | complete 2026-12-25 |
 | ATIF trajectories | `docs/specs/atif/plan.md` | complete 2026-12-24 |
 | Worker patterns | `docs/specs/worker-patterns/plan.md` | complete 2026-12-25 |
