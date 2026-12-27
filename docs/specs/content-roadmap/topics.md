@@ -110,7 +110,7 @@ After these, I suggest alternating: one topic that teaches the engine, then one 
 
 | # | Topic | What it says | Draws on | Form | Needs |
 |---|---|---|---|---|---|
-| G1 | Put your agent inside Claude or ChatGPT | Serving it over MCP: long runs, questions back to the person, and sign-in | 9.1, 9.3, 9.4 | both | a public HTTPS address to film with |
+| G1 | Put your agent inside Claude or ChatGPT | Serving it over MCP: long runs, questions back to the person, and sign-in | 9.1, 9.3, 9.4 | both | a public HTTPS address to film with; one full session in ChatGPT, which we have not run yet (needs the user's account) |
 | G2 | Give an MCP tool a screen | Tables and pages inside the chat, and when plain text is better | 9.5 | both | a browser host (`mcp_app.py`) |
 | G3 | The same screens in your own chat | One view, shown in Claude and in your product | 9.6 | video | nothing (`chat_with_views.py`) |
 | G4 | Never let the model choose the tenant | A model fills in tool arguments, so the customer must never be one | 9.2, 11.4 | article | nothing |

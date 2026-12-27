@@ -55,30 +55,21 @@ The failure mode to avoid, which has happened before: a command fails with "modu
 
 ## Start of every session
 
-> **CURRENT STATE (2026-12-27).** The last release is `rag-wright` 0.26.0 (2026-12-26, PR #35; migration guide
-> `docs/specs/public-surface/migration-0.26.0.md`). Release only when we ask (`docs/releasing.md`).
-> On `main`, not released: **the ontology's rules enforced** (`docs/specs/ontology-rules/plan.md`, ADR-0170, ADR-0171):
-> records checked against the pack's SHACL rules, re-ingests that remove what a document no longer gives, and people's
-> corrections and rejections kept. Next: renaming the engine AcumenWright (`docs/specs/acumenwright-rename/plan.md`), then article A1.
-> Released in 0.26.0, COMPLETE: worker patterns, Part 2 (`docs/specs/worker-patterns/plan.md`, WP-6 to WP-11): votes,
-> judged answers and longer cascades.
+> **CURRENT STATE (2026-12-27).** The active work is **renaming the engine AcumenWright**
+> (`docs/specs/acumenwright-rename/plan.md`, approved, with `rehearsal.md` beside it). KW-0 (the name, and the master
+> positioning document `docs/specs/content-roadmap/positioning.md`) is done. **Next is KW-1: release `rag-wright` 0.27.0,
+> still under the old name.** Nothing has been renamed yet: code, package and repository all say RAG_Wright.
 >
-> Released in 0.25.0, newest first, each COMPLETE:
-> - **AG-5a** (ADR-0146 addendum): an agent opened at the orchestrator takes its first step with its own model, so it can
->   ask the person. **PS-113 to PS-118**: secrets out of Langfuse, faster QuickJS programs, and interpreters and
->   sandboxes that close however a run ends and keep their files across a person's answer.
-> - **Evals from failed runs** (`docs/specs/agent-run-evals/plan.md`) and **ATIF trajectories**
->   (`docs/specs/atif/plan.md`, ADR-0169): a lasting record of each run, and cases made from the wrong answers.
-> - **Worker patterns, Part 1** (`docs/specs/worker-patterns/plan.md`, ADR-0167), with model routing on them (MR-5 and Part D
->   parked) and spend caps (ADR-0168).
-> - **Chat views** (`docs/specs/chat-views/plan.md`, ADR-0166) and **PS-99** (ADR-0165): every role defaults to
->   `deepseek-flash`; Qwen stays selectable.
+> The last release is 0.26.0 (2026-12-26). On `main`, waiting for 0.27.0: the ontology's rules enforced, clean re-ingests, and
+> people's corrections and rejections kept (`docs/specs/ontology-rules/plan.md`, ADR-0170, ADR-0171), and any word allowed as
+> a type name (PS-121). Push and release only when we ask (`docs/releasing.md`); we merge the release request.
 >
-> `tasks.md` is the short live ledger. Open there: PS-112 (waits until we have asked TexWright), PS-119 (waits for a
-> `langchain-quickjs` release) and EV-7 (optional). Each workstream keeps its plan and ledger under
-> `docs/specs/<name>/`, and `plan.md` lists them. The release history is `CHANGELOG.md`, with a migration guide for each
-> release under `docs/specs/public-surface/`; the task history before 2026-12 is
-> `docs/archive/misc/tasks-ledger-2026-07-to-2026-12.md`.
+> After the rename come the articles and videos (`docs/specs/content-roadmap/topics.md`), starting with A1 (KW-7).
+>
+> `tasks.md` is the short live ledger: what is next, and what waits. Do not raise the waiting items until their time. Each
+> workstream keeps its plan and ledger under `docs/specs/<name>/`, and `plan.md` lists them. The release history is
+> `CHANGELOG.md`, with a migration guide for each release under `docs/specs/public-surface/`; finished tasks are in
+> `docs/archive/misc/` (`tasks-ledger-2026-12.md`, and `tasks-ledger-2026-07-to-2026-12.md` before it).
 >
 > **The doc set:** `docs/concepts.md`, `docs/architecture.md`, `docs/installation.md`, `docs/configuration.md`,
 > `docs/workspaces.md`, `docs/quickstart.md` (+ `examples/quickstart.py`), `docs/evals.md`, `docs/harness.md`,
