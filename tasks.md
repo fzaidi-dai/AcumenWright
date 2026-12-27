@@ -5,8 +5,8 @@ Where the work is now, what comes next, and what waits. Each workstream keeps it
 
 ## Now (2026-12-27)
 
-- **Last approved:** KW-2, the code renamed (2026-12-27).
-- **In progress: KW-3, renaming the packages**, on the branch `acumenwright`, in a worktree of its own
+- **Last approved:** KW-3, the packages renamed (2026-12-28).
+- **Next: KW-4, renaming the words**, on the branch `acumenwright`, in a worktree of its own
   (`/Users/farhan/work/RAG_Wright-acumenwright`), because TexWright runs from the files in the main checkout.
 - Nothing has been renamed on `main`: the code, the package and the repository all still say RAG_Wright.
 - **Last release:** 0.27.0 (2026-12-27).
@@ -21,7 +21,7 @@ Plan, with decisions D1 to D9 approved: `docs/specs/acumenwright-rename/plan.md`
 | KW-0 | Choose a name that is safe to use, and say what the engine is | done 2026-12-27 |
 | KW-1 | Release `rag-wright` 0.27.0: finish `docs/specs/public-surface/migration-0.27.0.md`, run the tests, push when told to; the user merges the release | done 2026-12-27 |
 | KW-2 | Rename the code, the old import name kept (on a branch) | done 2026-12-27 |
-| KW-3 | Rename the packages; a last small `rag-wright` that installs the new one (same branch) | in progress |
+| KW-3 | Rename the packages; a last small `rag-wright` that installs the new one (same branch) | done 2026-12-28 |
 | KW-4 | Rename the words: README, docs, skills, `SPEC.md`, `CLAUDE.md` (same branch) | todo |
 | KW-5 | The migration guide, and a message for each product | todo |
 | KW-6 | Switch over: GitHub, PyPI, the products' two-line edit, release 0.28.0 | todo |
@@ -35,9 +35,9 @@ starting each.
 | Id | What | Waits for |
 |---|---|---|
 | PS-112 | `GoldSet` should refuse a field it does not know: TexWright's `tests/evals/test_dossier_live.py` gave it `provenance`, which belongs to `GoldItem`, and nothing complained. Accepted when such a call raises an error naming the field, and gold from CSV, XLSX and JSONL still loads. Needs a migration note | TexWright's one-line fix |
-| PS-119 | Take quickjs-rs 0.4.0 or later and remove `naming_its_limit` from `src/rag_wright/harness/quickjs.py` (PS-115). It will also need a newer `deepagents` (langchain-quickjs 0.4.3 needs 0.7.53 or later; we have 0.7.15), so check the harness against it. Accepted when PS-115's tests pass without the workaround, a real deadlock is still called one, and the full suite passes | a `langchain-quickjs` release that allows it |
+| PS-119 | Take quickjs-rs 0.4.0 or later and remove `naming_its_limit` from `src/acumenwright/harness/quickjs.py` (PS-115). It will also need a newer `deepagents` (langchain-quickjs 0.4.3 needs 0.7.53 or later; we have 0.7.15), so check the harness against it. Accepted when PS-115's tests pass without the workaround, a real deadlock is still called one, and the full suite passes | a `langchain-quickjs` release that allows it |
 | PS-122 | In the quickstart, "Who supplied batch B-2002?" once gave the right text (the sources do not say) but was marked as answered, not abstained. Seen once, 2026-12. Ask it many times, then fix what causes it. Accepted when the text and the mark agree on every repeat | the user's word |
-| PS-124 | The quickstart's answer once said that batch B-2002 failed its tensile test, and then that the evidence does not show it. Both citations were from the summer report's "Actions" section, none from "Results". Seen once, 2026-12-27, on 0.27.0 from PyPI. Ask it many times, check whether the "Results" passage reaches the model, then fix the cause. Accepted when no repeat contradicts itself | the user's word |
+| PS-124 | The quickstart's answer once said that batch B-2002 failed its tensile test, and then that the evidence does not show it. Both citations were from the summer report's "Actions" section, none from "Results". Seen twice, 2026-12-27: on 0.27.0 from PyPI and on the renamed package. Ask it many times, check whether the "Results" passage reaches the model, then fix the cause. Accepted when no repeat contradicts itself | the user's word |
 | PS-123 | Seven older lint errors in `tests/models/test_seam_stream.py` and `tests/models/test_tracing.py`. Accepted when ruff passes on both | the user's word |
 | PS-125 | Five live tests in `tests/harness/test_harness_cascade_vote_live.py`, `test_harness_cascade_tries_live.py` and `test_harness_vote_live.py` expect the models to disagree or to make a certain mistake, so they fail about half the time (10 of 15 runs on `main`, 7 of 15 on the renamed code, 2026-12-27). Give them scripted worker answers and keep only the judge live. Accepted when each passes 5 of 5 | the user's word |
 | EV-7 | Human labels from a Langfuse annotation queue into a gold set, with an agreement report (`docs/specs/evals/plan.md`) | optional |

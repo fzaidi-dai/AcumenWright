@@ -27,6 +27,150 @@ wheels = [
 ]
 
 [[package]]
+name = "acumenwright"
+version = "0.27.0"
+source = { editable = "." }
+dependencies = [
+    { name = "arcadedb-python" },
+    { name = "atif" },
+    { name = "deepagents" },
+    { name = "docling" },
+    { name = "docling-core" },
+    { name = "fastmcp", extra = ["tasks"] },
+    { name = "flagembedding" },
+    { name = "langchain" },
+    { name = "langchain-core" },
+    { name = "langchain-mcp-adapters" },
+    { name = "langchain-openai" },
+    { name = "langchain-quickjs" },
+    { name = "langfuse" },
+    { name = "langgraph" },
+    { name = "mcp" },
+    { name = "numpy" },
+    { name = "olefile" },
+    { name = "openai" },
+    { name = "openpyxl" },
+    { name = "pillow" },
+    { name = "pydantic" },
+    { name = "pypdfium2" },
+    { name = "pyshacl" },
+    { name = "python-dotenv" },
+    { name = "pyyaml" },
+    { name = "rdflib" },
+    { name = "requests" },
+    { name = "sentence-transformers" },
+    { name = "simplemma" },
+    { name = "sqlglot" },
+    { name = "transformers" },
+]
+
+[package.optional-dependencies]
+apps = [
+    { name = "fastmcp", extra = ["apps"] },
+    { name = "prefab-ui" },
+]
+daytona = [
+    { name = "daytona", extra = ["v0-sdk"] },
+]
+mcp-tasks = [
+    { name = "fastmcp", extra = ["tasks"] },
+]
+modal = [
+    { name = "modal" },
+]
+ner = [
+    { name = "spacy" },
+]
+ocr-bench = [
+    { name = "mlx-vlm" },
+    { name = "ocrmac" },
+    { name = "onnxruntime" },
+    { name = "scikit-image" },
+]
+payments = [
+    { name = "stripe" },
+]
+postgres = [
+    { name = "psycopg", extra = ["binary"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "daytona", extra = ["v0-sdk"] },
+    { name = "fastapi" },
+    { name = "google-cloud-storage" },
+    { name = "import-linter" },
+    { name = "langgraph-checkpoint-postgres" },
+    { name = "modal" },
+    { name = "prefab-ui" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "arcadedb-python", specifier = ">=0.4.0" },
+    { name = "atif", specifier = ">=2.0.0,<3" },
+    { name = "daytona", extras = ["v0-sdk"], marker = "extra == 'daytona'", specifier = ">=2,<3" },
+    { name = "deepagents", specifier = ">=0.7.15" },
+    { name = "docling", specifier = ">=2.109.0" },
+    { name = "docling-core", specifier = ">=2.86.0" },
+    { name = "fastmcp", extras = ["apps"], marker = "extra == 'apps'", specifier = ">=3.4.6" },
+    { name = "fastmcp", extras = ["tasks"], specifier = ">=3.4.6" },
+    { name = "fastmcp", extras = ["tasks"], marker = "extra == 'mcp-tasks'", specifier = ">=3.4.6" },
+    { name = "flagembedding", specifier = ">=1.4.0" },
+    { name = "langchain", specifier = ">=1.4.2" },
+    { name = "langchain-core", specifier = ">=1.6.3" },
+    { name = "langchain-mcp-adapters", specifier = ">=0.3.2" },
+    { name = "langchain-openai", specifier = ">=1.3.3" },
+    { name = "langchain-quickjs", specifier = ">=0.3.2" },
+    { name = "langfuse", specifier = ">=4.15.1" },
+    { name = "langgraph", specifier = ">=1.2.11" },
+    { name = "mcp", specifier = ">=1.28.1" },
+    { name = "mlx-vlm", marker = "extra == 'ocr-bench'", specifier = ">=0.3.9" },
+    { name = "modal", marker = "extra == 'modal'", specifier = ">=1.5.3" },
+    { name = "numpy", specifier = ">=2" },
+    { name = "ocrmac", marker = "extra == 'ocr-bench'", specifier = ">=1.0.1" },
+    { name = "olefile", specifier = ">=0.47" },
+    { name = "onnxruntime", marker = "extra == 'ocr-bench'", specifier = ">=1.29.0" },
+    { name = "openai", specifier = ">=2.26,<4" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pillow", specifier = ">=12.3.0" },
+    { name = "prefab-ui", marker = "extra == 'apps'", specifier = ">=0.22,<0.23" },
+    { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.3.6" },
+    { name = "pydantic", specifier = ">=2.14.0" },
+    { name = "pypdfium2", specifier = ">=5.11" },
+    { name = "pyshacl", specifier = ">=0.40.2" },
+    { name = "python-dotenv", specifier = ">=1.2" },
+    { name = "pyyaml", specifier = ">=6.0.3" },
+    { name = "rdflib", specifier = ">=7.6" },
+    { name = "requests", specifier = ">=2.34.2" },
+    { name = "scikit-image", marker = "extra == 'ocr-bench'", specifier = ">=0.26.0" },
+    { name = "sentence-transformers", specifier = ">=6.1.0" },
+    { name = "simplemma", specifier = ">=2.0.0" },
+    { name = "spacy", marker = "extra == 'ner'", specifier = ">=3.8.14" },
+    { name = "sqlglot", specifier = ">=30.40.0" },
+    { name = "stripe", marker = "extra == 'payments'", specifier = ">=17.1.0" },
+    { name = "transformers", specifier = ">=5.4,<5.9" },
+]
+provides-extras = ["ner", "ocr-bench", "modal", "mcp-tasks", "daytona", "payments", "postgres", "apps"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "daytona", extras = ["v0-sdk"], specifier = ">=2,<3" },
+    { name = "fastapi", specifier = ">=0.141.1" },
+    { name = "google-cloud-storage", specifier = ">=3.17.3" },
+    { name = "import-linter", specifier = ">=2.15" },
+    { name = "langgraph-checkpoint-postgres", specifier = "==3.0.*" },
+    { name = "modal", specifier = ">=1.5.3" },
+    { name = "prefab-ui", specifier = ">=0.22,<0.23" },
+    { name = "pytest", specifier = ">=8.0" },
+    { name = "pytest-asyncio", specifier = ">=1.4.0" },
+    { name = "ruff", specifier = ">=0.6" },
+]
+
+[[package]]
 name = "aiofile"
 version = "3.12.3"
 source = { registry = "https://pypi.org/simple" }
@@ -3756,150 +3900,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/61/34/1b63bc3db8d950139618d1d38eff5648e5aaa53b2982da5ec121fcf72c63/quickjs_rs-0.2.4.tar.gz", hash = "sha256:7226d18bfa05d97fd629348b7d71512dab4da12bfbe29bdd50486bfc10858cc9", size = 829056, upload-time = "2026-06-24T19:42:21.6Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9d/5f/38a30bdfc4fd0a369f1cfe394ea51fbb43a7e492ffe4006f212d24ab05c5/quickjs_rs-0.2.4-py3-none-any.whl", hash = "sha256:3b497b712c4e94401d5617a4c5808b290e2d6bac8e147b315e880306145ae734", size = 799749, upload-time = "2026-06-24T19:42:19.707Z" },
-]
-
-[[package]]
-name = "rag-wright"
-version = "0.27.0"
-source = { editable = "." }
-dependencies = [
-    { name = "arcadedb-python" },
-    { name = "atif" },
-    { name = "deepagents" },
-    { name = "docling" },
-    { name = "docling-core" },
-    { name = "fastmcp", extra = ["tasks"] },
-    { name = "flagembedding" },
-    { name = "langchain" },
-    { name = "langchain-core" },
-    { name = "langchain-mcp-adapters" },
-    { name = "langchain-openai" },
-    { name = "langchain-quickjs" },
-    { name = "langfuse" },
-    { name = "langgraph" },
-    { name = "mcp" },
-    { name = "numpy" },
-    { name = "olefile" },
-    { name = "openai" },
-    { name = "openpyxl" },
-    { name = "pillow" },
-    { name = "pydantic" },
-    { name = "pypdfium2" },
-    { name = "pyshacl" },
-    { name = "python-dotenv" },
-    { name = "pyyaml" },
-    { name = "rdflib" },
-    { name = "requests" },
-    { name = "sentence-transformers" },
-    { name = "simplemma" },
-    { name = "sqlglot" },
-    { name = "transformers" },
-]
-
-[package.optional-dependencies]
-apps = [
-    { name = "fastmcp", extra = ["apps"] },
-    { name = "prefab-ui" },
-]
-daytona = [
-    { name = "daytona", extra = ["v0-sdk"] },
-]
-mcp-tasks = [
-    { name = "fastmcp", extra = ["tasks"] },
-]
-modal = [
-    { name = "modal" },
-]
-ner = [
-    { name = "spacy" },
-]
-ocr-bench = [
-    { name = "mlx-vlm" },
-    { name = "ocrmac" },
-    { name = "onnxruntime" },
-    { name = "scikit-image" },
-]
-payments = [
-    { name = "stripe" },
-]
-postgres = [
-    { name = "psycopg", extra = ["binary"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "daytona", extra = ["v0-sdk"] },
-    { name = "fastapi" },
-    { name = "google-cloud-storage" },
-    { name = "import-linter" },
-    { name = "langgraph-checkpoint-postgres" },
-    { name = "modal" },
-    { name = "prefab-ui" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "arcadedb-python", specifier = ">=0.4.0" },
-    { name = "atif", specifier = ">=2.0.0,<3" },
-    { name = "daytona", extras = ["v0-sdk"], marker = "extra == 'daytona'", specifier = ">=2,<3" },
-    { name = "deepagents", specifier = ">=0.7.15" },
-    { name = "docling", specifier = ">=2.109.0" },
-    { name = "docling-core", specifier = ">=2.86.0" },
-    { name = "fastmcp", extras = ["apps"], marker = "extra == 'apps'", specifier = ">=3.4.6" },
-    { name = "fastmcp", extras = ["tasks"], specifier = ">=3.4.6" },
-    { name = "fastmcp", extras = ["tasks"], marker = "extra == 'mcp-tasks'", specifier = ">=3.4.6" },
-    { name = "flagembedding", specifier = ">=1.4.0" },
-    { name = "langchain", specifier = ">=1.4.2" },
-    { name = "langchain-core", specifier = ">=1.6.3" },
-    { name = "langchain-mcp-adapters", specifier = ">=0.3.2" },
-    { name = "langchain-openai", specifier = ">=1.3.3" },
-    { name = "langchain-quickjs", specifier = ">=0.3.2" },
-    { name = "langfuse", specifier = ">=4.15.1" },
-    { name = "langgraph", specifier = ">=1.2.11" },
-    { name = "mcp", specifier = ">=1.28.1" },
-    { name = "mlx-vlm", marker = "extra == 'ocr-bench'", specifier = ">=0.3.9" },
-    { name = "modal", marker = "extra == 'modal'", specifier = ">=1.5.3" },
-    { name = "numpy", specifier = ">=2" },
-    { name = "ocrmac", marker = "extra == 'ocr-bench'", specifier = ">=1.0.1" },
-    { name = "olefile", specifier = ">=0.47" },
-    { name = "onnxruntime", marker = "extra == 'ocr-bench'", specifier = ">=1.29.0" },
-    { name = "openai", specifier = ">=2.26,<4" },
-    { name = "openpyxl", specifier = ">=3.1" },
-    { name = "pillow", specifier = ">=12.3.0" },
-    { name = "prefab-ui", marker = "extra == 'apps'", specifier = ">=0.22,<0.23" },
-    { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.3.6" },
-    { name = "pydantic", specifier = ">=2.14.0" },
-    { name = "pypdfium2", specifier = ">=5.11" },
-    { name = "pyshacl", specifier = ">=0.40.2" },
-    { name = "python-dotenv", specifier = ">=1.2" },
-    { name = "pyyaml", specifier = ">=6.0.3" },
-    { name = "rdflib", specifier = ">=7.6" },
-    { name = "requests", specifier = ">=2.34.2" },
-    { name = "scikit-image", marker = "extra == 'ocr-bench'", specifier = ">=0.26.0" },
-    { name = "sentence-transformers", specifier = ">=6.1.0" },
-    { name = "simplemma", specifier = ">=2.0.0" },
-    { name = "spacy", marker = "extra == 'ner'", specifier = ">=3.8.14" },
-    { name = "sqlglot", specifier = ">=30.40.0" },
-    { name = "stripe", marker = "extra == 'payments'", specifier = ">=17.1.0" },
-    { name = "transformers", specifier = ">=5.4,<5.9" },
-]
-provides-extras = ["ner", "ocr-bench", "modal", "mcp-tasks", "daytona", "payments", "postgres", "apps"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "daytona", extras = ["v0-sdk"], specifier = ">=2,<3" },
-    { name = "fastapi", specifier = ">=0.141.1" },
-    { name = "google-cloud-storage", specifier = ">=3.17.3" },
-    { name = "import-linter", specifier = ">=2.15" },
-    { name = "langgraph-checkpoint-postgres", specifier = "==3.0.*" },
-    { name = "modal", specifier = ">=1.5.3" },
-    { name = "prefab-ui", specifier = ">=0.22,<0.23" },
-    { name = "pytest", specifier = ">=8.0" },
-    { name = "pytest-asyncio", specifier = ">=1.4.0" },
-    { name = "ruff", specifier = ">=0.6" },
 ]
 
 [[package]]

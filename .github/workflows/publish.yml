@@ -1,14 +1,15 @@
 name: Publish to PyPI
 
-# Publishes `rag-wright` to PyPI via Trusted Publishing (OIDC) — no API token or stored secret.
+# Publishes `acumenwright` to PyPI via Trusted Publishing (OIDC) — no API token or stored secret. After it, uploads the
+# last `rag-wright` (packages/rag-wright), which only installs `acumenwright`; once that version is on PyPI, it is skipped.
 # It runs ONLY when a GitHub Release is published (a deliberate action), or manually from the Actions tab;
 # merely pushing commits never publishes. On a Release it first asserts the tag matches the pyproject version.
 # Releases are normally created by release-please.yml when its batched release PR is merged (docs/releasing.md).
 #
-# PyPI Trusted Publisher config (pypi.org → your account → Publishing, add a "pending publisher" before the
-# first release, or project `rag-wright` → Settings → Publishing afterwards):
+# PyPI Trusted Publisher config, the same for both projects (pypi.org → your account → Publishing, add a "pending
+# publisher" before a project's first release, or the project → Settings → Publishing afterwards):
 #   Owner:              fzaidi-dai
-#   Repository name:    RAG_Wright
+#   Repository name:    AcumenWright
 #   Workflow filename:  publish.yml        <-- this file
 #   Environment name:   pypi               <-- matches `environment.name` below (also create it in
 #                                              GitHub → Settings → Environments; add reviewers for an approval gate)
@@ -22,12 +23,12 @@ permissions:
   contents: read
 
 jobs:
-  build-and-publish:
-    name: Build and publish rag-wright
+  engine:
+    name: Build and publish acumenwright
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/p/rag-wright
+      url: https://pypi.org/p/acumenwright
     permissions:
       id-token: write # required for Trusted Publishing (OIDC)
     steps:
@@ -49,9 +50,34 @@ jobs:
         uses: astral-sh/setup-uv@v6
 
       - name: Build sdist + wheel
-        run: uv build
+        run: uv build --out-dir dist
 
       - name: Publish to PyPI (Trusted Publishing / OIDC)
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/
+
+  # A job of its own: PyPI gives each job a token, and this one is for the other project.
+  old-name:
+    name: Publish the last rag-wright
+    needs: engine
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/rag-wright
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Build
+        run: uv build packages/rag-wright --out-dir dist
+
+      - name: Publish to PyPI (Trusted Publishing / OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          skip-existing: true # it has one version, and every engine release runs this job

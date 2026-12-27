@@ -15,6 +15,11 @@ merged PRs (conventional titles: feat:/fix:/...)
                         └─► publish.yml: tag == pyproject version guard → uv build → PyPI (OIDC)
 ```
 
+`publish.yml` publishes `acumenwright`, then a last `rag-wright` 0.28.0 (`packages/rag-wright`). That is the engine's old
+package: it has no code and only installs `acumenwright`, so a product that still depends on it keeps working. Its version
+never changes, so later releases skip it. An extra added to `pyproject.toml` has to be added there too, and
+`tests/arch/test_packages.py` fails until it is. That reaches PyPI only with a new version of it.
+
 ## Conventional commits drive versioning
 
 release-please reads the **squash-merged PR titles / commit messages** on `main` since the last release:
@@ -44,8 +49,9 @@ conventional is ignored for versioning, so it will not trigger or appear in a re
    `GITHUB_TOKEN`, which would create a release that silently misses PyPI; ADR-0123). To publish a release made
    some other way, run `publish.yml` manually from the Actions tab with the release **tag** selected as the ref.
 2. **`pypi` environment tag rule** must allow plain `X.Y.Z` tags (e.g. `*.*.*`); release-please tags without a `v`.
-3. PyPI trusted publisher stays as is (owner `fzaidi-dai`, repo `RAG_Wright`, workflow `publish.yml`,
-   environment `pypi`).
+3. The PyPI trusted publisher is the same for both projects, `acumenwright` and `rag-wright` (owner `fzaidi-dai`, repo
+   `AcumenWright`, workflow `publish.yml`, environment `pypi`). If the environment requires reviewers, each of the two
+   publishing jobs asks for approval.
 
 ## Cutting a release
 

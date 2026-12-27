@@ -21,9 +21,9 @@
   ],
   "packages": {
     ".": {
-      "package-name": "rag-wright",
+      "package-name": "acumenwright",
       "extra-files": [
-        {"type": "toml", "path": "uv.lock", "jsonpath": "$.package[?(@.name.value==='rag-wright')].version"}
+        {"type": "toml", "path": "uv.lock", "jsonpath": "$.package[?(@.name.value==='acumenwright')].version"}
       ]
     }
   }

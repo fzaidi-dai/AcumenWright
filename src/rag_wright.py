@@ -1,5 +1,8 @@
 """The engine's old name (D2 of `docs/specs/acumenwright-rename/plan.md`): `import rag_wright.x` gives the module
-`acumenwright.x` itself, not a second copy. It stays until 1.0; new code imports `acumenwright`."""
+`acumenwright.x` itself, not a second copy. It stays until 1.0; new code imports `acumenwright`.
+
+It is one file, not a folder, so that it shares no path with `rag-wright` 0.27.0 and earlier: removing or upgrading that
+package leaves this file in place (ADR-0172)."""
 from __future__ import annotations
 
 import importlib
@@ -7,6 +10,9 @@ import importlib.abc
 import importlib.util
 import sys
 import warnings
+
+
+__path__: list[str] = []  # lets `import rag_wright.x` ask the finder below
 
 
 def _new_name(old: str) -> str:

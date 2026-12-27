@@ -4,7 +4,7 @@
 # Proves the consumer path end to end: build the wheel, install it (WITH its deps,
 # resolved from the index — no direct-URL dep must appear) into a throwaway venv that
 # does NOT see the source tree, then assert the public surface and the shipped data
-# all resolve from site-packages. This is what `uv add rag-wright` must do for a new
+# all resolve from site-packages. This is what `uv add acumenwright` must do for a new
 # product (TexWright). Run from anywhere: `bash scripts/verify_wheel_install.sh`.
 set -euo pipefail
 

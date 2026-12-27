@@ -12,7 +12,7 @@ saved data out of reach.
 ## Decision
 
 1. **`import rag_wright.x` returns the module `acumenwright.x` itself**, not a copy, through a finder in
-   `src/rag_wright/__init__.py`. Old and new imports therefore give the same classes. It warns, and goes at 1.0.
+   `src/rag_wright.py`. Old and new imports therefore give the same classes. It warns, and goes at 1.0.
 2. **Ontology files with the old address are read with no end date.** `read_pack` turns the address into the new one, so
    every ontology file or stored piece of one is read through it. New files are written with the new address.
 3. **Capability ids are written with the new name**; an old one is accepted and rewritten.
@@ -20,6 +20,11 @@ saved data out of reach.
    `KEPT` in `tests/arch/test_old_name_kept.py`, which fails on any other use of the old name in the code.
 5. **A checkpointer that allows only listed classes is given the engine's report classes under both paths**, because a run
    saved before the rename names the old one.
+
+6. **`acumenwright` carries the old import name, as one file, and the last `rag-wright` has no files** (KW-3), only the
+   dependency on `acumenwright` and the same extras. A product that already depends on `acumenwright` alone still has old
+   imports. Tried with pip and uv: with the name in both packages, removing `rag-wright` took it from both; with a folder
+   of the old path in `acumenwright` only, pip's upgrade deleted it.
 
 ## Consequences
 

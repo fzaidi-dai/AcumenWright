@@ -95,8 +95,8 @@ def test_the_release_build_ships_the_skills(tmp_path):
     # straight from the tree (`--wheel`) had the skills while the 0.3.0 release, built from its sdist, did not.
     # Offline: the build backend comes from uv's cache, so the test never reaches the network.
     subprocess.run(["uv", "build", "--offline", "--out-dir", str(tmp_path)], cwd=_ROOT, check=True, capture_output=True)
-    (wheel,) = tmp_path.glob("rag_wright-*.whl")
-    (sdist,) = tmp_path.glob("rag_wright-*.tar.gz")
+    (wheel,) = tmp_path.glob("acumenwright-*.whl")
+    (sdist,) = tmp_path.glob("acumenwright-*.tar.gz")
     shipped = [f"acumenwright/.agents/skills/{n}/SKILL.md" for n in SHIPPED] + [f"acumenwright/.agents/skills/{QWEN_SCRIPT}"]
     shipped += [f"acumenwright/.agents/skills/{path}" for path in FRONTEND_SCAFFOLD + RESOURCES]
     assert set(shipped) - set(zipfile.ZipFile(wheel).namelist()) == set()

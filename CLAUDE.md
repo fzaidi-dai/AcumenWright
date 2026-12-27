@@ -57,7 +57,7 @@ The failure mode to avoid, which has happened before: a command fails with "modu
 
 > **CURRENT STATE (2026-12-27).** The active work is **renaming the engine AcumenWright**
 > (`docs/specs/acumenwright-rename/plan.md`, approved, with `rehearsal.md` beside it). KW-0 (the name, and the master
-> positioning document `docs/specs/content-roadmap/positioning.md`) is done. KW-1 (`rag-wright` 0.27.0) is released. KW-2 (the code) is done. **In progress: KW-3, renaming the packages**, on the
+> positioning document `docs/specs/content-roadmap/positioning.md`) is done. KW-1 (`rag-wright` 0.27.0) is released. KW-2 (the code) and KW-3 (the packages) are done. **Next: KW-4, the words**, on the
 > branch `acumenwright` in the worktree `/Users/farhan/work/RAG_Wright-acumenwright`; never switch the main checkout to it,
 > because TexWright runs from it. On `main` nothing has been renamed yet.
 >

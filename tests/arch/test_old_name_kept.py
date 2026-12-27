@@ -55,7 +55,7 @@ def test_every_name_on_the_list_is_still_in_the_code():
     assert sorted(set(KEPT) - set(_uses())) == []
 
 
-def test_the_old_package_holds_only_the_old_import_name():
+def test_the_old_folder_holds_only_the_link_the_products_skills_go_through():
     old = _ROOT / "src" / "rag_wright"
-    assert sorted(p.name for p in old.iterdir() if p.name != "__pycache__") == [".agents", "__init__.py"]
+    assert sorted(p.name for p in old.iterdir() if p.name != "__pycache__") == [".agents"]
     assert (old / ".agents").resolve() == (_ROOT / "src" / "acumenwright" / ".agents").resolve()
