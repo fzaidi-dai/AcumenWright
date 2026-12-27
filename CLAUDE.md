@@ -57,12 +57,11 @@ The failure mode to avoid, which has happened before: a command fails with "modu
 
 > **CURRENT STATE (2026-12-27).** The active work is **renaming the engine AcumenWright**
 > (`docs/specs/acumenwright-rename/plan.md`, approved, with `rehearsal.md` beside it). KW-0 (the name, and the master
-> positioning document `docs/specs/content-roadmap/positioning.md`) is done. **KW-1, releasing `rag-wright` 0.27.0
-> under the old name, is pushed and waits for us to merge the release request; next is KW-2.** Nothing has been renamed yet: code, package and repository all say RAG_Wright.
+> positioning document `docs/specs/content-roadmap/positioning.md`) is done. KW-1 (`rag-wright` 0.27.0) is released. **In progress: KW-2, renaming the code**, on the
+> branch `acumenwright` in the worktree `/Users/farhan/work/RAG_Wright-acumenwright`; never switch the main checkout to it,
+> because TexWright runs from it. On `main` nothing has been renamed yet.
 >
-> The last release is 0.26.0 (2026-12-26). On `main`, waiting for 0.27.0: the ontology's rules enforced, clean re-ingests, and
-> people's corrections and rejections kept (`docs/specs/ontology-rules/plan.md`, ADR-0170, ADR-0171), and any word allowed as
-> a type name (PS-121). Push and release only when we ask (`docs/releasing.md`); we merge the release request.
+> The last release is 0.27.0 (2026-12-27). Push and release only when we ask (`docs/releasing.md`); we merge the release request.
 >
 > After the rename come the articles and videos (`docs/specs/content-roadmap/topics.md`), starting with A1 (KW-7).
 >

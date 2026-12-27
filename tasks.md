@@ -5,14 +5,11 @@ Where the work is now, what comes next, and what waits. Each workstream keeps it
 
 ## Now (2026-12-27)
 
-- **Last approved:** KW-0, choosing the name AcumenWright and writing the master positioning document
-  (`docs/specs/content-roadmap/positioning.md`).
-- **In progress: KW-1, release `rag-wright` 0.27.0**, still under the old name. Approved and pushed 2026-12-27; it is done
-  once the user has merged the release request and 0.27.0 installs from PyPI. Then KW-2.
-- Nothing has been renamed yet: the code, the package and the repository all still say
-  RAG_Wright.
-- **Last release:** 0.26.0 (2026-12-26). On `main` since then, for 0.27.0: the ontology's rules enforced, clean re-ingests,
-  people's corrections and rejections kept (`docs/specs/ontology-rules/plan.md`), and PS-121 (reserved words as names).
+- **Last approved:** KW-1, `rag-wright` 0.27.0 released (2026-12-27) and checked from PyPI in a clean environment.
+- **In progress: KW-2, renaming the code**, on the branch `acumenwright`, in a worktree of its own
+  (`/Users/farhan/work/RAG_Wright-acumenwright`), because TexWright runs from the files in the main checkout.
+- Nothing has been renamed on `main`: the code, the package and the repository all still say RAG_Wright.
+- **Last release:** 0.27.0 (2026-12-27).
 
 ## The active workstream: renaming the engine AcumenWright
 
@@ -22,8 +19,8 @@ Plan, with decisions D1 to D9 approved: `docs/specs/acumenwright-rename/plan.md`
 | Task | What | Status |
 |---|---|---|
 | KW-0 | Choose a name that is safe to use, and say what the engine is | done 2026-12-27 |
-| KW-1 | Release `rag-wright` 0.27.0: finish `docs/specs/public-surface/migration-0.27.0.md`, run the tests, push when told to; the user merges the release | in progress: pushed, waiting for the merge |
-| KW-2 | Rename the code, the old import name kept (on a branch) | todo |
+| KW-1 | Release `rag-wright` 0.27.0: finish `docs/specs/public-surface/migration-0.27.0.md`, run the tests, push when told to; the user merges the release | done 2026-12-27 |
+| KW-2 | Rename the code, the old import name kept (on a branch) | in progress |
 | KW-3 | Rename the packages; a last small `rag-wright` that installs the new one (same branch) | todo |
 | KW-4 | Rename the words: README, docs, skills, `SPEC.md`, `CLAUDE.md` (same branch) | todo |
 | KW-5 | The migration guide, and a message for each product | todo |
@@ -40,6 +37,7 @@ starting each.
 | PS-112 | `GoldSet` should refuse a field it does not know: TexWright's `tests/evals/test_dossier_live.py` gave it `provenance`, which belongs to `GoldItem`, and nothing complained. Accepted when such a call raises an error naming the field, and gold from CSV, XLSX and JSONL still loads. Needs a migration note | TexWright's one-line fix |
 | PS-119 | Take quickjs-rs 0.4.0 or later and remove `naming_its_limit` from `src/rag_wright/harness/quickjs.py` (PS-115). It will also need a newer `deepagents` (langchain-quickjs 0.4.3 needs 0.7.53 or later; we have 0.7.15), so check the harness against it. Accepted when PS-115's tests pass without the workaround, a real deadlock is still called one, and the full suite passes | a `langchain-quickjs` release that allows it |
 | PS-122 | In the quickstart, "Who supplied batch B-2002?" once gave the right text (the sources do not say) but was marked as answered, not abstained. Seen once, 2026-12. Ask it many times, then fix what causes it. Accepted when the text and the mark agree on every repeat | the user's word |
+| PS-124 | The quickstart's answer once said that batch B-2002 failed its tensile test, and then that the evidence does not show it. Both citations were from the summer report's "Actions" section, none from "Results". Seen once, 2026-12-27, on 0.27.0 from PyPI. Ask it many times, check whether the "Results" passage reaches the model, then fix the cause. Accepted when no repeat contradicts itself | the user's word |
 | PS-123 | Seven older lint errors in `tests/models/test_seam_stream.py` and `tests/models/test_tracing.py`. Accepted when ruff passes on both | the user's word |
 | EV-7 | Human labels from a Langfuse annotation queue into a gold set, with an agreement report (`docs/specs/evals/plan.md`) | optional |
 | MR-5, Part D | The full model-routing benchmark runs, and learned routing (`docs/specs/model-routing/plan.md`) | parked by the user |
