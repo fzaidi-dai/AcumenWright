@@ -7,8 +7,9 @@ Where the work is now, what comes next, and what waits. Each workstream keeps it
 
 - **Last approved:** KW-0, choosing the name AcumenWright and writing the master positioning document
   (`docs/specs/content-roadmap/positioning.md`).
-- **Next: KW-1, release `rag-wright` 0.27.0**, still under the old name. Not started.
-- **Nothing is half done.** Nothing has been renamed yet: the code, the package and the repository all still say
+- **In progress: KW-1, release `rag-wright` 0.27.0**, still under the old name. Approved and pushed 2026-12-27; it is done
+  once the user has merged the release request and 0.27.0 installs from PyPI. Then KW-2.
+- Nothing has been renamed yet: the code, the package and the repository all still say
   RAG_Wright.
 - **Last release:** 0.26.0 (2026-12-26). On `main` since then, for 0.27.0: the ontology's rules enforced, clean re-ingests,
   people's corrections and rejections kept (`docs/specs/ontology-rules/plan.md`), and PS-121 (reserved words as names).
@@ -21,7 +22,7 @@ Plan, with decisions D1 to D9 approved: `docs/specs/acumenwright-rename/plan.md`
 | Task | What | Status |
 |---|---|---|
 | KW-0 | Choose a name that is safe to use, and say what the engine is | done 2026-12-27 |
-| KW-1 | Release `rag-wright` 0.27.0: finish `docs/specs/public-surface/migration-0.27.0.md`, run the tests, push when told to; the user merges the release | **next** |
+| KW-1 | Release `rag-wright` 0.27.0: finish `docs/specs/public-surface/migration-0.27.0.md`, run the tests, push when told to; the user merges the release | in progress: pushed, waiting for the merge |
 | KW-2 | Rename the code, the old import name kept (on a branch) | todo |
 | KW-3 | Rename the packages; a last small `rag-wright` that installs the new one (same branch) | todo |
 | KW-4 | Rename the words: README, docs, skills, `SPEC.md`, `CLAUDE.md` (same branch) | todo |

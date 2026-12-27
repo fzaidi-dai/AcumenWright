@@ -1,9 +1,12 @@
 # Migrating to 0.27.0: rules enforced, and clean re-ingests
 
-For a product building on the engine (TexWright, RuleWright). Not released yet; up to date with `main` on 2026-12-27. A
-product that installs the engine editable from a checkout has this as soon as it is on `main`.
+For a product building on the engine (TexWright, RuleWright). Up to date with `main` on 2026-12-27. A product that installs
+the engine editable from a checkout has this as soon as it is on `main`.
 
-One new dependency comes with the engine: `pyshacl` (Apache 2.0).
+**Run `uv lock` and `uv sync` in your product first.** An editable install takes the engine's new code at once, but not
+the packages that code needs. Until you sync, `import rag_wright.api` stops with `No module named 'atif'`. One dependency
+is new in this release, `pyshacl` 0.40.2 or later (Apache 2.0); the others came with releases you have not synced since.
+Section 3 lists what each product lacks.
 
 ## 1. What can change with no code change of yours
 
@@ -33,3 +36,23 @@ see it.
 If your product lets people edit or delete records today with `kg_update` or `kg_delete`, change those places to
 `correct_record` and `reject_record`: the engine cannot tell a person's change from an old value, so the next ingest of
 the document undoes a plain one. See [KG construction](../../domain-adaptation/kg-construction.md), "Re-ingesting".
+
+## 3. Upgrading
+
+1. Bump `rag-wright` to `0.27.0` (or pull `main` for an editable install), then `uv lock` and `uv sync`, with the extras you
+   use.
+2. Go through section 1, then run your own tests.
+
+What each product's environment lacked on 2026-12-27, compared with what the engine requires:
+
+| Product | Missing | Too old |
+|---|---|---|
+| TexWright | `atif` | `pyshacl` (0.40.1) |
+| RuleWright | `atif`, `simplemma`, `sqlglot` | `pyshacl` (0.40.1), `pydantic` (2.13.4; 2.14 or later is needed) |
+| RuleWright-reference | `atif`, `simplemma`, `sqlglot` | none |
+
+`prefab-ui` is needed only for Prefab views: ask for it with `rag-wright[apps]`, as TexWright does. RuleWright and
+RuleWright-reference do not have it.
+
+We tried `uv lock` on all three without writing anything, and each resolves. RuleWright's lock changes the most, because it
+was last made with 0.16.0: read the change before you commit it, and the migration guides since then.

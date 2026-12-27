@@ -96,4 +96,6 @@ wait; echo ALL-DONE
 ```
 
 Live tests need `docker start arcadedb-ragwright`, `uv run --env-file .env`, network access, and Langfuse up before any
-paid call.
+paid call. To run parts of them at the same time, give each part its own ArcadeDB server (another container, chosen with
+`ARCADEDB_PORT`): after each live test, `tests/conftest.py` drops every test database that appeared while it ran, another
+part's included.

@@ -148,7 +148,7 @@ ex:SR a sh:NodeShape ; sh:targetClass ex:SB ; sh:property [ sh:path ex:delivery_
         for owner, left in (("other", 1), ("doc", 0)):
             kg_write(ws, [], [supplied(span_id=_cited(owner))], ensure_edges=True)
             again = asyncio.run(stages.check(doc, [UnitExtraction(edges=[supplied(delivery_date=None)])]))
-            removed = asyncio.run(stages.remove_outdated(doc, again.outdated))
-            assert len(removed) == 1 - left
+            removed, kept = asyncio.run(stages.remove_outdated(doc, again.outdated))
+            assert len(removed) == 1 - left and not kept
             assert len(kg_edges(ws, edge_type="SUPPLIED_BY", select={"rid": "@rid"})) == left
         assert len(kg_edges(ws, edge_type="OF_BATCH", select={"rid": "@rid"})) == 1
