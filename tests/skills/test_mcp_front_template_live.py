@@ -19,11 +19,11 @@ from fastmcp import Client
 from fastmcp.utilities.tests import run_server_async
 
 import examples.agent_quickstart as desk
-from rag_wright.api import AgentLimits, Paywall, SqliteLedger, ainvoke_agent, measure_usage
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.harness.oauth import McpAuth, mcp_auth
-from rag_wright.pack_sdk import Pricing
+from acumenwright.api import AgentLimits, Paywall, SqliteLedger, ainvoke_agent, measure_usage
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.harness.oauth import McpAuth, mcp_auth
+from acumenwright.pack_sdk import Pricing
 from tests.skills.test_mcp_front_template import _template
 
 pytestmark = pytest.mark.model

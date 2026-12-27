@@ -22,7 +22,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
-from rag_wright.harness import WhatTheRunCalled, build_chat_agent, resume_run, start_run, worker_spec
+from acumenwright.harness import WhatTheRunCalled, build_chat_agent, resume_run, start_run, worker_spec
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import ASK, PrecedentSurface, _call, _delegate, recording
 

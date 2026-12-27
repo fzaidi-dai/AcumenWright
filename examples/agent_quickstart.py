@@ -29,11 +29,11 @@ from typing import Any
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
-from rag_wright.api import (CapabilityManifest, ainvoke_agent, build_capability_mcp, register_canonical_slugs,
+from acumenwright.api import (CapabilityManifest, ainvoke_agent, build_capability_mcp, register_canonical_slugs,
                             register_capability)
-from rag_wright.harness import (AgentCapability, AgentDefinition, AgentDoor, AgentPrompts, CodeActing,
+from acumenwright.harness import (AgentCapability, AgentDefinition, AgentDoor, AgentPrompts, CodeActing,
                                 ModelAttemptTooSlow, WorkerReport, worker_spec)
-from rag_wright.pack_sdk import AgentBoundary
+from acumenwright.pack_sdk import AgentBoundary
 
 DATA = Path(__file__).with_name("agent_data") / "steel_plates_faults.csv"
 FAULTS = ("Pastry", "Z_Scratch", "K_Scatch", "Stains", "Dirtiness", "Bumps", "Other_Faults")

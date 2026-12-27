@@ -21,7 +21,7 @@ from dotenv import load_dotenv
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import FileTrajectories, register_trajectory_store
+from acumenwright.harness import FileTrajectories, register_trajectory_store
 
 from eval.model_routing.ledger import Ledger
 from eval.model_routing.worker import Row, Worker

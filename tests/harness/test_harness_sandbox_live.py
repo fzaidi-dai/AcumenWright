@@ -20,7 +20,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import (CodeActing, HostCopy, SandboxProfile, WhatTheRunCalled, WhatTheRunSpent,
+from acumenwright.harness import (CodeActing, HostCopy, SandboxProfile, WhatTheRunCalled, WhatTheRunSpent,
                                 build_chat_agent,
                                 register_output_store, register_sandbox_profile, start_run, worker_spec)
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
@@ -65,7 +65,7 @@ def nothing_left_running():
     yield
     import modal
 
-    from rag_wright.sandboxes.modal import APP
+    from acumenwright.sandboxes.modal import APP
 
     async def running() -> list[str]:
         app = await modal.App.lookup.aio(APP, create_if_missing=True)
@@ -109,7 +109,7 @@ def _run(profile: str, dispatches: list[list[str]], *, mode: str = "codeact",
     script += [AIMessage(content="done."), AIMessage(content="done.")]
     model, _offered = recording(*script)
 
-    from rag_wright.harness import sandbox as code_module
+    from acumenwright.harness import sandbox as code_module
 
     real = code_module.SandboxedPython.run
 

@@ -15,9 +15,9 @@ from pathlib import Path
 import pytest
 import rdflib
 
-from rag_wright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
-from rag_wright.evals.ontology import (build_ontology_gold, gold_terms, match_proposal, score_ontology_proposal)
-from rag_wright.ontology.matching import TermMatcher, Wording, jev_judge
+from acumenwright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
+from acumenwright.evals.ontology import (build_ontology_gold, gold_terms, match_proposal, score_ontology_proposal)
+from acumenwright.ontology.matching import TermMatcher, Wording, jev_judge
 
 pytestmark = [pytest.mark.embed, pytest.mark.model]
 
@@ -38,8 +38,8 @@ def _graph() -> rdflib.Graph:
 def matcher_parts():
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.api import engine_capabilities, register_capability
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     load_dotenv()
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

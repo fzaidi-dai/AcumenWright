@@ -22,7 +22,7 @@ import pytest
 from langchain.agents.middleware import ModelCallLimitMiddleware, ToolCallLimitMiddleware
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import (
+from acumenwright.harness import (
     RunBudget,
     WhatTheRunSpent,
     build_chat_agent,
@@ -30,7 +30,7 @@ from rag_wright.harness import (
     thread_for,
     worker_spec,
 )
-from rag_wright.harness.errors import MODEL_CALLS_PER_INVOCATION, TOOL_CALLS_PER_INVOCATION
+from acumenwright.harness.errors import MODEL_CALLS_PER_INVOCATION, TOOL_CALLS_PER_INVOCATION
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import PrecedentSurface, _call, _delegate, recording
 
@@ -186,7 +186,7 @@ def test_THE_TALLY_STAYS_THE_RUNS() -> None:
 
 def test_AN_ANSWER_TO_A_QUESTION_CONTINUES_THE_QUESTION_IT_ANSWERS() -> None:
     """A clarification is part of the question, not a new one: its budget is not reset by the person's answer."""
-    from rag_wright.harness import resume_run
+    from acumenwright.harness import resume_run
 
     budget = RunBudget(model_calls=5, tool_calls=100, reserve=2)
     replies = [*_spend_the_chat_managers_share(budget)[:-1], _call("ask_the_user", {"question": "Which season?"}, "q1"),
@@ -207,7 +207,7 @@ def _stopped(tier: str, depth: int, *messages: Any, answered_needs: tuple[str, .
     """The message a tier ends with when its share of this question's model calls is already spent."""
     from types import SimpleNamespace
 
-    from rag_wright.harness.budget import SpendTheRunBudget
+    from acumenwright.harness.budget import SpendTheRunBudget
 
     spent = WhatTheRunSpent()
     spent.of("run-1").of("other").model_calls = 10
@@ -268,7 +268,7 @@ def test_A_NEED_THE_PERSON_ANSWERED_IS_HANDED_ON_WITH_THE_ANSWER_NOT_AS_OUTSTAND
     still blocked on a season they had already given."""
     from langchain_core.messages import HumanMessage
 
-    from rag_wright.harness.batch import ANSWERS
+    from acumenwright.harness.batch import ANSWERS
 
     content = _stopped("orchestrator", 1, HumanMessage(content="Three steps."), *_dispatched(BLOCKED, "t1"),
                        HumanMessage(content=f"<{ANSWERS}>\nWhich season?\n\nThey answered: SS26\n</{ANSWERS}>"),
@@ -295,7 +295,7 @@ def test_A_STOPPED_ORCHESTRATOR_RESUMED_AFTER_A_NEED_HANDS_UP_THE_ANSWERED_STEP_
     runs out before it writes its own report. What the chat-manager is handed is what the run found."""
     from langchain_core.messages import ToolMessage
 
-    from rag_wright.harness import resume_run, worker_spec
+    from acumenwright.harness import resume_run, worker_spec
 
     surface = PrecedentSurface()
 
@@ -331,7 +331,7 @@ def _one_left() -> tuple[Any, Any, Any]:
     """A worker tier with one model call left of its share, a request of that run, and the run's tally."""
     from types import SimpleNamespace
 
-    from rag_wright.harness.budget import SpendTheRunBudget
+    from acumenwright.harness.budget import SpendTheRunBudget
 
     spent = WhatTheRunSpent()
     spent.of("run-1").of("other").model_calls = 2

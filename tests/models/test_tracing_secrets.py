@@ -14,7 +14,7 @@ import pytest
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
 
-from rag_wright.models import tracing
+from acumenwright.models import tracing
 
 KEY = "sk-proj-" + "Ab1_" * 12
 
@@ -93,7 +93,7 @@ def test_A_SPAN_ON_THE_AMBIENT_TRACER_TELLS_ITS_ERROR_WITHOUT_THE_KEY(monkeypatc
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-    from rag_wright.subgraphs import observability
+    from acumenwright.subgraphs import observability
 
     kept, provider = InMemorySpanExporter(), TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(kept))
@@ -131,7 +131,7 @@ def test_A_VALUE_THAT_CANNOT_BE_CHECKED_IS_NOT_SENT(sent: Any, monkeypatch: pyte
 
 
 def test_A_SETTING_AND_A_PRODUCTS_OWN_KIND_ARE_TAKEN_OUT(sent: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.api import register_secret_patterns
+    from acumenwright.api import register_secret_patterns
 
     monkeypatch.setenv("RAG_TRACE_LEVEL", "verbose")
     monkeypatch.setenv("MILL_API_KEY", "plain words here")

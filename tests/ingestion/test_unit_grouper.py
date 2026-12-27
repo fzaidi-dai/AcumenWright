@@ -10,8 +10,8 @@ import re
 
 import pytest
 
-from rag_wright.api import Span, TaggedSpan, check_units
-from rag_wright.ingestion import group_units, segment_layout
+from acumenwright.api import Span, TaggedSpan, check_units
+from acumenwright.ingestion import group_units, segment_layout
 
 from tests.ingestion.test_layout_segmenter import _segment_doc
 

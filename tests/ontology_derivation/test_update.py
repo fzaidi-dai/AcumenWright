@@ -11,10 +11,10 @@ import pytest
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDFS, SKOS
 
-from rag_wright.contracts.ontology_derivation import Evidence, ReviewDecision, TermFlag
-from rag_wright.ontology.flags import flag_terms, term_flags
-from rag_wright.ontology.update import _relies_on, term_additions, term_deltas, update_term
-from rag_wright.store.seam import Contains
+from acumenwright.contracts.ontology_derivation import Evidence, ReviewDecision, TermFlag
+from acumenwright.ontology.flags import flag_terms, term_flags
+from acumenwright.ontology.update import _relies_on, term_additions, term_deltas, update_term
+from acumenwright.store.seam import Contains
 
 NS = "https://example.test/derived#"
 SITE = "http://seed.test/o#Site"

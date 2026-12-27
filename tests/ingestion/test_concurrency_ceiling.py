@@ -9,9 +9,9 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import EngineConfig, IngestionTuning, ModelRole, StoreConfig, build_ingestion
-from rag_wright.api.workspace import WorkspaceHandle
-from rag_wright.models.profiles import PROFILES, ModelProfile, register_model_profile
+from acumenwright.api import EngineConfig, IngestionTuning, ModelRole, StoreConfig, build_ingestion
+from acumenwright.api.workspace import WorkspaceHandle
+from acumenwright.models.profiles import PROFILES, ModelProfile, register_model_profile
 
 from tests.ingestion.test_builder import FIXTURES, _FakeEmbedder, _FakeStore, _record_extractor
 

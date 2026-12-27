@@ -7,9 +7,9 @@ import asyncio
 
 import pytest
 
-from rag_wright.capabilities.parse_pool import ParsePool, ParseWorkerCrashed
-from rag_wright.contracts.ingestion import IngestionTuning
-from rag_wright.models.profiles import scoped_models
+from acumenwright.capabilities.parse_pool import ParsePool, ParseWorkerCrashed
+from acumenwright.contracts.ingestion import IngestionTuning
+from acumenwright.models.profiles import scoped_models
 
 
 def _parse_all(pool, names):
@@ -49,7 +49,7 @@ def test_parse_processes_is_never_negative_and_defaults_to_in_process():
 
 
 def test_a_judge_a_worker_cannot_receive_is_refused_up_front():
-    from rag_wright.api import build_ingestion
+    from acumenwright.api import build_ingestion
 
     async def extractor(unit, *, source_doc_id):
         return None
@@ -64,7 +64,7 @@ def test_a_run_with_parse_workers_lands_what_an_in_process_run_lands(tmp_path):
     with two parse workers give the same report and the same stored spans."""
     from pathlib import Path
 
-    from rag_wright.api import build_ingestion
+    from acumenwright.api import build_ingestion
     from tests.ingestion.test_builder import _FakeEmbedder, _record_extractor, _ws
 
     fixtures = Path(__file__).resolve().parents[1] / "fixtures"

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, correct_record, corrections, kg_edges, kg_read,
+from acumenwright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, correct_record, corrections, kg_edges, kg_read,
                             kg_update, kg_write, reject_record, rejections, remove_document, temporary_workspace,
                             undo_correction, undo_rejection)
 from tests.ingestion import test_reingest_live
@@ -181,7 +181,7 @@ def test_a_product_with_its_own_writer(lab, lists):
 
 
 def test_a_record_rejected_while_its_document_is_read(lab, monkeypatch):
-    from rag_wright.ingestion.builder import IngestionStages
+    from acumenwright.ingestion.builder import IngestionStages
 
     lab.ingest(sheet=["The reading r1 is 410 N of S-1."])
     write = IngestionStages.write

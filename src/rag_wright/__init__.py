@@ -1,13 +1,42 @@
-"""RAG_Wright: the open-core RAG ENGINE (RAG_Capability_Spec.md v0.1; engine/product split, ADR-0052).
+"""The engine's old name (D2 of `docs/specs/acumenwright-rename/plan.md`): `import rag_wright.x` gives the module
+`acumenwright.x` itself, not a second copy. It stays until 1.0; new code imports `acumenwright`."""
+from __future__ import annotations
 
-This package builds and registers the FR-C capabilities (parsing, chunking, embedding, hybrid search,
-reranking, graph extraction, entity resolution, ontology and registry derivation, reasoning and generation,
-and the RLM skill) as ordinary tested software, AND the ingestion and query pipelines that compose them --
-ordinary hardened LangGraph subgraphs, not a compiler output (GraphWright is PARKED, ADR-0052). Each capability
-is registered under its FR-C name for Agentic Resource Discovery (ARD, `urn:air`).
+import importlib
+import importlib.abc
+import importlib.util
+import sys
+import warnings
 
-The engine is ASYNC end to end (ADR-0057): every model call runs under a true wall-clock deadline, and the public
-ingestion and query entrypoints are `async` (synchronous conveniences stay, ADR-0153). A product reaches the engine
-through `rag_wright.api`, `rag_wright.pack_sdk` and `rag_wright.harness` (docs/api/). Dependency direction is strict
-and one-way: Product -> Engine, never Engine -> Product.
-"""
+
+def _new_name(old: str) -> str:
+    return "acumenwright" + old[len("rag_wright"):]
+
+
+class _OldName(importlib.abc.MetaPathFinder, importlib.abc.Loader):
+    """Finds `rag_wright.x` and loads it as `acumenwright.x`."""
+
+    def find_spec(self, name, path=None, target=None):
+        if not name.startswith("rag_wright."):
+            return None
+        new = importlib.util.find_spec(_new_name(name))
+        if new is None:
+            return None
+        return importlib.util.spec_from_loader(name, self, origin=new.origin,
+                                               is_package=new.submodule_search_locations is not None)
+
+    def create_module(self, spec):
+        return None
+
+    def exec_module(self, module):
+        # the import system returns what `sys.modules` holds under the name asked for
+        sys.modules[module.__name__] = importlib.import_module(_new_name(module.__name__))
+
+    def get_code(self, name):  # `python -m rag_wright.x`
+        new = _new_name(name)
+        return importlib.util.find_spec(new).loader.get_code(new)
+
+
+sys.meta_path.insert(0, _OldName())
+warnings.warn("`rag_wright` is now `acumenwright`: import that instead. The old name goes at 1.0.", DeprecationWarning,
+              stacklevel=2)

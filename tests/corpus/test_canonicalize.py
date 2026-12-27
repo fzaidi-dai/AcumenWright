@@ -8,7 +8,7 @@ graph).
 
 import pytest
 
-from rag_wright.corpus.canonicalize import (
+from acumenwright.corpus.canonicalize import (
     EntityRules,
     cluster_entities,
     is_entity,
@@ -144,7 +144,7 @@ def test_marks_that_carry_meaning_in_other_scripts_are_kept():
 
 def test_a_products_company_forms_are_stripped_like_the_built_in_ones():
     """GR-1b: company forms are local knowledge; a product declares its own, before or after the name."""
-    from rag_wright.corpus.canonicalize import EntityRules
+    from acumenwright.corpus.canonicalize import EntityRules
 
     rules = EntityRules(company_suffixes=("A/S",), company_prefixes=("ПАО", "ooo"))
     assert normalize_entity_name("Ørsted A/S", rules) == normalize_entity_name("Orsted", rules) == "orsted"
@@ -156,15 +156,15 @@ def test_a_products_company_forms_are_stripped_like_the_built_in_ones():
 
 
 def test_clusters_and_the_graph_use_the_products_forms():
-    from rag_wright.capabilities.disambiguation import disambiguate
-    from rag_wright.capabilities.entity_resolution import resolve_entities
-    from rag_wright.capabilities.graph_storage import to_graph
-    from rag_wright.contracts.extraction import EntityMention, ExtractionResult
-    from rag_wright.contracts.graph import RelationshipFact
-    from rag_wright.contracts.identifiers import ChunkId
-    from rag_wright.contracts.provenance import ConfidenceTag, Provenance
-    from rag_wright.corpus.canonicalize import EntityRules
-    from rag_wright.ontology.registry import EntityRegistry
+    from acumenwright.capabilities.disambiguation import disambiguate
+    from acumenwright.capabilities.entity_resolution import resolve_entities
+    from acumenwright.capabilities.graph_storage import to_graph
+    from acumenwright.contracts.extraction import EntityMention, ExtractionResult
+    from acumenwright.contracts.graph import RelationshipFact
+    from acumenwright.contracts.identifiers import ChunkId
+    from acumenwright.contracts.provenance import ConfidenceTag, Provenance
+    from acumenwright.corpus.canonicalize import EntityRules
+    from acumenwright.ontology.registry import EntityRegistry
 
     rules = EntityRules(company_prefixes=("ПАО",))
     chunk = ChunkId.of("doc", 0, "t")
@@ -184,14 +184,14 @@ def test_clusters_and_the_graph_use_the_products_forms():
 
 def test_a_relationship_between_two_spellings_of_one_unlinked_entity_is_a_self_loop():
     """GR-1b review: 'Acme AS' -> 'Acme' keys both ends 'acme'; like a resolved self-loop, it is dropped."""
-    from rag_wright.capabilities.disambiguation import disambiguate
-    from rag_wright.capabilities.entity_resolution import resolve_entities
-    from rag_wright.contracts.extraction import EntityMention, ExtractionResult
-    from rag_wright.contracts.graph import RelationshipFact
-    from rag_wright.contracts.identifiers import ChunkId
-    from rag_wright.contracts.provenance import ConfidenceTag, Provenance
-    from rag_wright.corpus.canonicalize import EntityRules
-    from rag_wright.ontology.registry import EntityRegistry
+    from acumenwright.capabilities.disambiguation import disambiguate
+    from acumenwright.capabilities.entity_resolution import resolve_entities
+    from acumenwright.contracts.extraction import EntityMention, ExtractionResult
+    from acumenwright.contracts.graph import RelationshipFact
+    from acumenwright.contracts.identifiers import ChunkId
+    from acumenwright.contracts.provenance import ConfidenceTag, Provenance
+    from acumenwright.corpus.canonicalize import EntityRules
+    from acumenwright.ontology.registry import EntityRegistry
 
     rules, chunk, x = EntityRules(company_suffixes=("AS",)), ChunkId.of("doc", 0, "t"), ConfidenceTag.EXTRACTED
     result = ExtractionResult(

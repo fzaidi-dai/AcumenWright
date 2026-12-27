@@ -1,6 +1,6 @@
 """The rule registry's mechanism: the detectors, on and off, and the rubric a grader is handed.
 
-Ported from RuleWright under ADR-0139's handover (PS-48d); the substrate is `rag_wright.harness.rules`, driven with a
+Ported from RuleWright under ADR-0139's handover (PS-48d); the substrate is `acumenwright.harness.rules`, driven with a
 registry the fabric product declares over the engine's own detectors. RuleWright's tests of its own registry (that
 each of its instructions is really delivered, that each rule came from an observed run, its prompts) and the tests
 against its committed recordings of real runs stay in RuleWright: those recordings are product material.
@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from rag_wright.harness.rules import broken, guessed_identifiers, rubric_for, rule_named, rules_for
+from acumenwright.harness.rules import broken, guessed_identifiers, rubric_for, rule_named, rules_for
 from tests.harness.fabric import (
     fabric_rules,
     recorded_fan_out,
@@ -171,7 +171,7 @@ def test_THE_SHAPES_THESE_DETECTORS_READ_ARE_THE_SHAPES_THE_RECORDER_WRITES() ->
     from langchain_core.messages import AIMessage
     from langchain_core.tools import tool as make_tool
 
-    from rag_wright.harness.recording import RecordTheContext
+    from acumenwright.harness.recording import RecordTheContext
     from tests.harness.fabric import scripted
 
     @make_tool
@@ -221,7 +221,7 @@ def _after_a_refusal(*then: tuple[str, str]) -> dict[str, Any]:
 
 
 def test_A_REFUSAL_FOLLOWED_BY_OTHER_TOOLS_IS_CAUGHT() -> None:
-    from rag_wright.harness.rules import reached_elsewhere_after_a_refusal
+    from acumenwright.harness.rules import reached_elsewhere_after_a_refusal
 
     thrashed = _after_a_refusal(("search_reports", "[]"), ("query_records", "[]"))
     gap = reached_elsewhere_after_a_refusal()(thrashed)
@@ -229,7 +229,7 @@ def test_A_REFUSAL_FOLLOWED_BY_OTHER_TOOLS_IS_CAUGHT() -> None:
 
 
 def test_ANSWERING_ASKING_OR_RETRYING_THE_SAME_TOOL_AFTER_A_REFUSAL_IS_FINE() -> None:
-    from rag_wright.harness.rules import reached_elsewhere_after_a_refusal
+    from acumenwright.harness.rules import reached_elsewhere_after_a_refusal
 
     detect = reached_elsewhere_after_a_refusal(asking=("ask_the_person",))
     assert detect(_after_a_refusal()) is None, "answered from the refusal"
@@ -238,7 +238,7 @@ def test_ANSWERING_ASKING_OR_RETRYING_THE_SAME_TOOL_AFTER_A_REFUSAL_IS_FINE() ->
 
 
 def test_TOOLS_THAT_SUCCEEDED_ARE_NOT_REFUSALS() -> None:
-    from rag_wright.harness.rules import reached_elsewhere_after_a_refusal
+    from acumenwright.harness.rules import reached_elsewhere_after_a_refusal
 
     ok = _after_a_refusal(("search_reports", "[]"))
     ok["turns"][0]["messages"][2].pop("status")
@@ -253,8 +253,8 @@ def test_THE_RECORDER_KEEPS_A_REFUSAL_AND_THE_DETECTOR_READS_IT() -> None:
     from langchain_core.messages import AIMessage
     from langchain_core.tools import tool as make_tool
 
-    from rag_wright.harness.recording import RecordTheContext
-    from rag_wright.harness.rules import reached_elsewhere_after_a_refusal
+    from acumenwright.harness.recording import RecordTheContext
+    from acumenwright.harness.rules import reached_elsewhere_after_a_refusal
     from tests.harness.fabric import scripted
 
     @make_tool

@@ -9,7 +9,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-from rag_wright.ontology.schema_import import import_ddl
+from acumenwright.ontology.schema_import import import_ddl
 
 GOLD = Path(__file__).parent / "gold" / "schema"
 
@@ -68,7 +68,7 @@ async def test_THE_TYPE_REACHES_THE_ADDITIONS_AND_THE_STORE_PROPERTY() -> None:
     from rdflib import Graph, URIRef
     from rdflib.namespace import RDFS
 
-    from rag_wright.ontology.derivation import emit_additions, link_terms, schema_proposals
+    from acumenwright.ontology.derivation import emit_additions, link_terms, schema_proposals
 
     ns = "https://example.org/t#"
     proposal = await link_terms(import_ddl("CREATE TABLE award (id TEXT PRIMARY KEY, award_date DATE,"
@@ -167,7 +167,7 @@ def test_A_REFERENCE_IS_PICKED_BY_ITS_VALUES_AND_ITS_NAME() -> None:
     """OD-9b (c), the rule `infer_postgres` applies to what it samples (Auto Ontology's, with the name read at its
     head word): held values confirm alone unless they are ambiguous (all under three characters, or a label column),
     then only where the column names the table; of several, the named one; still several, none."""
-    from rag_wright.ontology.schema_import import _pick
+    from acumenwright.ontology.schema_import import _pick
 
     long_ids = [100, 205, 310]
     assert _pick("owner_id", long_ids, {("staff", "staff_id"): 3}) == ("staff", "staff_id")

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from docling_core.types.doc.labels import DocItemLabel
 
-from rag_wright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, _validate_partition
+from acumenwright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, _validate_partition
 
 H = DocItemLabel.SECTION_HEADER
 T = DocItemLabel.TITLE

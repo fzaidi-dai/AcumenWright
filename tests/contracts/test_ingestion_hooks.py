@@ -8,7 +8,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.api import (
+from acumenwright.api import (
     IngestionContractError,
     KgEdge,
     KgNode,

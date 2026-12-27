@@ -1,6 +1,6 @@
 """Generate docs/api/README.md from the LIVE public API symbols (PREP-3.1).
 
-The API reference is GENERATED from `rag_wright.api.__all__` (signatures + docstrings via `inspect`), never
+The API reference is GENERATED from `acumenwright.api.__all__` (signatures + docstrings via `inspect`), never
 hand-written, so it cannot drift from the code. CI regenerates and diffs (`scripts/build_api_docs.sh`); a stale
 commit fails. Markdown (diffable); a hosted site (pdoc/mkdocs) is a later extension.
 
@@ -13,9 +13,9 @@ import inspect
 import re
 from pathlib import Path
 
-import rag_wright.api as api
-import rag_wright.harness as harness
-import rag_wright.pack_sdk as pack_sdk
+import acumenwright.api as api
+import acumenwright.harness as harness
+import acumenwright.pack_sdk as pack_sdk
 
 OUT = Path(__file__).resolve().parent.parent / "docs" / "api" / "README.md"
 OUT_SDK = OUT.with_name("pack_sdk.md")  # PS-8b: the pack-author tier, generated the same way
@@ -63,20 +63,20 @@ def _signature(name: str, obj: object) -> str:
         return name
 
 
-_API_INTRO = ("> **Generated** from the live `rag_wright.api.__all__` by `scripts/build_api_docs.py` — do not edit by "
+_API_INTRO = ("> **Generated** from the live `acumenwright.api.__all__` by `scripts/build_api_docs.py` — do not edit by "
               "hand. Regenerate with `bash scripts/build_api_docs.sh`; the test suite fails if it drifts "
-              "(`tests/arch/test_api_docs_current.py`). The whole public surface is imported from `rag_wright.api`.")
-_SDK_INTRO = ("> **Generated** from the live `rag_wright.pack_sdk.__all__` by `scripts/build_api_docs.py` — do not edit "
-              "by hand. The pack-author tier: what a domain pack's code needs beyond `rag_wright.api` (a pack imports "
+              "(`tests/arch/test_api_docs_current.py`). The whole public surface is imported from `acumenwright.api`.")
+_SDK_INTRO = ("> **Generated** from the live `acumenwright.pack_sdk.__all__` by `scripts/build_api_docs.py` — do not edit "
+              "by hand. The pack-author tier: what a domain pack's code needs beyond `acumenwright.api` (a pack imports "
               "only these two), with the same compatibility promise. See the module docstring for what belongs here.")
 
-_HARNESS_INTRO = ("> **Generated** from the live `rag_wright.harness.__all__` by `scripts/build_api_docs.py` — do not "
+_HARNESS_INTRO = ("> **Generated** from the live `acumenwright.harness.__all__` by `scripts/build_api_docs.py` — do not "
                   "edit by hand. The agent harness tier (ADR-0139): what a product builds its agent on. It reaches "
-                  "the rest of the engine only through `rag_wright.api`. The design reference, with what a product "
+                  "the rest of the engine only through `acumenwright.api`. The design reference, with what a product "
                   "declares and why, is `docs/harness.md`.")
 
 
-def render(module=api, title: str = "API reference — `rag_wright.api`", intro: str = _API_INTRO) -> str:
+def render(module=api, title: str = "API reference — `acumenwright.api`", intro: str = _API_INTRO) -> str:
     """The reference's full text, from the live `module.__all__` (the drift test compares it to the file)."""
     lines: list[str] = [f"# {title}", "", intro, ""]
     classes: list[str] = []
@@ -113,12 +113,12 @@ def render(module=api, title: str = "API reference — `rag_wright.api`", intro:
 
 def render_sdk() -> str:
     """The pack SDK reference (`docs/api/pack_sdk.md`)."""
-    return render(pack_sdk, "Pack SDK reference — `rag_wright.pack_sdk`", _SDK_INTRO)
+    return render(pack_sdk, "Pack SDK reference — `acumenwright.pack_sdk`", _SDK_INTRO)
 
 
 def render_harness() -> str:
     """The agent harness reference (`docs/api/harness.md`)."""
-    return render(harness, "Agent harness reference — `rag_wright.harness`", _HARNESS_INTRO)
+    return render(harness, "Agent harness reference — `acumenwright.harness`", _HARNESS_INTRO)
 
 
 def main() -> None:

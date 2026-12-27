@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.models import profiles
-from rag_wright.capabilities.rlm_chunking import SingleCallBoundaryDiscoverer
+from acumenwright.models import profiles
+from acumenwright.capabilities.rlm_chunking import SingleCallBoundaryDiscoverer
 
 
 @pytest.fixture(autouse=True)

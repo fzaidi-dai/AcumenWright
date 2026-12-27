@@ -1,4 +1,4 @@
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix qa:  <https://example.org/quality-reports#> .
 
 # The quickstart's domain pack: one record type, a section of a quality report, each record citing the span it

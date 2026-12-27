@@ -12,8 +12,8 @@ from typing import Any
 
 import pytest
 
-from rag_wright.harness import Route
-from rag_wright.models import tracing
+from acumenwright.harness import Route
+from acumenwright.models import tracing
 from tests.harness.fabric import _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import (DISPATCH, MODELS, NoOperations, _always, _door, _reports,

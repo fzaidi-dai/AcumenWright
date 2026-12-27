@@ -1,6 +1,6 @@
 # The agent harness: reference design
 
-**What this is.** The design reference for `rag_wright.harness`, the engine's third public tier, for a developer
+**What this is.** The design reference for `acumenwright.harness`, the engine's third public tier, for a developer
 building a product's agent on it: the idea, every customization point with its API, and where the substrate goes
 quiet rather than failing. RuleWright, the first product built on the tier, drafted it.
 
@@ -214,7 +214,7 @@ Builders:
 | `worker_spec` | A `SubAgent` spec, deliberately the opposite choice from the orchestrator's `CompiledSubAgent`. |
 <!-- /generated -->
 
-**Import from `rag_wright.harness`, never from a submodule.** Everything a product's agent, evals and guards need is in
+**Import from `acumenwright.harness`, never from a submodule.** Everything a product's agent, evals and guards need is in
 its `__all__` ([API reference](api/harness.md)); a submodule may change without notice.
 
 ### One door, with or without a chat-manager, and over MCP
@@ -224,7 +224,7 @@ calls. Which tier opens a run is the `entry` setting, so a product with no conve
 orchestrator by configuration and changes nothing else:
 
 ```python
-from rag_wright.harness import AgentDoor, build_agent_mcp
+from acumenwright.harness import AgentDoor, build_agent_mcp
 
 door = AgentDoor(definition=DEFINITION, resources_for=lambda context: resources_for(context), settings=settings,
                  entry=settings.agent_entry,          # "chat_manager", "orchestrator" or "worker" (`ENTRIES`)
@@ -262,7 +262,7 @@ the process that held it dies. Valkey is the BSD-licensed fork of Redis; the URL
 `build_operations_mcp`, mounted on the same server:
 
 ```python
-from rag_wright.harness import build_operations_mcp
+from acumenwright.harness import build_operations_mcp
 
 server.mount(build_operations_mcp(SURFACE, only={"desk.list_open_tickets"}, scope_for=context_from,
                                   resources_for=resources_for, auth=auth_provider), namespace="desk")
@@ -275,7 +275,7 @@ required: which operations other agents may call is the product's decision.
 **OAuth, so Claude and ChatGPT can connect.** Both servers take `auth=mcp_auth(McpAuth(...))`:
 
 ```python
-from rag_wright.harness import McpAuth, mcp_auth
+from acumenwright.harness import McpAuth, mcp_auth
 
 auth = mcp_auth(McpAuth(mode="oidc_proxy", resource_url="https://mcp.example.com/mcp",
                         discovery_url="https://accounts.google.com/.well-known/openid-configuration",
@@ -349,7 +349,7 @@ or tool results. Design your `WorkerReport` subclass to carry what the plan need
 list the plan cannot map back to its sub-questions makes the orchestrator re-dispatch.
 
 ```python
-from rag_wright.harness import worker_spec
+from acumenwright.harness import worker_spec
 
 def my_worker(context, resources, ledger=None):
     return worker_spec("my_worker", "What it does, for the orchestrator.", MY_WORKER_PROMPT,
@@ -367,7 +367,7 @@ the guard by removing the policy from one worker and watching it fail. The engin
 tests, is `examples/harness_quickstart.py`:
 
 ```python
-from rag_wright.harness import AgentDefinition, AgentPrompts, build_chat_agent, start_run
+from acumenwright.harness import AgentDefinition, AgentPrompts, build_chat_agent, start_run
 
 definition = AgentDefinition(
     surface=MyToolSurface(),             # build(context, resources, only=None) + exposed_names
@@ -446,7 +446,7 @@ eval from a failed run), name a folder in `RAG_TRAJECTORY_DIR` and every run lea
 server. A run nobody has judged is unknown, not passed; a later verdict stands over an earlier one, and both are kept.
 
 ```python
-from rag_wright.harness import RunVerdict, record_verdict, verdicts_on
+from acumenwright.harness import RunVerdict, record_verdict, verdicts_on
 
 record_verdict(("acme", "ss26"), "run-1", RunVerdict(passed=False, by="a reviewer", why="The cloth is 140 gsm, not 120."))
 last = verdicts_on(("acme", "ss26"), "run-1")[-1]
@@ -461,7 +461,7 @@ recorded by itself, as a `grade` on that tier's trajectory. That says nothing of
 **Collect the answers that were judged wrong**, to find a fault or to make an eval of them:
 
 ```python
-from rag_wright.harness import judged_turns
+from acumenwright.harness import judged_turns
 
 for wrong in judged_turns(("acme",)):  # with passed=True, the ones judged right
     print(wrong.request, wrong.earlier, wrong.answer, wrong.verdict.why, wrong.repeats)
@@ -474,7 +474,7 @@ whether an item may serve anyone else. What the right answer would have been is 
 **Make eval cases of them.** Write them to a new spreadsheet or `.jsonl` file, for a reviewer to complete:
 
 ```python
-from rag_wright.harness import judged_turns, load_cases, write_cases
+from acumenwright.harness import judged_turns, load_cases, write_cases
 
 wrong, right = judged_turns(("acme",)), judged_turns(("acme",), passed=True)
 write_cases([*wrong, *right], "cases.xlsx")  # the right ones show later that a fix broke nothing
@@ -495,8 +495,8 @@ refused in one file unless every one has `cross_tenant_use`.
 **Run your agent on the cases**, through its own door:
 
 ```python
-from rag_wright.api import arun_eval
-from rag_wright.harness import agent_task
+from acumenwright.api import arun_eval
+from acumenwright.harness import agent_task
 
 task = agent_task(door, context_for=lambda case: test_context, may_run={"search_cloths", "read_sheet"}, cap_usd=0.25)
 report = await arun_eval(gold, task, [my_scorer], repeats=3, concurrency=4)
@@ -529,7 +529,7 @@ a time:
 ```python
 from datetime import UTC, datetime, timedelta
 
-from rag_wright.harness import PostgresTrajectories, export_trajectory, register_trajectory_store
+from acumenwright.harness import PostgresTrajectories, export_trajectory, register_trajectory_store
 
 PostgresTrajectories("postgresql://owner@db/product").setup(role="product_app")  # when deploying
 
@@ -558,7 +558,7 @@ wrong = store.runs(("acme",), passed=False)  # by their last verdict: each is a 
 `check_trajectory_store(your_store)` in your tests, and register it once at start-up:
 
 ```python
-from rag_wright.harness import FileTrajectories, register_trajectory_store
+from acumenwright.harness import FileTrajectories, register_trajectory_store
 
 store = FileTrajectories("/var/lib/product/runs")  # or your own
 register_trajectory_store(store, secret_patterns=(r"ACCT-\d{8}",))  # your own kinds of secret, for traces too
@@ -676,7 +676,7 @@ same dispatch.
 
 **Nothing to turn on.** The harness registers and calls `jev_decision` itself. It needs the decision model's
 credentials (`OPENROUTER_API_KEY` by default; a self-hosted deployment registers its profile with
-`register_decision_profile` from `rag_wright.api`). Without them every tier routes with its own model, with one logged
+`register_decision_profile` from `acumenwright.api`). Without them every tier routes with its own model, with one logged
 warning. A profile names a `fallback` (the default `jev-1.14` falls back to `pplx-decider-v1.2`), asked once when it
 fails; the run then asks whichever answered. The ledger records which answered (`decision_model`) and when none could
 (`decision_model_unavailable`). **To turn routing off**, for example where messages must not reach the decision
@@ -690,7 +690,7 @@ for one to ask about.
 **Thresholds are yours to change**, after measuring on your own gold sets with `arun_eval`:
 
 ```python
-from rag_wright.harness import AgentDefinition, RoutingThresholds
+from acumenwright.harness import AgentDefinition, RoutingThresholds
 
 definition = AgentDefinition(..., routing=RoutingThresholds(d1=0.8))
 ```
@@ -744,7 +744,7 @@ keyed by run like the decision ledger. `spent.of(thread)` is the run's `RunSpend
 `dispatched`, `refused`):
 
 ```python
-from rag_wright.harness import RunBudget, WhatTheRunSpent, build_chat_agent, start_run, thread_for
+from acumenwright.harness import RunBudget, WhatTheRunSpent, build_chat_agent, start_run, thread_for
 
 spent = WhatTheRunSpent()
 agent = build_chat_agent(context, resources, settings, definition=definition, spent=spent)
@@ -760,7 +760,7 @@ passes the same `WhatTheRunSpent` and the same `WhatTheRunCalled` (every tier's 
 resumed half re-makes calls the paused half made:
 
 ```python
-from rag_wright.harness import WhatTheRunCalled, WhatTheRunSpent, build_chat_agent, resume_run, start_run
+from acumenwright.harness import WhatTheRunCalled, WhatTheRunSpent, build_chat_agent, resume_run, start_run
 
 seen, spent = WhatTheRunCalled(), WhatTheRunSpent()
 paused = await start_run(build_chat_agent(context, resources, settings, definition=definition,
@@ -779,7 +779,7 @@ Like the ledger and the tally, it lives in the process that holds it: a resume i
 for each tenant, on one model or all of them:
 
 ```python
-from rag_wright.api import SpendCap, SpendLimits, SqliteSpend
+from acumenwright.api import SpendCap, SpendLimits, SqliteSpend
 
 limits = SpendLimits(store=SqliteSpend("spend.db"), caps=(
     SpendCap(60, "month"),                                    # everything the deployment spends
@@ -815,8 +815,8 @@ sandbox seconds and wall time. It is returned in the result's `_meta` under `USA
 `UsageSink` when you give one:
 
 ```python
-from rag_wright.api import UsageRecord
-from rag_wright.harness import AgentDoor
+from acumenwright.api import UsageRecord
+from acumenwright.harness import AgentDoor
 
 
 class Ledger:
@@ -846,7 +846,7 @@ stored balance), and a unique constraint on each write's key makes every write i
 **Charging calls.** A `Paywall` charges priced calls from the caller's credits:
 
 ```python
-from rag_wright.api import Paywall, SqliteLedger, build_capability_mcp
+from acumenwright.api import Paywall, SqliteLedger, build_capability_mcp
 
 paywall = Paywall(ledger=SqliteLedger("credits.db"), credits_per_usd=10_000,
                   top_up_url="https://portal.example.com/credits")
@@ -919,7 +919,7 @@ thread, so remove them where you remove a thread:
 ```python
 from langgraph.store.memory import InMemoryStore
 
-from rag_wright.harness import build_chat_agent, forget_held
+from acumenwright.harness import build_chat_agent, forget_held
 
 store = InMemoryStore()  # a durable product passes its PostgresStore
 agent = build_chat_agent(context, resources, settings, definition=definition, checkpointer=saver, store=store)
@@ -935,7 +935,7 @@ A repeat is recognised byte for byte unless you say which differences do not cha
 in `AgentDefinition.same_question`:
 
 ```python
-from rag_wright.harness import AgentDefinition, SameQuestion
+from acumenwright.harness import AgentDefinition, SameQuestion
 
 
 def every_match_on_the_page(result: dict) -> bool:  # your result's shape, your test
@@ -970,7 +970,7 @@ Give a worker `code=CodeActing(mode=...)` in `worker_spec` (ADR-0161):
 | `rlm` | `codeact`, and a program may ask a model: `llm_query`, `llm_query_batch` | a long input whose pieces must be read, not just counted |
 
 ```python
-from rag_wright.harness import CodeActing, worker_spec
+from acumenwright.harness import CodeActing, worker_spec
 
 worker_spec("swatch_checker", "Checks swatches against a buyer's standard.", prompt, tools, Findings,
             ledger=ledger, definition=DEFINITION,
@@ -993,7 +993,7 @@ worker_spec("swatch_checker", "Checks swatches against a buyer's standard.", pro
   input stays data in the program; only what the program returns enters the worker's context. Each sub-call is one of
   the tier's model calls, refused past its share of the run's budget, and a batch streams `progress` run events
   (`done` of `total`). `CodeActing(sub_model=...)` names the model asked (through the profile seam); without it, the
-  worker's own. The engine's RLM capabilities use the same call (`rag_wright.api.SubQueries`).
+  worker's own. The engine's RLM capabilities use the same call (`acumenwright.api.SubQueries`).
   Measured on `qwen3.8-27b-modal-or`: on 240 reports whose results had to be read, `rlm` was right in 30 calls,
   about 21 of them sub-calls; `react` miscounted (41 for 42).
 - **A program's call always runs.** A tool the product lists in `repeatable` has its repeats served from the run's
@@ -1027,7 +1027,7 @@ in a sandbox of the named profile, one sandbox per dispatch of the worker, share
 with the run and closed when the dispatch ends, or when its run fails, is cancelled or pauses. A profile is registered once, by name:
 
 ```python
-from rag_wright.harness import HostCopy, SandboxProfile, register_output_store, register_sandbox_profile
+from acumenwright.harness import HostCopy, SandboxProfile, register_output_store, register_sandbox_profile
 
 register_output_store("renders", MyBucketStore())          # yours: put(key, bytes) -> where they now are
 register_sandbox_profile(SandboxProfile(
@@ -1076,7 +1076,7 @@ cause was routing (section 9), changed 2026-12-25; the first step then asked bac
 now 90%, and the 48 questions have not yet been run end to end.
 
 ```python
-from rag_wright.harness import AgentCapability, AgentDoor
+from acumenwright.harness import AgentCapability, AgentDoor
 
 
 def ticket_agent(resources):  # the manifest's impl_ref: (resources) -> port
@@ -1086,7 +1086,7 @@ def ticket_agent(resources):  # the manifest's impl_ref: (resources) -> port
 ```
 
 ```python
-from rag_wright.api import ainvoke_agent
+from acumenwright.api import ainvoke_agent
 
 result = await ainvoke_agent("ticket_triage", {"ticket": "Printer offline"}, resources=ws)
 if result.status == "suspended":                              # it asked a person; may_pause=True
@@ -1129,14 +1129,14 @@ are that agent's input contract and whose result is its output contract (or, whe
 a whole harness, with its own orchestrator and workers.
 
 ```python
-from rag_wright.harness import agent_tool, worker_spec
+from acumenwright.harness import agent_tool, worker_spec
 
 worker_spec("season_planner", "Plans a season's fabrics.", prompt,
             [agent_tool("swatch_finder", resources)], Findings, ledger=ledger, definition=DEFINITION)
 ```
 
 - **Under the caller**: the nested agent runs under the caller's scope, on a thread keyed under the caller's run.
-- **Limits down** (`rag_wright.api.AgentLimits`): one level deeper, past `MAX_AGENT_DEPTH` (3) degraded with outcome
+- **Limits down** (`acumenwright.api.AgentLimits`): one level deeper, past `MAX_AGENT_DEPTH` (3) degraded with outcome
   `too_deep` and not run, which is also what stops an agent that ends up invoking itself; the caller's deadline
   (`deadline` when passed); and no more model calls than the calling worker has left of its share of the run's
   budget (`budget` when that leaves it too few to run). Each is an outcome, never an exception.
@@ -1166,7 +1166,7 @@ Give a worker `pattern=` in `worker_spec` (ADR-0167) to run it on more than one 
 | `BestOf` | several attempts, each marked by a `Judge`; the one that meets the most criteria is returned | the work has many good answers, so no two would agree: a summary, a plan, a draft |
 
 ```python
-from rag_wright.harness import Cascade, Checked, worker_spec
+from acumenwright.harness import Cascade, Checked, worker_spec
 
 def cites_its_reports(answer: Checked) -> str | None:
     """Why this report is not good enough, or None."""
@@ -1231,7 +1231,7 @@ try. What moves a task up:
 **A judge as the check.** Where code cannot tell a good report from a bad one, give the cascade a `Judge`:
 
 ```python
-from rag_wright.harness import Cascade, Judge
+from acumenwright.harness import Cascade, Judge
 
 judge = Judge({"supported": "Every figure in the report is in a tool's result.",
                "answers": "The report answers what the task asks."}, model_id="qwen3.8-27b-or", check=cites_its_reports)
@@ -1260,7 +1260,7 @@ Cascade({"small": "deepseek-flash", "strong": "qwen/qwen3.7-plus"}, check=judge,
 **Trying again with the reason, then the next model: `tries`.**
 
 ```python
-from rag_wright.harness import Cascade, Judge
+from acumenwright.harness import Cascade, Judge
 
 judge = Judge({"supported": "Every figure in the report is in a tool's result."}, model_id="qwen3.8-27b-or")
 Cascade({"small": "deepseek-flash", "middle": "qwen4-35b", "strong": "qwen/qwen3.7-plus"},
@@ -1284,7 +1284,7 @@ Cascade({"only": "deepseek-flash"}, check=judge, tries=3, repeat_safe=True)  # o
 **Several cheap models, then the strong one.** A cascade's first member may be a `Route`, which chooses who tries:
 
 ```python
-from rag_wright.harness import Cascade, Route
+from acumenwright.harness import Cascade, Route
 
 Cascade({"cheap": Route({"lookup": "qwen3.8-27b-or", "reasoning": "deepseek-flash"}, default="reasoning",
                         when={"lookup": "One plain lookup.", "reasoning": "Several results compared, or a calculation."}),
@@ -1298,7 +1298,7 @@ handed up by a cheap member (`blocked_moves_up=False`) is answered to that membe
 **Several attempts and a majority: `Vote`.**
 
 ```python
-from rag_wright.harness import Same, Vote
+from acumenwright.harness import Same, Vote
 
 same = Same(exact=("composition", "weight_gsm"), meaning=("finding",))  # fields of the worker's report
 Vote({"a": "deepseek-flash", "b": "qwen4-35b", "c": "qwen/qwen3.7-plus"}, same=same, repeat_safe=True)  # three models
@@ -1324,7 +1324,7 @@ Vote({"a": "deepseek-flash"}, times=3, temperature=0.7, same=same, repeat_safe=T
 **Cheap models vote, then the strong one: a `Vote` first in a `Cascade`.**
 
 ```python
-from rag_wright.harness import Cascade, Judge, Same, Vote
+from acumenwright.harness import Cascade, Judge, Same, Vote
 
 judge = Judge({"supported": "Every figure in the report is in a tool's result."}, model_id="qwen3.8-27b-or")
 cheap = Vote({"a": "deepseek-flash", "b": "qwen4-35b"}, same=Same(exact=("composition", "weight_gsm")))
@@ -1349,7 +1349,7 @@ Cascade({"cheap": cheap, "strong": "qwen/qwen3.7-plus"}, check=judge, repeat_saf
 **Several attempts and the best one: `BestOf`.**
 
 ```python
-from rag_wright.harness import BestOf, Judge
+from acumenwright.harness import BestOf, Judge
 
 judge = Judge({"supported": "Every figure in the summary is in a tool's result.",
                "complete": "Every test that failed is mentioned.",
@@ -1380,7 +1380,7 @@ mostly repeats itself, so its agreement says little, and the engine warns of it.
 **Choosing by policy.** `RoutePolicy` is a route's `choose`, declared by kind of task and checked in code:
 
 ```python
-from rag_wright.harness import Route, RoutePolicy, TaskKind
+from acumenwright.harness import Route, RoutePolicy, TaskKind
 
 policy = RoutePolicy(floor=0.8, kinds={
     "lookup": TaskKind(when="One plain lookup.", prefer=("small",), quality={"small": 0.92, "large": 0.95}),

@@ -11,9 +11,9 @@ finalizes the entity/relationship membership.
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.contracts.identifiers import ChunkId, EntityId
-from rag_wright.contracts.graph import EntityNode, RelationshipFact
-from rag_wright.contracts.provenance import ConfidenceTag, Provenance
+from acumenwright.contracts.identifiers import ChunkId, EntityId
+from acumenwright.contracts.graph import EntityNode, RelationshipFact
+from acumenwright.contracts.provenance import ConfidenceTag, Provenance
 
 
 def _prov(source="doc-1"):

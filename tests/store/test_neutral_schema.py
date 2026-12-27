@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 _INCIDENTS = str(Path(__file__).parents[1] / "journey" / "incidents_pack.ttl")
 _ENGINE_TYPES = {"Chunk", "Entity", "Relationship", "Mentions", "Span", "Document", "EmbeddedIn", "AttachedTo",

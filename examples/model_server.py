@@ -1,10 +1,10 @@
 """Bring up a self-hosted Qwen server through the engine, use it as a workspace's model, and bring it down.
 
-Everything goes through `rag_wright.api`. The server is the locked setup of the `qwen-vllm-modal` skill (ADR-0110);
+Everything goes through `acumenwright.api`. The server is the locked setup of the `qwen-vllm-modal` skill (ADR-0110);
 the walk-through is docs/configuration.md, "A self-hosted model server (Qwen on Modal)".
 
 Prerequisites (see docs/installation.md):
-  - `uv add 'rag-wright[modal]'` and a Modal login (`uv run modal token new`).
+  - `uv add 'acumenwright[modal]'` and a Modal login (`uv run modal token new`).
   - VLLM_API_KEY in .env: the server's API key (any long random string; there is no default).
   - ArcadeDB running locally, with ARCADEDB_* set in .env.
 
@@ -25,7 +25,7 @@ import time
 
 from dotenv import load_dotenv
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     EvidenceItem,
     ModelRole,

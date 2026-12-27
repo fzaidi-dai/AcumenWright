@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from rag_wright.capabilities.scan_quality import (
+from acumenwright.capabilities.scan_quality import (
     ScanQuality,
     assess_document,
     assess_scan,
@@ -126,7 +126,7 @@ def test_a_page_whose_reread_agrees_with_the_reference_is_readable():
     """GR-3a: two independent reads that agree are evidence the page is legible, whatever its vocabulary."""
     from types import SimpleNamespace
 
-    from rag_wright.capabilities.scan_quality import ScanQuality, assess_document
+    from acumenwright.capabilities.scan_quality import ScanQuality, assess_document
 
     def doc(text):
         item = SimpleNamespace(text=text, prov=[SimpleNamespace(page_no=1)])

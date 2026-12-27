@@ -30,7 +30,7 @@ def log(msg: str) -> None:
 
 
 async def record_extractor(unit, *, source_doc_id):
-    from rag_wright.api import KgNode, UnitExtraction
+    from acumenwright.api import KgNode, UnitExtraction
 
     return UnitExtraction(nodes=[KgNode("Record", "record_id", {
         "record_id": f"{source_doc_id}:{unit.index}", "span_id": unit.anchor.span_id, "confidence": "EXTRACTED",
@@ -48,8 +48,8 @@ def counts(store) -> dict:
 def main() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import EngineConfig, StoreConfig, build_ingestion, open_workspace
-    from rag_wright.store.arcadedb import ArcadeDBStore
+    from acumenwright.api import EngineConfig, StoreConfig, build_ingestion, open_workspace
+    from acumenwright.store.arcadedb import ArcadeDBStore
 
     load_dotenv(ROOT / ".env")
     src = os.environ.get("RAG_EVAL_TEXTILE_DIR")

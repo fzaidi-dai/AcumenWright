@@ -19,8 +19,8 @@ reverse. The product owns its UI, its orchestration and its domain packs; the en
 runnable worked example is the neutral [quickstart](quickstart.md): a small pack of quality reports
 (`examples/quickstart_data/pack.ttl`) ingested by `examples/quickstart.py`.
 
-A product imports only the three public tiers: `rag_wright.api` (its seam), `rag_wright.pack_sdk` (its pack's code)
-and `rag_wright.harness` (its agent). The [API reference](api/README.md) is authoritative for all three.
+A product imports only the three public tiers: `acumenwright.api` (its seam), `acumenwright.pack_sdk` (its pack's code)
+and `acumenwright.harness` (its agent). The [API reference](api/README.md) is authoritative for all three.
 
 ## Workspace: how you talk to the engine
 

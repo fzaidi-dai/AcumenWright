@@ -15,8 +15,8 @@ import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from rag_wright.harness import Judge, Judgement, Finding, Route, RunBudget, RunOutcome, Same, Vote, thread_for
-from rag_wright.harness.opened import this_attempt
+from acumenwright.harness import Judge, Judgement, Finding, Route, RunBudget, RunOutcome, Same, Vote, thread_for
+from acumenwright.harness.opened import this_attempt
 from tests.harness.fabric import _a_context, _resources, _settings
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import (DISPATCH, MODELS, NoOperations, _ask, _door, _reports, _told, ask_the_mill)
@@ -31,7 +31,7 @@ def _blocked(need: str = "Which season?") -> AIMessage:
 
 def _vote_door(pattern: Vote, scripts: dict[int, list], entry: str = "worker", above: tuple = (), **more: Any) -> Any:
     """A door whose attempts each follow a script of their own, by number; `above` is the orchestrator's."""
-    from rag_wright.models.usage import record_usage
+    from acumenwright.models.usage import record_usage
 
     door = _door(pattern, *above, entry=entry, **more)
     kind, left = type(door.model), {number: list(script) for number, script in scripts.items()}
@@ -173,8 +173,8 @@ def test_NO_ATTEMPT_SEES_ANOTHERS_CALLS_OR_IS_SERVED_ITS_ANSWERS() -> None:
 
 def test_A_PROGRAMS_CALLS_ARE_ITS_OWN_ATTEMPTS_TOO(monkeypatch: pytest.MonkeyPatch) -> None:
     """The interpreter runs a program in a thread of its own."""
-    from rag_wright.harness import CodeActing, code
-    from rag_wright.harness.seen import RunRecord
+    from acumenwright.harness import CodeActing, code
+    from acumenwright.harness.seen import RunRecord
 
     kept, plain = [], RunRecord.remember
 
@@ -208,8 +208,8 @@ def test_THE_ATTEMPTS_OF_A_ROUND_RUN_TOGETHER() -> None:
 
 
 def test_A_SANDBOXS_KEPT_FILES_ARE_THE_ATTEMPTS_OWN() -> None:
-    from rag_wright.harness.opened import as_attempt
-    from rag_wright.harness.sandbox import SandboxedPython
+    from acumenwright.harness.opened import as_attempt
+    from acumenwright.harness.sandbox import SandboxedPython
 
     python = SandboxedPython(None, worker="matcher")
 
@@ -328,7 +328,7 @@ def test_A_CLIENT_CAN_TELL_THE_ATTEMPTS_APART_AND_HEARS_HOW_IT_WAS_SETTLED() -> 
 @pytest.mark.parametrize("settled", ["majority", "judge", "nobody"])
 def test_A_JUDGED_TURN_HAS_THE_ANSWER_RETURNED_AND_NOT_THE_LAST_VOTE(settled: str, tmp_path: Any,
                                                                      monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.harness import FileTrajectories, RunVerdict, judged_turns, record_verdict, register_trajectory_store
+    from acumenwright.harness import FileTrajectories, RunVerdict, judged_turns, record_verdict, register_trajectory_store
 
     judge = _judge(monkeypatch, {"poplin"})[0] if settled == "judge" else None
     door = _vote_door(Vote(THREE, same=SAME, judge=judge),
@@ -368,7 +368,7 @@ def test_COMPARING_A_FIELD_THE_REPORT_DOES_NOT_HAVE_IS_REFUSED_WHEN_THE_WORKER_I
 
 
 def test_ONE_AGENT_VOTING_WITH_ITSELF_AT_ZERO_IS_WARNED_OF_ONCE(caplog: pytest.LogCaptureFixture) -> None:
-    from rag_wright.harness import voting
+    from acumenwright.harness import voting
 
     voting._warn_they_will_repeat.cache_clear()
     with caplog.at_level(logging.WARNING):
@@ -384,7 +384,7 @@ def test_ONE_AGENT_VOTING_WITH_ITSELF_AT_ZERO_IS_WARNED_OF_ONCE(caplog: pytest.L
 @pytest.fixture
 def built(monkeypatch: pytest.MonkeyPatch) -> list[tuple]:
     """Every model the harness builds, as (model id, temperature)."""
-    from rag_wright import api
+    from acumenwright import api
 
     made: list[tuple] = []
     plain = api.agent_chat_model

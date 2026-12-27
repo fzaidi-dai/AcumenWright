@@ -1,11 +1,11 @@
-"""PS-8b (G21): `rag_wright.pack_sdk` is the pack-author tier -- re-exports of the engine's own objects (no copies),
-disjoint from `rag_wright.api`, with distinct names where the explicit form would clash with the API's."""
+"""PS-8b (G21): `acumenwright.pack_sdk` is the pack-author tier -- re-exports of the engine's own objects (no copies),
+disjoint from `acumenwright.api`, with distinct names where the explicit form would clash with the API's."""
 from __future__ import annotations
 
 import pytest
 
-import rag_wright.api as api
-import rag_wright.pack_sdk as sdk
+import acumenwright.api as api
+import acumenwright.pack_sdk as sdk
 
 
 def test_every_export_resolves_and_none_duplicates_the_api():
@@ -14,10 +14,10 @@ def test_every_export_resolves_and_none_duplicates_the_api():
 
 
 def test_the_exports_are_the_engine_objects_and_clashing_names_are_renamed():
-    from rag_wright.capabilities import answer_generator, span_relevance_judgment
-    from rag_wright.contracts import extraction
-    from rag_wright.corpus import document_parser
-    from rag_wright.models import seam
+    from acumenwright.capabilities import answer_generator, span_relevance_judgment
+    from acumenwright.contracts import extraction
+    from acumenwright.corpus import document_parser
+    from acumenwright.models import seam
 
     assert sdk.agenerate_answer_with_model is answer_generator.agenerate_answer  # api.agenerate_answer takes a ws
     assert sdk.ajudge_spans_with_judge is span_relevance_judgment.ajudge_spans
@@ -27,7 +27,7 @@ def test_the_exports_are_the_engine_objects_and_clashing_names_are_renamed():
 
 
 def test_model_deadline_is_read_at_call_time(monkeypatch):
-    from rag_wright.models import seam
+    from acumenwright.models import seam
 
     monkeypatch.setattr(seam, "_MODEL_DEADLINE_S", 0.5)
     assert sdk.model_deadline_s() == 0.5

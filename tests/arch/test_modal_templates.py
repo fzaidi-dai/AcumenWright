@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-_TEMPLATES = (Path(__file__).resolve().parents[2] / "src" / "rag_wright" / ".agents" / "skills"
+_TEMPLATES = (Path(__file__).resolve().parents[2] / "src" / "acumenwright" / ".agents" / "skills"
               / "deploying-on-modal-for-engine-products" / "templates")
 _spec = importlib.util.spec_from_file_location("modal_guards", _TEMPLATES / "modal_guards.py")
 guards = importlib.util.module_from_spec(_spec)

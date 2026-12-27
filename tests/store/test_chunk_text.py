@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.store.chunk_text import ChunkTextStore
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.store.chunk_text import ChunkTextStore
 
 
 def _cid(source_doc_id: str, index: int, text: str) -> ChunkId:

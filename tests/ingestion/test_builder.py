@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     EngineOptions,
     IngestionTuning,
@@ -20,7 +20,7 @@ from rag_wright.api import (
     UnitExtraction,
     build_ingestion,
 )
-from rag_wright.api.workspace import WorkspaceHandle
+from acumenwright.api.workspace import WorkspaceHandle
 
 from tests.corpus._ooxml_fixtures import make_xlsx, packager
 
@@ -112,7 +112,7 @@ def test_a_broken_document_is_dead_lettered_and_the_rest_ingest(tmp_path):
 
 
 def test_a_hook_override_is_held_to_the_contract(tmp_path):
-    from rag_wright.api import Span
+    from acumenwright.api import Span
 
     def overlapping(chunk_id, text, layout):  # does not tile the text
         return [Span(span_id=f"{chunk_id}#0", parent_chunk_id=chunk_id, span_index=0, start=0, end=1, text=text[:1])]
@@ -195,7 +195,7 @@ def test_files_with_the_same_name_but_different_types_get_distinct_ids(tmp_path)
 @pytest.fixture
 def no_vlm(monkeypatch):
     """A blank page goes through tiered OCR; keep it local (never a real VLM call from a unit test)."""
-    monkeypatch.setattr("rag_wright.capabilities.parsing._vlm_available", lambda: False)
+    monkeypatch.setattr("acumenwright.capabilities.parsing._vlm_available", lambda: False)
 
 
 def test_a_pdf_attachment_is_ingested_as_a_child(tmp_path, no_vlm):
@@ -247,7 +247,7 @@ def test_the_document_hook_runs_once_per_document_after_its_records(tmp_path):
 
 
 def test_the_stages_take_a_text_only_document(tmp_path):
-    from rag_wright.api import source_document
+    from acumenwright.api import source_document
 
     ws = _ws()
     pipe = build_ingestion(_record_extractor, embedder=_FakeEmbedder(), progress=lambda _l: None)
@@ -276,8 +276,8 @@ def test_unreadable_ocr_pages_reach_the_report(tmp_path):
 
 def test_the_page_judge_reaches_the_tiered_ocr_parser(tmp_path, monkeypatch):
     """GR-3a: `IngestionTuning(page_judge=)` is the judge the parse's tiered OCR uses."""
-    import rag_wright.capabilities.parsing as parsing
-    from rag_wright.api import IngestionTuning
+    import acumenwright.capabilities.parsing as parsing
+    from acumenwright.api import IngestionTuning
 
     seen = []
     real = parsing.TieredOCRParser.__init__

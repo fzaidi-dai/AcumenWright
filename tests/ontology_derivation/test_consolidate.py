@@ -3,8 +3,8 @@ label variants, members, support and relation votes. Hermetic: a fake embedder a
 
 from __future__ import annotations
 
-from rag_wright.contracts.ontology_derivation import CandidateTerm, Evidence
-from rag_wright.ontology.derivation import consolidate_terms
+from acumenwright.contracts.ontology_derivation import CandidateTerm, Evidence
+from acumenwright.ontology.derivation import consolidate_terms
 
 
 def _c(unit: int, kind: str, label: str, definition: str = "", **kw) -> CandidateTerm:

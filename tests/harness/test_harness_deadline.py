@@ -1,8 +1,8 @@
 """One model turn must finish, or be abandoned.
 
-Ported from RuleWright under ADR-0139's handover (PS-48b); the substrate is `rag_wright.harness.errors`
+Ported from RuleWright under ADR-0139's handover (PS-48b); the substrate is `acumenwright.harness.errors`
 (`error_middleware`, `ADeadlineForOneModelTurn`, `ModelAttemptTooSlow`, `ModelTurnTooSlow`) and the clocks in
-`rag_wright.harness.models`. Driven through the fabric product's own retry set.
+`acumenwright.harness.models`. Driven through the fabric product's own retry set.
 
 **A socket timeout is not a wall clock.** `httpx.Timeout(60.0)` bounds the idle gap between bytes, so a provider
 that keeps a connection warm while it thinks defeats it, and a live run sat 445 seconds on one model turn with
@@ -23,8 +23,8 @@ import pytest
 from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness.errors import ModelAttemptTooSlow, ModelTurnTooSlow, error_middleware
-from rag_wright.harness.models import (
+from acumenwright.harness.errors import ModelAttemptTooSlow, ModelTurnTooSlow, error_middleware
+from acumenwright.harness.models import (
     MODEL_ATTEMPT_DEADLINE_S,
     MODEL_REQUEST_TIMEOUT_S,
     MODEL_RETRIES,
@@ -51,7 +51,7 @@ GO = {"messages": [{"role": "user", "content": "go"}]}
 def test_THE_DEADLINE_DOES_NOT_SILENTLY_PRE_EMPT_THE_RETRY_POLICY() -> None:
     """**A ceiling below the retry budget turns retries off without saying so.** Both numbers are tuned
     independently and nothing else connects them."""
-    from rag_wright.harness.errors import MODEL_ATTEMPTS, RETRY_BACKOFF_BUDGET_S
+    from acumenwright.harness.errors import MODEL_ATTEMPTS, RETRY_BACKOFF_BUDGET_S
 
     needed = MODEL_ATTEMPT_DEADLINE_S * MODEL_ATTEMPTS + RETRY_BACKOFF_BUDGET_S
 
@@ -97,7 +97,7 @@ def test_THE_ATTEMPT_CLOCK_IS_CALIBRATED_AGAINST_THE_COMPILED_PATH() -> None:
     """**The lesson is the population, not the number.** A 40s attempt clock calibrated on raw call latencies
     abandoned nearly every compiled-worker call (127-201 s per run) and retried into the turn ceiling. What can
     be asserted is that the budget fits inside the ceiling it sits in."""
-    from rag_wright.harness.errors import MODEL_ATTEMPTS, RETRY_BACKOFF_BUDGET_S
+    from acumenwright.harness.errors import MODEL_ATTEMPTS, RETRY_BACKOFF_BUDGET_S
 
     budget = MODEL_ATTEMPT_DEADLINE_S * MODEL_ATTEMPTS + RETRY_BACKOFF_BUDGET_S
 
@@ -114,7 +114,7 @@ def test_THE_ATTEMPT_CLOCK_IS_CALIBRATED_AGAINST_THE_COMPILED_PATH() -> None:
 async def test_A_MODEL_THAT_NEVER_ANSWERS_IS_ABANDONED(monkeypatch: Any) -> None:
     """**The live failure, reproduced in under a second.** No read timeout can fire on a provider that holds the
     connection and never replies, so only a wall clock ends it."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 0.5)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 0.5)
 
     began = time.monotonic()
     with pytest.raises(ModelTurnTooSlow):
@@ -128,7 +128,7 @@ async def test_THE_DEADLINE_BOUNDS_THE_WHOLE_RETRY_SEQUENCE_NOT_EACH_ATTEMPT(mon
     """**Placement, driven rather than asserted about.** Inside `ModelRetryMiddleware` the deadline would bound
     each attempt, so the ceiling would silently be triple what it says. This fails on the wrong placement,
     which reading the list cannot."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 1.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 1.0)
 
     attempts: list = []
     began = time.monotonic()
@@ -166,8 +166,8 @@ async def test_A_SLOW_ATTEMPT_IS_RETRIED_RATHER_THAN_LOSING_THE_TURN(monkeypatch
     retry layer. Here the first attempt hangs and the second answers; the turn must succeed."""
     from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.3)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 30.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.3)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 30.0)
 
     attempts: list = []
 
@@ -192,8 +192,8 @@ async def test_A_TURN_THAT_NEVER_ANSWERED_DOES_NOT_LOOK_LIKE_ONE_THAT_DID(monkey
     `AIMessage` carrying the error when its retries are exhausted, so a turn that never answered looks like one
     that did. The outer ceiling is generous here, so only the retry layer giving up can end the turn, and it
     must raise -- as the attempt breach it is."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.3)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 60.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.3)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 60.0)
 
     began = time.monotonic()
     with pytest.raises(ModelAttemptTooSlow):
@@ -213,8 +213,8 @@ async def test_A_BREACHED_TURN_DOES_NOT_RE_RUN_THE_WHOLE_DISPATCH(monkeypatch: A
     from deepagents import create_deep_agent
     from langchain.agents.middleware.types import AgentMiddleware
 
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.2)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 0.8)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.2)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 0.8)
 
     dispatches: list = []
 
@@ -248,8 +248,8 @@ async def test_AN_ATTEMPT_BREACH_ESCAPES_AS_ITSELF_NOT_AS_A_TURN_BREACH(monkeypa
     """**The static split above is worthless if the runtime relabels one as the other.** `ModelTooSlow`
     subclasses `TimeoutError`, and the outer clock catches `TimeoutError` -- so an attempt breach escaping the
     retry middleware was once reissued as a turn breach, naming a bound that was never reached."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.05)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 30.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.05)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 30.0)
 
     with pytest.raises(ModelAttemptTooSlow) as breach:
         await _agent(never_answers()).ainvoke(GO)
@@ -260,8 +260,8 @@ async def test_AN_ATTEMPT_BREACH_ESCAPES_AS_ITSELF_NOT_AS_A_TURN_BREACH(monkeypa
 async def test_A_REAL_TURN_BREACH_STILL_REPORTS_ITSELF(monkeypatch: Any) -> None:
     """**The negative half.** A fix that stopped relabelling by never relabelling would leave the whole-turn
     clock unable to name itself -- and it is the backstop the retry sequence cannot be retried past."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 30.0)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 0.2)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 30.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 0.2)
 
     with pytest.raises(ModelTurnTooSlow) as breach:
         await _agent(never_answers()).ainvoke(GO)
@@ -275,14 +275,14 @@ async def test_A_REAL_TURN_BREACH_STILL_REPORTS_ITSELF(monkeypatch: Any) -> None
 @pytest.fixture
 def thinker(monkeypatch: Any) -> str:
     """A model id whose profile gives one call 0.6 s, where the harness gives any other 0.2 s and its turn 0.7 s."""
-    from rag_wright.models import profiles
+    from acumenwright.models import profiles
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "or-test")
     monkeypatch.setitem(profiles.PROFILES, "thinker", profiles.ModelProfile(
         model_id="thinker", backend="openrouter", agent_call_timeout_s=0.6))
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.2)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 0.7)
-    monkeypatch.setattr("rag_wright.harness.errors.RETRY_BACKOFF_BUDGET_S", 5.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.2)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 0.7)
+    monkeypatch.setattr("acumenwright.harness.errors.RETRY_BACKOFF_BUDGET_S", 5.0)
     return "thinker"
 
 
@@ -290,7 +290,7 @@ def _takes(seconds: float, model_id: str, calls: list) -> Any:
     """A model built as the harness builds it for `model_id`, whose every call takes `seconds`."""
     from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 
-    from rag_wright.harness.models import agent_chat_model
+    from acumenwright.harness.models import agent_chat_model
 
     class Slow(GenericFakeChatModel):
         def bind_tools(self, tools: Any, **kwargs: Any):
@@ -327,7 +327,7 @@ async def test_A_LONGER_ATTEMPT_LEAVES_ITS_RETRIES_ROOM(thinker: str) -> None:
 
 def test_THE_SOCKET_WAITS_AS_LONG_AS_THE_ATTEMPT(thinker: str) -> None:
     """A reply that is not streamed sends nothing while the model thinks, so a shorter socket timeout would end it."""
-    from rag_wright.harness.models import agent_chat_model
+    from acumenwright.harness.models import agent_chat_model
 
     assert agent_chat_model(None, thinker).request_timeout == 0.6
     assert agent_chat_model(None, "qwen3.8-27b-or").request_timeout == MODEL_REQUEST_TIMEOUT_S
@@ -337,7 +337,7 @@ def test_THE_SOCKET_WAITS_AS_LONG_AS_THE_ATTEMPT(thinker: str) -> None:
 def test_A_LIMIT_THAT_NO_CALL_COULD_MEET_IS_REFUSED(seconds: float) -> None:
     from pydantic import ValidationError
 
-    from rag_wright.models.profiles import ModelProfile
+    from acumenwright.models.profiles import ModelProfile
 
     with pytest.raises(ValidationError):
         ModelProfile(model_id="m", agent_call_timeout_s=seconds)

@@ -12,7 +12,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import WorkerReport, worker_spec
+from acumenwright.harness import WorkerReport, worker_spec
 
 ASK = "ask_the_user"
 

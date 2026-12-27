@@ -51,6 +51,9 @@ Changing these would lose or orphan something already saved, and nobody using th
 
 - the markers in saved agent runs (`rag_wright_attempt`, `rag_wright_moved_up` and similar), which a paused run looks
   for when it resumes;
+- the keys under which a product's store holds large results and sandbox snapshots (`rag_wright`), the PostgreSQL schema
+  of run records (`rag_wright_trajectories`) and the Valkey keys of live runs (`rag_wright:runs`), found in KW-2: under a
+  new name, everything already saved would be out of reach;
 - the extension name in saved run records (`io.dreamai.rag-wright`) and the PostgreSQL setting `ragwright.tenant`, which
   a product's own database rules may name;
 - the salt that encrypts sign-in state for the MCP server: a new one would sign everyone out;
@@ -69,7 +72,7 @@ One at a time, each approved before the next. Each code task ends with a live ru
 |---|---|---|
 | KW-0 | **Check the name is safe to use.** Search for other products with the name, trademarks (US, EU, UK, Pakistan) and free web addresses, and check PyPI, npm and GitHub again. This sends the name to search engines and registries, so it needs your yes. It is a search, not legal advice | Done 2026-12-27: KnowWright was in use, AcumenWright chosen |
 | KW-1 | **Release `rag-wright` 0.27.0** (D1): finish its migration guide (it still has to say that each product needs `uv sync`, and which packages are missing without it; then drop its "not released yet" line), run the full offline suite and the live ingestion tests, and push when you say so. release-please then opens the release request from the commits since 0.26.0; you merge it | Done 2026-12-27: 0.27.0 is on PyPI |
-| KW-2 | **Rename the code**: `src/acumenwright`, the old import name kept (D2), `examples`, `tests`, `scripts`, import rules, D4, D5, the test for D6. The engine finds its own version under either package name, because a product that has not reinstalled yet still has the old one | All offline tests and the live ingestion, agent and MCP tests pass; the import comparison with both products is repeated; an old ontology file and a run paused under the old name both work |
+| KW-2 | **Rename the code**: `src/acumenwright`, the old import name kept (D2), `examples`, `tests`, `scripts`, import rules, D4, D5, the test for D6. The engine finds its own version under either package name, because a product that has not reinstalled yet still has the old one | All offline tests and the live ingestion, agent and MCP tests pass; the import comparison with both products is repeated; an old ontology file and a run paused under the old name both work. Done 2026-12-27 (ADR-0172) |
 | KW-3 | **Rename the packages**: `pyproject.toml`, the small `rag-wright` package (D3) with the same extras (`[apps]`, `[modal]` and the rest), and the release workflows, which build and publish both | In clean environments: `acumenwright` alone works; upgrading `rag-wright` 0.27.0 to 0.28.0 keeps old code running |
 | KW-4 | **Words**: `docs/domain-adaptation/authoring-capabilities.md` corrected (it leaves out the `agent` kind and calling agents by name); README and package description in the wording of `positioning.md` (Knowledge, Answers, Agents, Connection, Improvement), with the two product names taken out; docs, templates, `CLAUDE.md`, `SPEC.md`; the skill `using-the-rag-wright-engine` becomes `using-acumenwright`; the API reference and the code index rebuilt | The docs tests pass and no current page says RAG_Wright except to explain the change |
 | KW-5 | **The migration guide and a message for each product**, for you to pass on | You have both messages |

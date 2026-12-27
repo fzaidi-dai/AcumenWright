@@ -8,9 +8,9 @@ import pytest
 from fastmcp import Client
 
 import examples.agent_quickstart as desk
-from rag_wright.api import USAGE_META, build_capability_mcp, measure_usage
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
+from acumenwright.api import USAGE_META, build_capability_mcp, measure_usage
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
 
 pytestmark = pytest.mark.model
 

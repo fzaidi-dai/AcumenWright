@@ -27,7 +27,7 @@ replies, metadata, the text of an error that ends a step, and what an eval on th
 kinds once, at start-up; they count for records and traces alike:
 
 ```python
-from rag_wright.api import register_secret_patterns
+from acumenwright.api import register_secret_patterns
 
 register_secret_patterns([r"ACCT-\d{8}"])
 ```
@@ -35,7 +35,7 @@ register_secret_patterns([r"ACCT-\d{8}"])
 - A secret in plain words is not found, nor one inside an image. A trace at `verbose` still holds your customers' text.
 - A value that cannot be checked is not sent; the trace says so in its place.
 - It covers what goes through the engine. What your product gives its own Langfuse client is yours to clean:
-  `Redaction().of(value)` from `rag_wright.api` applies the same rules.
+  `Redaction().of(value)` from `acumenwright.api` applies the same rules.
 - It costs about 30 ms for a 200 KB prompt, at `verbose` only.
 
 ---
@@ -68,7 +68,7 @@ The engine sets no correlation on its own: per-document correlation was wired on
 pack's corpus driver, which left the engine with it (ADR-0150). A document ingested with
 `build_ingestion(...).aingest(...)` emits its generations, and each API invoke (`ainvoke_subgraph`, `invoke_model`)
 is timed as an `invoke:<name>` span, but they carry no `document_id` / `job_id`. For per-document or per-job cost,
-wrap the call in `traced_run(document_id=..., job_id=...)` from `rag_wright.api` (langfuse `propagate_attributes`),
+wrap the call in `traced_run(document_id=..., job_id=...)` from `acumenwright.api` (langfuse `propagate_attributes`),
 which stamps every generation emitted inside the block; `traced_step(name)` times a step of your own as a span.
 
 - **`session_id`** = `job_id` if given, else `document_id`.

@@ -22,8 +22,8 @@ def _module():
 
 def test_the_example_reaches_the_engine_only_through_the_api():
     imported = {node.module for node in ast.walk(ast.parse(_EXAMPLE.read_text()))
-                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("rag_wright")}
-    assert imported == {"rag_wright.api"}
+                if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("acumenwright")}
+    assert imported == {"acumenwright.api"}
 
 
 async def _views(server):

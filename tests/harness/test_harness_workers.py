@@ -1,6 +1,6 @@
 """The workers: what a worker is given, what it hands back, and that alone it is the worker under a parent.
 
-Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `rag_wright.harness.workers` with the
+Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `acumenwright.harness.workers` with the
 tier builders above it, driven through the fabric product. RuleWright's tests of its own roster (which worker holds
 which of its tools, its reading tool, its report fields and its prompts) stay in RuleWright.
 
@@ -23,17 +23,17 @@ from langchain.agents.middleware.types import AgentMiddleware
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import agent as agent_module
-from rag_wright.harness import tiers as tiers_module
-from rag_wright.harness.agent import build_chat_agent
-from rag_wright.harness.budget import WhatTheRunSpent, budgeted
-from rag_wright.harness.decisions import RecordTheDecisions, WhatTheRunDecided
-from rag_wright.harness.definition import RunBudget
-from rag_wright.harness.errors import error_middleware
-from rag_wright.harness.grading import Grading
-from rag_wright.harness.rules import Rule
-from rag_wright.harness.tiers import _recording, build_orchestrator
-from rag_wright.harness.workers import (
+from acumenwright.harness import agent as agent_module
+from acumenwright.harness import tiers as tiers_module
+from acumenwright.harness.agent import build_chat_agent
+from acumenwright.harness.budget import WhatTheRunSpent, budgeted
+from acumenwright.harness.decisions import RecordTheDecisions, WhatTheRunDecided
+from acumenwright.harness.definition import RunBudget
+from acumenwright.harness.errors import error_middleware
+from acumenwright.harness.grading import Grading
+from acumenwright.harness.rules import Rule
+from acumenwright.harness.tiers import _recording, build_orchestrator
+from acumenwright.harness.workers import (
     FRAMEWORK_DEFAULTS,
     NOT_ON_WORKERS,
     WorkerReport,

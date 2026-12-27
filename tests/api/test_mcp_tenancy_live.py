@@ -15,10 +15,10 @@ from fastmcp.exceptions import ToolError
 from fastmcp.utilities.tests import run_server_async
 
 import examples.agent_quickstart as desk
-from rag_wright.api import build_capability_mcp
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.harness.oauth import McpAuth, mcp_auth
+from acumenwright.api import build_capability_mcp
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.harness.oauth import McpAuth, mcp_auth
 
 pytestmark = pytest.mark.model
 

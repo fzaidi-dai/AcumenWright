@@ -8,10 +8,10 @@ import pytest
 import rdflib
 from pydantic import ValidationError
 
-from rag_wright.contracts.ontology_derivation import (CoveredTerm, Evidence, OntologyProposal, ProposedTerm,
+from acumenwright.contracts.ontology_derivation import (CoveredTerm, Evidence, OntologyProposal, ProposedTerm,
                                                       SchemaProperty, SchemaProposal)
-from rag_wright.evals.ontology import build_ontology_gold, key_matches, normalise, score_ontology_proposal, seed_graph
-from rag_wright.ontology.matching import Term, TermMatcher, Wording, term_key
+from acumenwright.evals.ontology import build_ontology_gold, key_matches, normalise, score_ontology_proposal, seed_graph
+from acumenwright.ontology.matching import Term, TermMatcher, Wording, term_key
 
 EX = "http://example.org/o#"
 TTL = f"""
@@ -199,7 +199,7 @@ def test_A_COMPOUND_VALUE_IS_FOUND_FACTORED_WHEN_TWO_PROPOSED_TERMS_COVER_ITS_WO
 
 
 def test_A_TERM_WITHOUT_A_DEFINITION_IS_DESCRIBED_BY_ITS_BROADER_TERM_FOR_MATCHING() -> None:
-    from rag_wright.evals.ontology import gold_terms
+    from acumenwright.evals.ontology import gold_terms
 
     _, gold = _gold()
     paving = next(t for t in gold_terms(gold) if t.id == EX + "Tender")

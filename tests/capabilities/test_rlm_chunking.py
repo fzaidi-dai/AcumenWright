@@ -23,9 +23,9 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
-from rag_wright.capabilities.parsing import ParsedDocument, parse
-from rag_wright.capabilities.registry import CapabilityRegistry
-from rag_wright.capabilities.rlm_chunking import (
+from acumenwright.capabilities.parsing import ParsedDocument, parse
+from acumenwright.capabilities.registry import CapabilityRegistry
+from acumenwright.capabilities.rlm_chunking import (
     DEFAULT_TOKEN_CAP,
     MIN_CHUNK_CHARS,
     BoundarySpan,
@@ -43,7 +43,7 @@ from rag_wright.capabilities.rlm_chunking import (
     chunk,
     register_rlm_chunking,
 )
-from rag_wright.contracts.identifiers import ChunkId
+from acumenwright.contracts.identifiers import ChunkId
 
 
 # --- hermetic stubs ------------------------------------------------------------------------------
@@ -217,7 +217,7 @@ class _SegStubDiscoverer:
 def test_chunk_texts_reuses_the_shared_discover_finalize_seam():
     # SEG-2: chunk_texts = the shared discover->finalize path (no cache, no summarize). Given a discoverer's
     # spans it returns the finalized chunk texts with FULL coverage (no item text lost).
-    from rag_wright.capabilities.rlm_chunking import chunk_texts
+    from acumenwright.capabilities.rlm_chunking import chunk_texts
 
     doc = _doc([_item("Alpha statement."), _item("Beta statement."), _item("Gamma statement.")])
     disc = _SegStubDiscoverer([(0, 1), (2, 2)])
@@ -228,7 +228,7 @@ def test_chunk_texts_reuses_the_shared_discover_finalize_seam():
 
 
 async def test_achunk_texts_awaits_the_async_discoverer():
-    from rag_wright.capabilities.rlm_chunking import achunk_texts
+    from acumenwright.capabilities.rlm_chunking import achunk_texts
 
     doc = _doc([_item("Alpha statement."), _item("Beta statement.")])
     disc = _SegStubDiscoverer([(0, 0), (1, 1)])
@@ -243,7 +243,7 @@ def test_chunk_texts_defaults_to_the_production_ingestion_discoverer(monkeypatch
     # ingestion uses (contract_ingestion_pipeline). Proven by: a fully-structured, under-cap doc chunks with ZERO
     # model calls (structural boundaries), which only the structural-first discoverer can do -- single-call would
     # attempt a model call. A spy subclass records that the default was used.
-    import rag_wright.capabilities.rlm_chunking as rc
+    import acumenwright.capabilities.rlm_chunking as rc
 
     used = {"n": 0}
     real = rc.StructuralModelFallbackDiscoverer
@@ -650,7 +650,7 @@ def test_a_real_model_keeps_a_coherent_clause_in_one_chunk():
 
 @pytest.mark.model
 def test_real_seam_summarizer_produces_a_summary():
-    from rag_wright.capabilities.rlm_chunking import SeamSummarizer
+    from acumenwright.capabilities.rlm_chunking import SeamSummarizer
 
     summary = SeamSummarizer().summarize(
         "This Agreement is entered into by Acme Corporation and governed by Delaware law. "

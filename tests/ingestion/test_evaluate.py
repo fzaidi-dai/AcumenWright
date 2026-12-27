@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag_wright.api import IngestionTuning, IngestSource, evaluate_ingestion
+from acumenwright.api import IngestionTuning, IngestSource, evaluate_ingestion
 
 from tests.corpus._ooxml_fixtures import make_xlsx
 

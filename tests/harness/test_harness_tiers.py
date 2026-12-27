@@ -1,6 +1,6 @@
 """The three tiers, and which operations each one holds.
 
-Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `rag_wright.harness.tiers`, driven
+Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `acumenwright.harness.tiers`, driven
 through the fabric product. RuleWright's tests of its own classification (which of its operations need planning,
 and why), its operations' signatures and its prompts stay in RuleWright: those are the product's judgements.
 
@@ -16,7 +16,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 from langgraph.prebuilt.tool_node import ToolRuntime
 
-from rag_wright.harness.tiers import (
+from acumenwright.harness.tiers import (
     build_orchestrator,
     orchestrator_subagent,
     worker_operations,

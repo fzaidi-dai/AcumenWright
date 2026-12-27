@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag_wright.models import weights
-from rag_wright.models.weights import models_dir
+from acumenwright.models import weights
+from acumenwright.models.weights import models_dir
 
 
 def test_the_env_var_wins(monkeypatch, tmp_path):

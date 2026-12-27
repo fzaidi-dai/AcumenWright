@@ -7,7 +7,7 @@ import pytest
 
 from docling_core.types.doc.labels import DocItemLabel
 
-from rag_wright.corpus.document_parser import content_items, document_to_sections, document_to_text
+from acumenwright.corpus.document_parser import content_items, document_to_sections, document_to_text
 
 
 class _Item:

@@ -24,8 +24,8 @@ engine). RuleWright (contracts and compliance) and TexWright (textiles) are two 
   (`discover`). The catalog starts empty: you register your own and, if you want them, the engine's.
 - **Model-neutral.** Models are chosen by role through a profile seam: OpenRouter by default, self-hosted vLLM
   supported.
-- **Three public tiers.** `rag_wright.api` (a product's seam), `rag_wright.pack_sdk` (a pack's code) and
-  `rag_wright.harness` (a product's agent). Signatures are in the generated [API reference](docs/api/).
+- **Three public tiers.** `acumenwright.api` (a product's seam), `acumenwright.pack_sdk` (a pack's code) and
+  `acumenwright.harness` (a product's agent). Signatures are in the generated [API reference](docs/api/).
 
 ## Install
 

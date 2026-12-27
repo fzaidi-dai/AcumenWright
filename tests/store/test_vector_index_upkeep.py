@@ -12,10 +12,10 @@ import random
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, rebuild_vector_indexes, warm_vector_indexes
-from rag_wright.api.workspace import WorkspaceHandle
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.api import EngineConfig, StoreConfig, rebuild_vector_indexes, warm_vector_indexes
+from acumenwright.api.workspace import WorkspaceHandle
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 _DB = "ragwright_test_vector_index_upkeep"
 

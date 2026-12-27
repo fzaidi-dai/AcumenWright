@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import Cascade, Chosen, Route, RunBudget, RunOutcome, worker_spec
+from acumenwright.harness import Cascade, Chosen, Route, RunBudget, RunOutcome, worker_spec
 from tests.harness.fabric import FabricFindings, _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_cascade import _around, _blocked, _no_wool

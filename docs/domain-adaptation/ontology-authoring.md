@@ -2,13 +2,13 @@
 
 A pack is one Turtle file holding the domain's knowledge: the graph schema, closed value sets, constraints, synonyms
 and decision criteria. Code holds mechanism; the pack holds what the domain means (ADR-0066). The engine reads the
-schema declarations, in its `eng:` namespace (`https://ragwright.local/ontology/engine#`), and the rules about the types
+schema declarations, in its `eng:` namespace (`https://acumenwright.local/ontology/engine#`), and the rules about the types
 they declare; everything else is read by your own capabilities (with `rdflib`), so ingestion and query share one source.
 
 ## 1. The graph schema (read by the engine)
 
 ```turtle
-@prefix eng:  <https://ragwright.local/ontology/engine#> .
+@prefix eng:  <https://acumenwright.local/ontology/engine#> .
 @prefix ex:   <https://example.com/mydomain#> .
 
 ex:RecordNode a eng:KgVertexType ;
@@ -19,7 +19,7 @@ ex:RecordNode a eng:KgVertexType ;
 ex:RelatesToEdgeDecl a eng:KgStructuralEdge ; eng:edgeName "RELATES_TO" .
 ```
 
-`rag_wright.pack_sdk.load_kg_schema(path)` reads these; `open_workspace` creates each declared vertex type (with
+`acumenwright.pack_sdk.load_kg_schema(path)` reads these; `open_workspace` creates each declared vertex type (with
 its properties and unique index) and edge type when absent.
 
 - **Declare every type your extractor writes.** Types are not created on write; a write to an undeclared type fails.
@@ -53,7 +53,7 @@ the rules before it writes them (ADR-0170), and the rule's severity decides what
 All three are listed in `DocumentReport.rule_breaches`, with the record, the rule's message and the value.
 
 ```turtle
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix lab: <https://example.org/lab#> .
 @prefix sh:  <http://www.w3.org/ns/shacl#> .
 

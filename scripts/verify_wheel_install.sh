@@ -26,12 +26,12 @@ echo "[3/4] install the wheel + deps into the clean venv (no source tree)"
 uv pip install --python "$TMP/venv/bin/python" "$WHL"
 
 echo "[4/4] assert the public surface + shipped data, from site-packages"
-# cd out of the repo so `import rag_wright` can only resolve to the installed package.
+# cd out of the repo so `import acumenwright` can only resolve to the installed package.
 cd "$TMP"
 "$TMP/venv/bin/python" - <<'PY'
 import pathlib
-import rag_wright
-from rag_wright import api
+import acumenwright
+from acumenwright import api
 
 need = [
     "EngineConfig", "StoreConfig", "WorkspaceHandle", "open_workspace",
@@ -41,9 +41,9 @@ need = [
     "parse_document", "source_document",
 ]
 missing = [n for n in need if not hasattr(api, n)]
-assert not missing, f"missing from rag_wright.api: {missing}"
+assert not missing, f"missing from acumenwright.api: {missing}"
 
-pkg = pathlib.Path(rag_wright.__file__).parent
+pkg = pathlib.Path(acumenwright.__file__).parent
 assert "site-packages" in str(pkg), f"imported from {pkg}, not site-packages (source-tree leak)"
 assert (pkg / "py.typed").exists(), "py.typed marker not installed"
 skills = sorted(p.parent.name for p in (pkg / "skills").glob("*/SKILL.md"))

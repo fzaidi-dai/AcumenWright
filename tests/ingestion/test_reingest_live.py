@@ -7,7 +7,7 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import (EngineConfig, IngestSource, KgEdge, KgNode, StoreConfig, UnitExtraction, build_ingestion,
+from acumenwright.api import (EngineConfig, IngestSource, KgEdge, KgNode, StoreConfig, UnitExtraction, build_ingestion,
                             kg_count, kg_edges, kg_read, kg_write, span_positions, temporary_workspace)
 from tests.ontology.test_rules import PREFIXES
 
@@ -202,7 +202,7 @@ def test_an_embedded_file_taken_out_of_its_parent_goes_whole(lab, tmp_path):
 
 
 def test_clearing_a_field_is_an_update_that_counts_once(lab):
-    from rag_wright.api import kg_update
+    from acumenwright.api import kg_update
 
     kg_write(lab.ws, [KgNode("Reading", "reading_id", {"reading_id": "r1", "unit": "N"})])
     assert [kg_update(lab.ws, "Reading", set={"unit": None}, where={"reading_id": "r1"}) for _ in "12"] == [1, 0]
@@ -217,7 +217,7 @@ def test_two_documents_that_drop_a_shared_record_in_one_run_remove_it(lab):
 
 
 def test_a_value_changed_since_the_document_was_read_stays(lab):
-    from rag_wright.api import kg_update
+    from acumenwright.api import kg_update
 
     lab.ingest(sheet=["The reading r1 is 410 N."])
     kg_update(lab.ws, "Reading", set={"unit": "kN"}, where={"reading_id": "r1"})
@@ -237,7 +237,7 @@ def test_a_products_record_linked_to_a_removed_one_is_reported(lab):
 
 
 def test_what_is_held_for_another_document_goes_once_nothing_links_to_it(lab):
-    from rag_wright.api import kg_delete
+    from acumenwright.api import kg_delete
 
     test_a_record_that_another_documents_record_links_to_stays(lab)
     kg_delete(lab.ws, "OF_SAMPLE")
@@ -246,7 +246,7 @@ def test_what_is_held_for_another_document_goes_once_nothing_links_to_it(lab):
 
 
 def test_search_no_longer_finds_a_removed_passage(lab):
-    from rag_wright.api import span_search
+    from acumenwright.api import span_search
 
     lab.ingest(sheet=["The reading r1 is 410 N.", "The reading r2 is 300 N."])
 
@@ -308,7 +308,7 @@ def test_a_run_that_stopped_resumes_and_still_cleans_up(lab, tmp_path):
 
 
 def test_a_passage_that_only_moved_keeps_its_ontology_terms(lab):
-    from rag_wright.api import kg_update
+    from acumenwright.api import kg_update
 
     second = "The reading r2 is 300 N."
     lab.ingest(sheet=["The reading r1 is 410 N.", second])
@@ -321,7 +321,7 @@ def test_a_passage_that_only_moved_keeps_its_ontology_terms(lab):
 
 
 def test_an_entity_graph_that_cites_a_removed_passage_is_reported(lab):
-    from rag_wright.store.seam import GraphEdge, GraphNode
+    from acumenwright.store.seam import GraphEdge, GraphNode
 
     lab.ingest(sheet=["The reading r1 is 410 N.", "The reading r2 is 300 N."])
     chunk = {"300" in s["text"]: s["span_id"].rsplit("#", 1)[0]
@@ -359,7 +359,7 @@ def test_two_files_with_one_document_id_do_not_remove_each_other(lab, tmp_path):
 
 @pytest.mark.parametrize("starts", ["while reading", "before the clean-up"])
 def test_a_run_removes_nothing_once_a_newer_reading_has_started(lab, monkeypatch, starts):
-    from rag_wright.ingestion.given import GivenRecords
+    from acumenwright.ingestion.given import GivenRecords
 
     lab.ingest(sheet=["The reading r1 is 410 N.", "The reading r2 is 300 N."])
     step, original = ("add", GivenRecords.add) if starts == "while reading" else ("taken_out", GivenRecords.taken_out)

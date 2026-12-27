@@ -26,7 +26,7 @@ import numpy as np
 import rdflib
 from rdflib.namespace import SKOS
 
-from rag_wright.evals.ontology import _terms
+from acumenwright.evals.ontology import _terms
 
 ROOT = Path(__file__).resolve().parents[1]
 MATCHER = ROOT / "tests" / "ontology_derivation" / "gold" / "matcher"
@@ -66,7 +66,7 @@ def _llm_judge(state: dict, relations: dict) -> dict:
 
     from pydantic import create_model
 
-    from rag_wright.models.tag_structured import build_tag_structured
+    from acumenwright.models.tag_structured import build_tag_structured
 
     outcome = Literal[tuple(relations)]  # type: ignore[valid-type]
     schema = create_model("Relations", **{cid: (outcome, ...) for cid in state["candidates"]})
@@ -80,8 +80,8 @@ def _llm_judge(state: dict, relations: dict) -> dict:
 async def main() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import ainvoke_model, engine_capabilities, register_capability
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.api import ainvoke_model, engine_capabilities, register_capability
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     load_dotenv(ROOT / ".env")
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

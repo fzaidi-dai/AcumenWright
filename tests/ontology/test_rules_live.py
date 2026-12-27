@@ -7,11 +7,11 @@ import os
 
 import pytest
 
-from rag_wright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, check_records, drop_workspace, kg_edges, kg_read,
+from acumenwright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, check_records, drop_workspace, kg_edges, kg_read,
                             kg_write, open_workspace)
 
 PACK = """
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix ex:  <https://example.org/lab#> .
 @prefix sh:  <http://www.w3.org/ns/shacl#> .
 ex:Result a eng:KgVertexType ; eng:vertexName "Result" ; eng:uniqueIndexOn "result_id" ;

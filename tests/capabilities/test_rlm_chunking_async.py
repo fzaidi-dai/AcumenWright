@@ -3,7 +3,7 @@ model or network.
 """
 from __future__ import annotations
 
-from rag_wright.capabilities.rlm_chunking import (
+from acumenwright.capabilities.rlm_chunking import (
     BoundarySpan,
     ChunkManifest,
     SingleCallBoundaryDiscoverer,

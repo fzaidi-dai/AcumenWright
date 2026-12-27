@@ -1,4 +1,4 @@
-"""Refresh the generated tables in docs/harness.md from the live `rag_wright.harness` (PS-43).
+"""Refresh the generated tables in docs/harness.md from the live `acumenwright.harness` (PS-43).
 
 `docs/harness.md` is the harness tier's design reference. Its prose is written; everything countable in it (the
 field tables, the protocol members, the entry-point signatures, `worker_spec`'s defaults, the counts) is read off
@@ -16,7 +16,7 @@ import inspect
 import re
 from pathlib import Path
 
-import rag_wright.harness as h
+import acumenwright.harness as h
 
 DOC = Path(__file__).resolve().parent.parent / "docs" / "harness.md"
 _BLOCK = re.compile(r"(<!-- generated:(\w+) -->\n)(.*?)(<!-- /generated -->)", re.DOTALL)

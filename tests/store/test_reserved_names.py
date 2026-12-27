@@ -3,12 +3,12 @@
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, temporary_workspace
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import NOT_NULL, KgEdge, KgNode
+from acumenwright.api import EngineConfig, StoreConfig, temporary_workspace
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import NOT_NULL, KgEdge, KgNode
 
 PACK = """
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix : <https://example.org/reserved#> .
 :B a eng:KgVertexType ; eng:vertexName "Batch" ; eng:uniqueIndexOn "case" ;
    eng:kgProperty "case:STRING", "end:DOUBLE", "select:STRING" .

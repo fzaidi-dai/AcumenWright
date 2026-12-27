@@ -7,11 +7,11 @@ from __future__ import annotations
 
 from rdflib import Graph
 
-from rag_wright.capabilities.invoke import capability_impl
-from rag_wright.capabilities.manifests import engine_capabilities
-from rag_wright.contracts.ingestion import Span, Unit
-from rag_wright.contracts.ontology_derivation import DerivationRequest, OntologyProposal
-from rag_wright.subgraphs.ontology_registry_derivation import ainvoke, production_ontology_registry_derivation
+from acumenwright.capabilities.invoke import capability_impl
+from acumenwright.capabilities.manifests import engine_capabilities
+from acumenwright.contracts.ingestion import Span, Unit
+from acumenwright.contracts.ontology_derivation import DerivationRequest, OntologyProposal
+from acumenwright.subgraphs.ontology_registry_derivation import ainvoke, production_ontology_registry_derivation
 
 NS = "http://derived.test/x#"
 SEED_TTL = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -89,9 +89,9 @@ async def test_THE_PIPELINE_RUNS_EVERY_STAGE_AND_RETURNS_THE_PROPOSAL_ADDITIONS_
 def test_IT_IS_REGISTERED_AS_A_SUBGRAPH_INVOKED_BY_NAME() -> None:
     manifest = next(m for m in engine_capabilities() if m.slug == "ontology_registry_derivation")
     assert manifest.kind == "subgraph" and len(manifest.representative_queries) >= 2
-    assert manifest.input_contract == "rag_wright.contracts.ontology_derivation:DerivationRequest"
-    assert manifest.impl_ref == "rag_wright.subgraphs.ontology_registry_derivation:ainvoke"
-    from rag_wright.api import register_capability
+    assert manifest.input_contract == "acumenwright.contracts.ontology_derivation:DerivationRequest"
+    assert manifest.impl_ref == "acumenwright.subgraphs.ontology_registry_derivation:ainvoke"
+    from acumenwright.api import register_capability
     register_capability(manifest)
     assert capability_impl("ontology_registry_derivation") is ainvoke
 

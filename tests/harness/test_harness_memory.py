@@ -1,6 +1,6 @@
 """Where an agent's memory is written, and whose it is.
 
-Ported from RuleWright under ADR-0139's handover (PS-48f); the substrate is `rag_wright.harness.memory`, driven with the
+Ported from RuleWright under ADR-0139's handover (PS-48f); the substrate is `acumenwright.harness.memory`, driven with the
 fabric product's three-part scope. RuleWright's tests of its own memory prompt (that its notes are framed as notes,
 not instructions) stay in RuleWright: the framing is the product's text.
 
@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rag_wright.harness.memory import (
+from acumenwright.harness.memory import (
     MEMORY_SOURCES,
     PRODUCT_ROOT,
     SCOPE_ROOT,
@@ -32,7 +32,7 @@ from rag_wright.harness.memory import (
 from tests.harness.fabric import FabricContext
 
 #: The whole engine, not only the harness: a store backend built anywhere without a namespace merges scopes.
-ENGINE = Path(__file__).resolve().parents[2] / "src" / "rag_wright"
+ENGINE = Path(__file__).resolve().parents[2] / "src" / "acumenwright"
 
 
 def runtime(context: FabricContext | None = None) -> SimpleNamespace:
@@ -141,7 +141,7 @@ def _mode_for(operation: str, path: str) -> str:
     `_check_fs_permission` is what the filesystem middleware actually uses; if it moves, this fails loudly."""
     from deepagents.middleware.filesystem import _check_fs_permission
 
-    from rag_wright.harness.memory import memory_permissions
+    from acumenwright.harness.memory import memory_permissions
 
     return _check_fs_permission(memory_permissions(), operation, path)
 
@@ -156,7 +156,7 @@ def test_PRODUCT_SCOPE_IS_READ_BUT_NEVER_WRITTEN() -> None:
 def test_THE_PRODUCT_NAMESPACE_IS_SHARED_AND_THAT_IS_THE_DESIGN() -> None:
     """**Everywhere else a constant namespace is the bug.** Here it is correct: product knowledge is authored and
     identical for every scope, and what makes it safe is the deny rule beside it, not the namespace."""
-    from rag_wright.harness.memory import product_namespace
+    from acumenwright.harness.memory import product_namespace
 
     assert product_namespace(runtime()) == product_namespace(SimpleNamespace(context=None))
     assert product_namespace(runtime()) == ("product", "memories")
@@ -188,7 +188,7 @@ def test_A_WRITE_TO_THIS_SCOPE_NEEDS_NO_APPROVAL() -> None:
 
 def test_THE_REFUSALS_COME_FIRST_IN_THE_RULE_LIST() -> None:
     """First match wins, so an allow ahead of a deny silently defeats it; asserted on the list itself."""
-    from rag_wright.harness.memory import MEMORY_PERMISSIONS
+    from acumenwright.harness.memory import MEMORY_PERMISSIONS
 
     assert "allow" not in [rule["mode"] for rule in MEMORY_PERMISSIONS], (
         "an `allow` rule is listed; under first-match it can only shadow a later refusal"

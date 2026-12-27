@@ -16,7 +16,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from rag_wright.contracts.ingestion import UnitExtraction
+from acumenwright.contracts.ingestion import UnitExtraction
 from tests.ontology_derivation.procurement import FIELDS, notices
 
 pytestmark = [pytest.mark.model, pytest.mark.embed, pytest.mark.store]
@@ -63,10 +63,10 @@ async def _no_records(unit, *, source_doc_id):
 async def test_INGESTED_NOTICES_FILL_THE_QUEUE_AND_A_REJECTED_TERM_STAYS_OUT(tmp_path) -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import (EngineConfig, StoreConfig, build_ingestion, engine_capabilities, measure_usage,
+    from acumenwright.api import (EngineConfig, StoreConfig, build_ingestion, engine_capabilities, measure_usage,
                                 open_workspace, register_capability)
-    from rag_wright.evals.ontology import ontology_terms
-    from rag_wright.ontology.flags import flag_key, ontology_flagger, set_flag_status, term_flags
+    from acumenwright.evals.ontology import ontology_terms
+    from acumenwright.ontology.flags import flag_key, ontology_flagger, set_flag_status, term_flags
     from tests.ontology_derivation.procurement import graph
 
     load_dotenv()

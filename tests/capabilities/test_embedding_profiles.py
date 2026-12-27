@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.capabilities import embedding_profiles as ep
+from acumenwright.capabilities import embedding_profiles as ep
 
 
 def test_bge_m3_is_the_default_profile_in_both_registries():

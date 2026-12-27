@@ -17,16 +17,16 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.outputs import ChatGeneration, LLMResult
 
-from rag_wright.api import (InMemorySpend, ModelPrice, ModelProfile, SpendCap, SpendCapReached, SpendLimits, SqliteSpend,
+from acumenwright.api import (InMemorySpend, ModelPrice, ModelProfile, SpendCap, SpendCapReached, SpendLimits, SqliteSpend,
                             check_spend_store, register_model_profile, spend_scope)
-from rag_wright.models.spend import CapGuard, most_it_can_cost
+from acumenwright.models.spend import CapGuard, most_it_can_cost
 
 WEDNESDAY = datetime(2026, 12, 23, 12, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)
 def profiles(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.models import profiles as registered
+    from acumenwright.models import profiles as registered
 
     monkeypatch.setattr(registered, "PROFILES", dict(registered.PROFILES))
     price = ModelPrice(input=0.0, output=1000.0, as_of="2026-12-24")  # 1,000 tokens out: exactly $1
@@ -81,8 +81,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from langchain_core.messages import HumanMessage
-from rag_wright.api import ModelPrice, ModelProfile, SpendCap, SpendCapReached, SpendLimits, SqliteSpend, register_model_profile, spend_scope
-from rag_wright.models.spend import CapGuard
+from acumenwright.api import ModelPrice, ModelProfile, SpendCap, SpendCapReached, SpendLimits, SqliteSpend, register_model_profile, spend_scope
+from acumenwright.models.spend import CapGuard
 register_model_profile(ModelProfile(model_id="t-a", price=ModelPrice(input=0, output=1000.0, as_of="2026-12-24")))
 def one(n):
     with spend_scope(SpendLimits(caps=(SpendCap(20, "month"),), store=SqliteSpend(sys.argv[1])), ("acme",)):
@@ -234,7 +234,7 @@ def test_THE_MOST_A_CALL_CAN_COST_COUNTS_ITS_TOOLS_AND_IMAGES_AND_NOT_AN_IMAGES_
 
 
 def test_EVERY_MODEL_THE_SEAM_BUILDS_IS_HELD_AND_HAS_AN_OUTPUT_LIMIT(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.models.seam import build_agent_model, build_model
+    from acumenwright.models.seam import build_agent_model, build_model
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "or-test")
     for build in (build_model, build_agent_model):

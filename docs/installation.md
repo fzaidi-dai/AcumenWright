@@ -42,11 +42,11 @@ rag-wright = { path = "../RAG_Wright", editable = true }   # or: { git = "https:
 
 ### Skills for coding agents
 
-The package ships its Claude Code skills at `rag_wright/.agents/skills/`, matched to the installed version. Link
+The package ships its Claude Code skills at `acumenwright/.agents/skills/`, matched to the installed version. Link
 them into your product repo's `.claude/skills/` (not your global skills folder), and re-run after every upgrade:
 
 ```sh
-SKILLS=$(uv run python -c "import pathlib, rag_wright; print(pathlib.Path(rag_wright.__file__).parent / '.agents' / 'skills')")
+SKILLS=$(uv run python -c "import pathlib, acumenwright; print(pathlib.Path(acumenwright.__file__).parent / '.agents' / 'skills')")
 mkdir -p .claude/skills && for d in "$SKILLS"/*/; do ln -sfn "${d%/}" ".claude/skills/$(basename "$d")"; done
 ```
 
@@ -118,7 +118,7 @@ To serve models yourself, set `RAG_SERVING=vllm` with `VLLM_BASE_URL` and `VLLM_
 returns the number of spans moved:
 
 ```python
-from rag_wright.api import EngineConfig, StoreConfig, migrate_span_fields
+from acumenwright.api import EngineConfig, StoreConfig, migrate_span_fields
 
 config = EngineConfig(store=StoreConfig.from_env())
 moved = migrate_span_fields(config, corpus="my_corpus",

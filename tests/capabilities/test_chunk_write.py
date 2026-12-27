@@ -14,12 +14,12 @@ from typing import Optional
 
 import pytest
 
-from rag_wright.capabilities.chunk_write import ChunkWriter, to_chunk_record
-from rag_wright.capabilities.embedding import ChunkEmbedding
-from rag_wright.capabilities.rlm_chunking import Chunk
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.store.chunk_text import ChunkTextStore
+from acumenwright.capabilities.chunk_write import ChunkWriter, to_chunk_record
+from acumenwright.capabilities.embedding import ChunkEmbedding
+from acumenwright.capabilities.rlm_chunking import Chunk
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.store.chunk_text import ChunkTextStore
 
 _SRC = "contract_a"
 
@@ -224,7 +224,7 @@ _TEST_DB = "ragwright_chunkwrite_test"
 
 @pytest.fixture
 def arcadedb_store():
-    from rag_wright.store.arcadedb import ArcadeDBStore
+    from acumenwright.store.arcadedb import ArcadeDBStore
 
     store = ArcadeDBStore.from_env(database=_TEST_DB, reset=True)
     store.ensure_schema()

@@ -6,10 +6,10 @@ top-k scoring. Hermetic: a fake embedder, judge and decide."""
 
 from __future__ import annotations
 
-from rag_wright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
-from rag_wright.evals.ontology import GoldTerm, OntologyGold, score_ontology_proposal
-from rag_wright.ontology.derivation import link_terms
-from rag_wright.ontology.matching import Term
+from acumenwright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
+from acumenwright.evals.ontology import GoldTerm, OntologyGold, score_ontology_proposal
+from acumenwright.ontology.derivation import link_terms
+from acumenwright.ontology.matching import Term
 from tests.ontology_derivation.test_link import NS, _embed, _t
 
 SEED = [Term("x:Works", "class", "Works", "Construction work."),
@@ -109,8 +109,8 @@ async def test_A_CANDIDATE_NAMED_BY_THE_TERMS_WORDS_AND_MORE_IS_NEVER_ITS_PARENT
     """OD-15: 'Construction work' was placed under 'Structures construction work', its own narrower kind: a label
     with every word of the term's and more names a narrower kind (Clinic construction work is a construction work),
     so it is never offered as the term's parent; a candidate that adds no words to it still is."""
-    from rag_wright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm
-    from rag_wright.ontology.derivation import place_terms
+    from acumenwright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm
+    from acumenwright.ontology.derivation import place_terms
 
     seed = [Term("x:Struct", "value", "Structures construction works", ""),
             Term("x:Site", "value", "Site preparation work", ""),

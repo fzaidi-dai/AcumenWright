@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from rag_wright.capabilities import rlm_chunking as rc
+from acumenwright.capabilities import rlm_chunking as rc
 
 _DOMAIN = re.compile(r"\bcontracts?\b|\bclauses?\b", re.IGNORECASE)
 

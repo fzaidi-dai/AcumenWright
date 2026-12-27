@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import asyncio
 
-from rag_wright.api import BoundaryDiscoverer, build_ingestion, default_chunk_discoverer
-from rag_wright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, StructuralModelFallbackDiscoverer
+from acumenwright.api import BoundaryDiscoverer, build_ingestion, default_chunk_discoverer
+from acumenwright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, StructuralModelFallbackDiscoverer
 from tests.ingestion.test_builder import FIXTURES, _FakeEmbedder, _record_extractor, _ws
 
 

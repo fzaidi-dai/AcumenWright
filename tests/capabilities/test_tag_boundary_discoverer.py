@@ -5,7 +5,7 @@ the model call goes through the tag-parse factory with the flat schema + a stage
 
 from __future__ import annotations
 
-from rag_wright.capabilities.rlm_chunking import (
+from acumenwright.capabilities.rlm_chunking import (
     TagBoundaryDiscoverer,
     _CutIndices,
     _cuts_to_spans,

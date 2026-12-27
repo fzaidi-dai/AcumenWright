@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from langgraph.types import RetryPolicy
 
-from rag_wright.contracts.extraction import EntityMention, ExtractionResult
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.contracts.provenance import ConfidenceTag
-from rag_wright.subgraphs.graph_extraction import build_graph_extraction
+from acumenwright.contracts.extraction import EntityMention, ExtractionResult
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.contracts.provenance import ConfidenceTag
+from acumenwright.subgraphs.graph_extraction import build_graph_extraction
 
 _FAST_RETRY = RetryPolicy(max_attempts=3, initial_interval=0.0)
 _CID = ChunkId.of("doc", 0, "Acme and Beta contract")
@@ -52,8 +52,8 @@ def test_failing_extractor_degrades_to_empty_without_dropping_the_chunk():
 
 
 def test_registers_as_a_subgraph():
-    from rag_wright.capabilities.registry import CapabilityRegistry
-    from rag_wright.subgraphs.graph_extraction import register_graph_extraction_subgraph
+    from acumenwright.capabilities.registry import CapabilityRegistry
+    from acumenwright.subgraphs.graph_extraction import register_graph_extraction_subgraph
 
     reg = CapabilityRegistry()
     register_graph_extraction_subgraph(reg)

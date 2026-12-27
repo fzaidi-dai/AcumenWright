@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, open_workspace
-from rag_wright.contracts.ontology_derivation import OntologyProposal, ReviewDecision
-from rag_wright.ontology.derivation import emit_additions
-from rag_wright.ontology.pack_schema import load_kg_schema
-from rag_wright.ontology.review import apply_decisions, review_items
+from acumenwright.api import EngineConfig, StoreConfig, open_workspace
+from acumenwright.contracts.ontology_derivation import OntologyProposal, ReviewDecision
+from acumenwright.ontology.derivation import emit_additions
+from acumenwright.ontology.pack_schema import load_kg_schema
+from acumenwright.ontology.review import apply_decisions, review_items
 
 pytestmark = [pytest.mark.store]
 

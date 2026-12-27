@@ -1,7 +1,7 @@
-"""PS-32: the tracing helpers a caller that emits its own generations needs, on `rag_wright.api` (the agent harness
+"""PS-32: the tracing helpers a caller that emits its own generations needs, on `acumenwright.api` (the agent harness
 may import only `api`): the switch, the level, open/close a generation, and a flush."""
-from rag_wright import api
-from rag_wright.models import tracing
+from acumenwright import api
+from acumenwright.models import tracing
 
 
 def test_the_helpers_are_the_engine_tracing_functions():

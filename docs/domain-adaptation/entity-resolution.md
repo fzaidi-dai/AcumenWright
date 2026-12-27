@@ -1,7 +1,7 @@
 # Entity resolution
 
 The entity graph is useful only if one real-world entity is one node, however its name varies. The engine gives
-building blocks on `rag_wright.pack_sdk`; `build_ingestion` runs them only if your `document_hook` does.
+building blocks on `acumenwright.pack_sdk`; `build_ingestion` runs them only if your `document_hook` does.
 
 ## The phases
 
@@ -21,8 +21,8 @@ The resolver is closed-world: an unknown name resolves to `None` (an unlinked en
    `RelationshipFact.relationship_type`.
 2. **Provide a resolver**: an `EntityRegistry` filled with `RegistryRecord(entity_id=EntityId(value=...),
    canonical_name=..., aliases=[...], ticker=...)` (name, aliases and the optional short identifier `ticker` are all
-   indexed; ADR-0154), keyed by `rag_wright.ontology.registry.default_surface_key` (which folds the same way) or your
-   own `EntityRegistry(normalize=...)`. Or implement `rag_wright.ontology.registry.EntityResolver` (`resolve(surface)
+   indexed; ADR-0154), keyed by `acumenwright.ontology.registry.default_surface_key` (which folds the same way) or your
+   own `EntityRegistry(normalize=...)`. Or implement `acumenwright.ontology.registry.EntityResolver` (`resolve(surface)
    -> EntityId | None`) over any strategy, honouring the closed world.
 3. **Declare your rules** in your pack and read them into `EntityRules`: `role_terms` ("the applicant") and
    `role_phrases` ("together with"), and the company forms of your markets beyond the built-in English and European
@@ -36,8 +36,8 @@ The resolver is closed-world: an unknown name resolves to `None` (an unlinked en
 import hashlib
 from pathlib import Path
 
-from rag_wright.api import build_ingestion, pack_store
-from rag_wright.pack_sdk import (
+from acumenwright.api import build_ingestion, pack_store
+from acumenwright.pack_sdk import (
     ChunkId, EntityRules, GraphWriter, build_graph_extraction, disambiguate, resolve_entities,
 )
 

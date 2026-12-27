@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 
-from rag_wright.util.concurrent import Progress, map_concurrent
+from acumenwright.util.concurrent import Progress, map_concurrent
 
 
 def test_map_concurrent_preserves_order_and_runs_all():
@@ -48,7 +48,7 @@ def test_progress_echoes_x_over_n_to_stdout(capsys):
 
 def test_timeout_bounds_a_stalled_call_and_does_not_hang():
     import time as _t
-    from rag_wright.util.concurrent import map_concurrent
+    from acumenwright.util.concurrent import map_concurrent
 
     def maybe_slow(x):
         if x == 1:
@@ -63,5 +63,5 @@ def test_timeout_bounds_a_stalled_call_and_does_not_hang():
 
 
 def test_no_timeout_preserves_default_behavior():
-    from rag_wright.util.concurrent import map_concurrent
+    from acumenwright.util.concurrent import map_concurrent
     assert map_concurrent([1, 2, 3], lambda x: x + 1) == [2, 3, 4]

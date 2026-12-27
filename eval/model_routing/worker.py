@@ -10,8 +10,8 @@ from typing import Any
 
 import openai
 
-from rag_wright.api import measure_usage, traced_run
-from rag_wright.harness import (AgentDefinition, AgentDoor, AgentPrompts, ModelAttemptTooSlow, RunBudget, RunOutcome,
+from acumenwright.api import measure_usage, traced_run
+from acumenwright.harness import (AgentDefinition, AgentDoor, AgentPrompts, ModelAttemptTooSlow, RunBudget, RunOutcome,
                                  WorkerReport, agent_chat_model, worker_spec)
 
 from eval.model_routing.ledger import Ledger, PayFirst, RunLimitReached

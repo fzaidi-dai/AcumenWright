@@ -4,12 +4,12 @@ A capability is a named, discoverable unit of work, registered in the runtime ca
 (Agentic Resource Discovery, `urn:air`) entry. Your domain registers its own; the engine invokes them by name with no
 engine edit. The full workflow and definition of done is the `authoring-a-capability` skill; this page orients.
 
-Capability code imports only `rag_wright.api` and `rag_wright.pack_sdk` ([the API reference](../api/README.md));
+Capability code imports only `acumenwright.api` and `acumenwright.pack_sdk` ([the API reference](../api/README.md));
 the rest of the engine is internal.
 
 ## The manifest and the kinds
 
-A frozen `CapabilityManifest` (`rag_wright.api`) has `slug`, `kind`, `display_name`, `description`,
+A frozen `CapabilityManifest` (`acumenwright.api`) has `slug`, `kind`, `display_name`, `description`,
 `representative_queries` (2 to 5 task-like examples; discovery ranks on them), `impl_ref` (`"module:attr"`, the
 factory `(resources, inputs) -> result`), `golden_eval_ref` (its eval), `tags`, `response_bounds`,
 `capability_interface`, and for agent skills `requires` and `skill_runtime`.
@@ -30,7 +30,7 @@ sync (run off the event loop) or async. Cost is collected by the caller's `measu
 
 ```python
 # my_product/caps/pack.py
-from rag_wright.api import engine_capabilities, register_canonical_slugs, register_capability
+from acumenwright.api import engine_capabilities, register_canonical_slugs, register_capability
 
 MY_SPECS = ()                      # your CapabilityManifest objects
 USED = {"jev_decision"}            # the engine capabilities you call

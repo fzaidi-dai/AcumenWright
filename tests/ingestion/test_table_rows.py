@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import IngestSource, TableRow, build_ingestion, parse_document, table_rows
+from acumenwright.api import IngestSource, TableRow, build_ingestion, parse_document, table_rows
 
 from tests.corpus._ooxml_fixtures import make_xlsx
 
@@ -51,8 +51,8 @@ def test_workbook_rows_carry_their_sheet_including_hidden_ones(tmp_path):
 
 
 def test_a_table_split_across_chunks_comes_back_whole(tmp_path):
-    from rag_wright.capabilities.parsing import load_document
-    from rag_wright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, chunk_texts
+    from acumenwright.capabilities.parsing import load_document
+    from acumenwright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, chunk_texts
 
     lines = ["Sr#,Sample,Customer,Standard,Remarks"] + [
         f"{i},SDP {i},Northwind Apparel Ltd,EN 17092,trial note number {i} for the long-running wash test"
@@ -70,7 +70,7 @@ _FIXTURE = Path("tests/fixtures/table-bearing-contract.pdf")
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="PDF fixture not present")
 def test_a_pdf_table_comes_back_with_its_page(tmp_path, monkeypatch):
-    monkeypatch.setattr("rag_wright.capabilities.parsing._vlm_available", lambda: False)  # never a real VLM call
+    monkeypatch.setattr("acumenwright.capabilities.parsing._vlm_available", lambda: False)  # never a real VLM call
     rows = table_rows(parse_document("contract", _FIXTURE, cache_dir=tmp_path / "cache"))
     assert rows and all(r.page and r.page >= 1 for r in rows) and all(any(v for v in r.values) for r in rows)
 
@@ -88,7 +88,7 @@ def test_a_record_unit_carries_its_table_row_inside_the_builder(tmp_path):
     seen: list = []
 
     async def extractor(unit, *, source_doc_id):
-        from rag_wright.api import KgNode, UnitExtraction
+        from acumenwright.api import KgNode, UnitExtraction
 
         seen.append(unit.table_row)
         return UnitExtraction(nodes=[KgNode("Record", "record_id", {

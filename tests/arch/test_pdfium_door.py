@@ -1,11 +1,11 @@
-"""PS-29 (engine issue 0052): every engine use of pdfium goes through `rag_wright.util.pdfium.open_pdf`, which holds
+"""PS-29 (engine issue 0052): every engine use of pdfium goes through `acumenwright.util.pdfium.open_pdf`, which holds
 docling's pdfium lock from open to close -- pdfium is not thread-safe, and documents parse concurrently."""
 from __future__ import annotations
 
 import ast
 from pathlib import Path
 
-_SRC = Path(__file__).resolve().parents[2] / "src" / "rag_wright"
+_SRC = Path(__file__).resolve().parents[2] / "src" / "acumenwright"
 _DOOR = _SRC / "util" / "pdfium.py"
 _FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "table-bearing-contract.pdf"
 
@@ -21,13 +21,13 @@ def _imports_pdfium(path: Path) -> bool:
 
 def test_only_the_door_imports_pypdfium2():
     offenders = [str(p.relative_to(_SRC)) for p in _SRC.rglob("*.py") if p != _DOOR and _imports_pdfium(p)]
-    assert offenders == [], f"use rag_wright.util.pdfium.open_pdf instead of pypdfium2 directly: {offenders}"
+    assert offenders == [], f"use acumenwright.util.pdfium.open_pdf instead of pypdfium2 directly: {offenders}"
 
 
 def test_the_door_holds_doclings_lock_and_closes_the_document():
     from docling.utils.locks import pypdfium2_lock
 
-    from rag_wright.util.pdfium import open_pdf
+    from acumenwright.util.pdfium import open_pdf
 
     with open_pdf(_FIXTURE) as pdf:
         assert pypdfium2_lock.locked() and len(pdf) >= 1
@@ -40,7 +40,7 @@ def test_the_door_takes_bytes_and_releases_the_lock_on_an_unreadable_pdf():
     import pytest
     from docling.utils.locks import pypdfium2_lock
 
-    from rag_wright.util.pdfium import open_pdf
+    from acumenwright.util.pdfium import open_pdf
 
     with open_pdf(_FIXTURE.read_bytes()) as pdf:
         assert len(pdf) >= 1
@@ -55,7 +55,7 @@ def _peak_concurrency(name: str, data: bytes) -> int:
     import time
     from concurrent.futures import ThreadPoolExecutor
 
-    from rag_wright.corpus.document_parser import parse_document_bytes
+    from acumenwright.corpus.document_parser import parse_document_bytes
 
     live, peak, lock = [0], [0], threading.Lock()
 

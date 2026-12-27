@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.models.seam import resolve_connection
+from acumenwright.models.seam import resolve_connection
 
 
 @pytest.fixture(autouse=True)
@@ -40,7 +40,7 @@ def test_unpinned_string_falls_back_to_rag_serving(monkeypatch):
 
 
 def test_base_url_env_override_lets_a_second_server_be_just_another_string(monkeypatch):
-    from rag_wright.models import profiles
+    from acumenwright.models import profiles
 
     monkeypatch.setitem(
         profiles.PROFILES, "qwen-server2",
@@ -52,7 +52,7 @@ def test_base_url_env_override_lets_a_second_server_be_just_another_string(monke
 
 def test_build_model_uses_the_resolved_connection(monkeypatch):
     # build_model constructs the client with the profile's served id + base_url + key (not a global switch)
-    import rag_wright.models.seam as seam
+    import acumenwright.models.seam as seam
 
     captured = {}
 

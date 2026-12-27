@@ -1,7 +1,7 @@
 """AG-5 live eval (ADR-0161): the plate inspection desk (`examples/agent_quickstart.py`) on a real model.
 
 48 questions about the public Steel Plates Faults data (`examples/agent_data/`), each run twice through
-`rag_wright.api.ainvoke_agent`, 4 at a time, with `[eval] i/N` progress (the engine's `arun_eval`). The gold is
+`acumenwright.api.ainvoke_agent`, 4 at a time, with `[eval] i/N` progress (the engine's `arun_eval`). The gold is
 computed from the data by plain code. 30 questions have one right answer, 12 of them worded much like an open one; 18
 leave the measure, the statistic or the threshold open, and the desk should ask which rather than guess. The desk's
 instructions name the words of 6 of those as examples; the other 12 use words they do not (AG-5a).
@@ -21,12 +21,12 @@ from typing import Any
 
 import pytest
 
-from rag_wright.models.profiles import ModelRole, model_for
+from acumenwright.models.profiles import ModelRole, model_for
 
 import examples.agent_quickstart as desk
-from rag_wright.api import GoldItem, GoldSet, ScorerResult, ainvoke_agent, arun_eval
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
+from acumenwright.api import GoldItem, GoldSet, ScorerResult, ainvoke_agent, arun_eval
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
 
 pytestmark = pytest.mark.model
 

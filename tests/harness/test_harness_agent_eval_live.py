@@ -19,9 +19,9 @@ import openpyxl
 import pytest
 
 import examples.agent_quickstart as desk
-from rag_wright.api import (InMemorySpend, SpendCap, SpendLimits, arun_eval, checked_by, compare_evals, measure_usage,
+from acumenwright.api import (InMemorySpend, SpendCap, SpendLimits, arun_eval, checked_by, compare_evals, measure_usage,
                             score_answers)
-from rag_wright.harness import (AgentDoor, FileTrajectories, RunVerdict, agent_task, judged_turns, load_cases,
+from acumenwright.harness import (AgentDoor, FileTrajectories, RunVerdict, agent_task, judged_turns, load_cases,
                                 record_verdict, register_trajectory_store, write_cases)
 
 pytestmark = pytest.mark.model

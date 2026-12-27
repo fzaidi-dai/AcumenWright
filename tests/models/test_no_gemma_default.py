@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright import pack_sdk
-from rag_wright.models import profiles
-from rag_wright.models.profiles import ModelRole, model_for, profile_for
+from acumenwright import pack_sdk
+from acumenwright.models import profiles
+from acumenwright.models.profiles import ModelRole, model_for, profile_for
 
 
 @pytest.fixture(autouse=True)

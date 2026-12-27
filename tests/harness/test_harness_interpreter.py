@@ -14,9 +14,9 @@ import pytest
 from deepagents import create_deep_agent
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness.agent import build_chat_agent
-from rag_wright.harness.tiers import build_orchestrator
-from rag_wright.harness.withhold import WITHHELD_FROM_CHAT, WITHHELD_FROM_ORCHESTRATOR
+from acumenwright.harness.agent import build_chat_agent
+from acumenwright.harness.tiers import build_orchestrator
+from acumenwright.harness.withhold import WITHHELD_FROM_CHAT, WITHHELD_FROM_ORCHESTRATOR
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings, scripted
 
 

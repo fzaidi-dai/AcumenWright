@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from rag_wright.api import EngineConfig, IngestOptions, StoreConfig
+from acumenwright.api import EngineConfig, IngestOptions, StoreConfig
 
 
 def _store_cfg():

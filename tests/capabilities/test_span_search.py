@@ -8,7 +8,7 @@ import asyncio
 
 import pytest
 
-from rag_wright.capabilities.span_search import SpanHit, select_with_dense_floor, span_search
+from acumenwright.capabilities.span_search import SpanHit, select_with_dense_floor, span_search
 
 
 class _Embedder:
@@ -79,7 +79,7 @@ def test_select_with_dense_floor_reserves_slots():
 
 
 def test_the_public_call_uses_the_workspace_store_and_embedder(monkeypatch):
-    from rag_wright import api
+    from acumenwright import api
 
     class _Ws:
         _store, embedder = _Store(), _Embedder()
@@ -90,7 +90,7 @@ def test_the_public_call_uses_the_workspace_store_and_embedder(monkeypatch):
 
 
 def test_a_workspace_without_an_embedder_is_refused():
-    from rag_wright import api
+    from acumenwright import api
 
     class _Ws:
         _store, embedder = _Store(), None
@@ -103,8 +103,8 @@ def test_a_workspace_without_an_embedder_is_refused():
 @pytest.mark.embed
 def test_live_span_search_over_a_real_workspace():
     """Real ArcadeDB, real BGE-M3: spans indexed the way ingestion indexes them, found by meaning, scoped and cited."""
-    from rag_wright.api import EngineConfig, StoreConfig, temporary_workspace
-    from rag_wright.contracts.span import SpanRecord
+    from acumenwright.api import EngineConfig, StoreConfig, temporary_workspace
+    from acumenwright.contracts.span import SpanRecord
 
     texts = {
         "d1": ["The fabric shrank by four percent after the second wash.",
@@ -120,7 +120,7 @@ def test_live_span_search_over_a_real_workspace():
                     span_id=f"{doc}:0:h#{i}", parent_chunk_id=f"{doc}:0:h", span_index=i, text=text,
                     dense_vector=list(d), sparse_vector=sp, document_id=doc, doc_start=i * 100,
                     doc_end=i * 100 + len(text)))
-        from rag_wright.api import span_search
+        from acumenwright.api import span_search
 
         hits = span_search(ws, "how much did the cloth shrink when washed", k=2)
         assert hits[0].span_id == "d1:0:h#0" and hits[0].document_id == "d1" and hits[0].rank == 1

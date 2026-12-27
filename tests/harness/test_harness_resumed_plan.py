@@ -26,7 +26,7 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
-from rag_wright.harness import WhatTheRunCalled, build_chat_agent, resume_run, start_run, worker_spec
+from acumenwright.harness import WhatTheRunCalled, build_chat_agent, resume_run, start_run, worker_spec
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import PrecedentSurface, _call, _delegate, _Script
 

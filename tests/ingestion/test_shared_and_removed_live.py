@@ -7,7 +7,7 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import KgEdge, KgNode, kg_count, kg_read, kg_update, kg_write, remove_document, term_flags
+from acumenwright.api import KgEdge, KgNode, kg_count, kg_read, kg_update, kg_write, remove_document, term_flags
 from tests.ingestion import test_reingest_live
 
 pytestmark = [pytest.mark.store, pytest.mark.parse, pytest.mark.embed]
@@ -126,7 +126,7 @@ def test_a_cited_link_from_before_the_lists_goes(lab):
 
 @pytest.mark.parametrize("remove", ["the file from its parent", "the parent"])
 def test_embedded_files_from_before_the_lists_go_whole(lab, tmp_path, remove):
-    from rag_wright.api import IngestSource, build_ingestion
+    from acumenwright.api import IngestSource, build_ingestion
     from tests.corpus._ooxml_fixtures import make_xlsx, packager
     from tests.ingestion.test_builder import _report_docx
 
@@ -163,7 +163,7 @@ def test_removing_a_document_leaves_what_others_say(lab):
 
 
 def test_removing_a_document_takes_its_embedded_files(lab, tmp_path):
-    from rag_wright.api import IngestSource, build_ingestion
+    from acumenwright.api import IngestSource, build_ingestion
     from tests.corpus._ooxml_fixtures import make_xlsx, packager
     from tests.ingestion.test_builder import _report_docx
     from tests.ingestion.test_reingest_live import _extract
@@ -210,8 +210,8 @@ def test_a_removal_that_fails_says_so_and_can_be_run_again(lab, monkeypatch):
 # --- the ontology review queue ---
 
 def _flag(lab, label, *documents, status="pending", quote=None):
-    from rag_wright.api import TermFlag, flag_terms, set_flag_status
-    from rag_wright.contracts.ontology_derivation import Evidence
+    from acumenwright.api import TermFlag, flag_terms, set_flag_status
+    from acumenwright.contracts.ontology_derivation import Evidence
 
     evidence = []
     for doc in documents:
@@ -254,8 +254,8 @@ def test_a_term_the_document_still_names_keeps_its_support(lab):
 
 
 def test_a_decision_made_during_the_clean_up_is_kept(lab, monkeypatch):
-    from rag_wright.api import set_flag_status
-    from rag_wright.ontology import flags as queue
+    from acumenwright.api import set_flag_status
+    from acumenwright.ontology import flags as queue
 
     lab.ingest(a=["The reading r1 is 410 N.", "A tear is noted here."])
     key, settled = _flag(lab, "tear", "a"), queue._without_support
@@ -273,7 +273,7 @@ def test_a_decision_made_during_the_clean_up_is_kept(lab, monkeypatch):
 
 
 def test_a_queue_that_cannot_be_updated_is_reported_and_done_the_next_time(lab, monkeypatch):
-    from rag_wright.ontology import flags as queue
+    from acumenwright.ontology import flags as queue
 
     lab.ingest(a=["The reading r1 is 410 N.", "A tear is noted here."])
     _flag(lab, "tear", "a")
@@ -291,8 +291,8 @@ def test_a_queue_that_cannot_be_updated_is_reported_and_done_the_next_time(lab, 
 
 
 def test_an_entry_of_other_documents_is_left_alone(lab):
-    from rag_wright.api import TermFlag, flag_terms
-    from rag_wright.contracts.ontology_derivation import Evidence
+    from acumenwright.api import TermFlag, flag_terms
+    from acumenwright.contracts.ontology_derivation import Evidence
 
     lab.ingest(a=["The reading r1 is 410 N."])
     twice = [Evidence(unit_id="u", quote="tear")] * 2

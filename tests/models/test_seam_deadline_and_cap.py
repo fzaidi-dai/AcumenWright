@@ -10,8 +10,8 @@ import openai
 import pytest
 from langchain_core.runnables import RunnableLambda
 
-from rag_wright.models import profiles, seam
-from rag_wright.models.seam import ModelCallTimeout, _ainvoke_bounded, build_structured
+from acumenwright.models import profiles, seam
+from acumenwright.models.seam import ModelCallTimeout, _ainvoke_bounded, build_structured
 from tests.async_helpers import FakeAsyncRunnable
 
 _THINKING_QWEN = ("qwen/qwen3.8-27b", "qwen3.8-27b-or", "qwen3.8-27b-modal", "qwen3.8-27b-modal-or")
@@ -133,7 +133,7 @@ def test_any_other_bad_request_still_fails():
 
 def test_A_REASONING_DEEPSEEK_SETS_FREE_TEXT_REASONING_EXPLICITLY() -> None:
     """Issue 0020 (OD-4): unset, a reasoning model's free-text streaming answer can come back empty."""
-    from rag_wright.models.profiles import PROFILES
+    from acumenwright.models.profiles import PROFILES
 
     assert PROFILES["deepseek/deepseek-v4.1-flash"].text_extra_body == {"reasoning": {"enabled": False}}
 
@@ -141,7 +141,7 @@ def test_A_REASONING_DEEPSEEK_SETS_FREE_TEXT_REASONING_EXPLICITLY() -> None:
 def test_THE_DATED_V4_1_FLASH_AND_THE_FLASH_ALIAS_ARE_DRIVEN_LIKE_V4_1_FLASH() -> None:
     """The 2026-12-14 release and OpenRouter's moving alias: unregistered, they would lose throughput routing and,
     on the free-text path, the explicit reasoning-off issue 0020 needs."""
-    from rag_wright.models.profiles import profile_for
+    from acumenwright.models.profiles import profile_for
 
     base = profile_for("deepseek/deepseek-v4.1-flash")
     for model_id in ("deepseek/deepseek-v4.1-flash-1214", "~deepseek/deepseek-flash-latest"):

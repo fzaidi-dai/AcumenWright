@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.contracts.ontology_derivation import ConsolidatedTerm
-from rag_wright.evals.ontology import _miss, _wup, gold_terms
-from rag_wright.ontology.derivation import _with_parent, jev_decide, place_terms
-from rag_wright.ontology.matching import TermMatcher, Wording, jev_judge
+from acumenwright.contracts.ontology_derivation import ConsolidatedTerm
+from acumenwright.evals.ontology import _miss, _wup, gold_terms
+from acumenwright.ontology.derivation import _with_parent, jev_decide, place_terms
+from acumenwright.ontology.matching import TermMatcher, Wording, jev_judge
 from tests.ontology_derivation.procurement import procurement_gold
 
 pytestmark = [pytest.mark.model, pytest.mark.embed]
@@ -33,8 +33,8 @@ def log(message: str) -> None:
 async def test_PLACEMENT_ON_LEFT_OUT_SEED_TERMS() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.api import engine_capabilities, register_capability
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     load_dotenv()
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

@@ -8,17 +8,17 @@ coreference seam, cluster precision/recall on a small labeled fixture, and regis
 
 from __future__ import annotations
 
-from rag_wright.capabilities.disambiguation import (
+from acumenwright.capabilities.disambiguation import (
     CoreferenceResolver,
     DisambiguationResult,
     MentionCluster,
     disambiguate,
     register_entity_disambiguation,
 )
-from rag_wright.capabilities.registry import CapabilityRegistry
-from rag_wright.contracts.extraction import EntityMention, ExtractionResult
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.contracts.provenance import ConfidenceTag
+from acumenwright.capabilities.registry import CapabilityRegistry
+from acumenwright.contracts.extraction import EntityMention, ExtractionResult
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.contracts.provenance import ConfidenceTag
 
 _ORG = "Organization"
 _X = ConfidenceTag.EXTRACTED
@@ -59,7 +59,7 @@ def test_possessive_apostrophe_variants_collapse():
 
 
 def test_rejects_placeholders_role_artifacts_generics_and_alias_only_mentions():
-    from rag_wright.corpus.canonicalize import EntityRules
+    from acumenwright.corpus.canonicalize import EntityRules
 
     result = disambiguate([_result(
         0,

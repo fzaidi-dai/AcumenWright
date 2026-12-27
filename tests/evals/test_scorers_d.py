@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import (DocumentEvaluation, GoldItem, GoldSet, IngestionEvaluation, LabelEvaluation,
+from acumenwright.api import (DocumentEvaluation, GoldItem, GoldSet, IngestionEvaluation, LabelEvaluation,
                             score_generation, score_ingestion)
 
 QA = GoldSet(name="qa", version="1", items=[

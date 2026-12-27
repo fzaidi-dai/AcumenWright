@@ -15,7 +15,7 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import InMemoryLedger, InsufficientCredits, SqliteLedger, check_ledger
+from acumenwright.api import InMemoryLedger, InsufficientCredits, SqliteLedger, check_ledger
 
 
 async def test_THE_IN_MEMORY_LEDGER_CONFORMS() -> None:
@@ -56,7 +56,7 @@ async def test_A_HOLD_PAST_THE_BALANCE_SAYS_WHAT_IS_AVAILABLE_AND_WHAT_WAS_NEEDE
 async def test_THE_CONFORMANCE_SUITE_CATCHES_A_LEDGER_THAT_OVERDRAWS() -> None:
     class Overdraws(InMemoryLedger):
         async def hold(self, account, credits, *, key, run_id=None):
-            from rag_wright.api.credits import _Hold, _whole
+            from acumenwright.api.credits import _Hold, _whole
 
             _whole(credits)
             available = (await self.balance(account)).available
@@ -71,7 +71,7 @@ async def test_THE_CONFORMANCE_SUITE_CATCHES_A_LEDGER_THAT_OVERDRAWS() -> None:
 
 _HOLDER = """
 import asyncio, sys
-from rag_wright.api import InsufficientCredits, SqliteLedger
+from acumenwright.api import InsufficientCredits, SqliteLedger
 
 async def main(path, name):
     ledger = SqliteLedger(path)

@@ -10,8 +10,8 @@ indexes bind (T13), so the tests pin dimension, key/value ranges, and JSON round
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
-from rag_wright.contracts.identifiers import ChunkId
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
+from acumenwright.contracts.identifiers import ChunkId
 
 
 def _dense(fill=0.1):

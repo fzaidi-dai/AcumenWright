@@ -12,7 +12,7 @@ import threading
 
 import pytest
 
-from rag_wright.capabilities.answer_generator import (
+from acumenwright.capabilities.answer_generator import (
     EvidenceItem,
     GeneratedAnswer,
     _evidence_block,
@@ -22,8 +22,8 @@ from rag_wright.capabilities.answer_generator import (
     generate_answer_reasoned,
     register_generation,
 )
-from rag_wright.capabilities.registry import CapabilityRegistry
-from rag_wright.capabilities.vision_to_text import vision_to_text
+from acumenwright.capabilities.registry import CapabilityRegistry
+from acumenwright.capabilities.vision_to_text import vision_to_text
 
 
 class _StubModel:
@@ -213,7 +213,7 @@ def test_registers_under_fr_c_9():
 
 def test_generation_method_loads_the_skill_body_without_frontmatter():
     # prompt-parity: the generation instruction is authored in skills/generation/SKILL.md, not hardcoded
-    from rag_wright.capabilities.answer_generator import generation_method
+    from acumenwright.capabilities.answer_generator import generation_method
 
     method = generation_method()
     assert method and not method.startswith("---")  # YAML frontmatter stripped
@@ -328,7 +328,7 @@ _C2 = "CHANGEPOINT_2000-EX-10.6:557:00a457517ca0dab3"
 
 
 def test_parse_tagged_answer_wellformed():
-    from rag_wright.capabilities.answer_generator import parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import parse_tagged_answer
 
     text = (f"<answer>\nLiability is capped at fees paid [{_C1}], except uncapped for confidentiality "
             f"[{_C2}].\n</answer>\n<citations>\n{_C1}\n{_C2}\n</citations>")
@@ -339,35 +339,35 @@ def test_parse_tagged_answer_wellformed():
 
 
 def test_parse_tagged_answer_missing_block_falls_back_to_inline():
-    from rag_wright.capabilities.answer_generator import parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import parse_tagged_answer
 
     ans = parse_tagged_answer(f"<answer>Governed by Texas law [{_C1}].</answer>")  # no <citations> block
     assert not ans.abstained and ans.citations == [_C1]  # recovered the inline [chunk_id]
 
 
 def test_parse_tagged_answer_no_tags_uses_whole_text_and_inline_cites():
-    from rag_wright.capabilities.answer_generator import parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import parse_tagged_answer
 
     ans = parse_tagged_answer(f"The cap is 1x fees [{_C1}] and it excludes indirect damages.")  # bare prose
     assert not ans.abstained and _C1 in ans.citations and ans.answer.startswith("The cap")
 
 
 def test_parse_tagged_answer_abstain_marker():
-    from rag_wright.capabilities.answer_generator import parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import parse_tagged_answer
 
     assert parse_tagged_answer("<abstain/>").abstained
     assert parse_tagged_answer("  ").abstained  # empty -> abstain
 
 
 def test_parse_tagged_answer_dedupes_block_and_inline():
-    from rag_wright.capabilities.answer_generator import parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import parse_tagged_answer
 
     ans = parse_tagged_answer(f"<answer>x [{_C1}]</answer><citations>{_C1}</citations>")
     assert ans.citations == [_C1]  # not duplicated across block + inline
 
 
 def test_tagged_freetext_model_generates_and_parses(monkeypatch):
-    from rag_wright.capabilities import answer_generator as ag
+    from acumenwright.capabilities import answer_generator as ag
 
     seen = {}
 
@@ -389,7 +389,7 @@ def test_tagged_freetext_model_generates_and_parses(monkeypatch):
 
 def test_answer_model_for_is_universally_tag_parse():
     # ADR-0045: generation is ALWAYS the client-side tag-parse path, for every model (LLM-agnostic).
-    from rag_wright.capabilities.answer_generator import TaggedFreeTextAnswerModel, answer_model_for
+    from acumenwright.capabilities.answer_generator import TaggedFreeTextAnswerModel, answer_model_for
 
     for mid in ("google/gemma-4-31B-it-qat-w4a16-ct", "ibm-granite/granite-4.2-8b", "google/gemma-4-31b-it"):
         assert isinstance(answer_model_for(mid), TaggedFreeTextAnswerModel)
@@ -416,7 +416,7 @@ def test_vision_to_text_calls_the_vision_model():
 
 def test_vision_to_text_registers_as_an_agent_skill():
     # SKILL-SPLIT: a single grounded vision-language act (like generation), not a function
-    from rag_wright.capabilities.vision_to_text import VisionTranscription, register_vision_to_text
+    from acumenwright.capabilities.vision_to_text import VisionTranscription, register_vision_to_text
 
     registry = CapabilityRegistry()
     register_vision_to_text(registry)
@@ -427,7 +427,7 @@ def test_vision_to_text_registers_as_an_agent_skill():
 
 
 def test_transcription_method_loads_the_skill_body_without_frontmatter():
-    from rag_wright.capabilities.vision_to_text import transcription_method
+    from acumenwright.capabilities.vision_to_text import transcription_method
 
     method = transcription_method()
     assert method and not method.startswith("---")  # YAML frontmatter stripped
@@ -439,7 +439,7 @@ def test_transcription_method_loads_the_skill_body_without_frontmatter():
 
 @pytest.mark.model
 def test_live_generation_grounds_and_cites_or_abstains():
-    from rag_wright.capabilities.answer_generator import SeamAnswerModel
+    from acumenwright.capabilities.answer_generator import SeamAnswerModel
 
     evidence = [
         EvidenceItem(chunk_id="docA:0:h", text="This Agreement is between Acme Corporation and Beta LLC."),
@@ -457,7 +457,7 @@ def test_live_generation_grounds_and_cites_or_abstains():
 def test_live_vision_to_text_transcribes_a_synthetic_image():
     from PIL import Image, ImageDraw
 
-    from rag_wright.capabilities.vision_to_text import SeamVisionModel
+    from acumenwright.capabilities.vision_to_text import SeamVisionModel
 
     image = Image.new("RGB", (320, 90), "white")
     ImageDraw.Draw(image).text((10, 35), "HELLO WORLD", fill="black")
@@ -472,28 +472,28 @@ def test_live_vision_to_text_transcribes_a_synthetic_image():
 
 
 def test_answer_kind_backward_compat_derives_from_abstained():
-    from rag_wright.capabilities.answer_generator import AnswerKind, GeneratedAnswer
+    from acumenwright.capabilities.answer_generator import AnswerKind, GeneratedAnswer
     # existing construction (abstained only, no answer_kind) still works and derives the kind
     assert GeneratedAnswer(answer="a", citations=["c"], abstained=False).answer_kind is AnswerKind.ANSWERED
     assert GeneratedAnswer(answer="a", citations=[], abstained=True).answer_kind is AnswerKind.ABSTAINED
 
 
 def test_answer_kind_partial_forces_abstained_false():
-    from rag_wright.capabilities.answer_generator import AnswerKind, GeneratedAnswer
+    from acumenwright.capabilities.answer_generator import AnswerKind, GeneratedAnswer
     g = GeneratedAnswer(answer="found related but not the exact term", citations=["c"],
                         abstained=False, answer_kind=AnswerKind.PARTIAL)
     assert g.answer_kind is AnswerKind.PARTIAL and g.abstained is False
 
 
 def test_answer_kind_abstained_forces_abstained_true():
-    from rag_wright.capabilities.answer_generator import AnswerKind, GeneratedAnswer
+    from acumenwright.capabilities.answer_generator import AnswerKind, GeneratedAnswer
     # answer_kind wins when explicitly set: ABSTAINED -> abstained True even if passed False
     assert GeneratedAnswer(answer="x", citations=[], abstained=False,
                            answer_kind=AnswerKind.ABSTAINED).abstained is True
 
 
 def test_parse_tagged_answer_marks_partial():
-    from rag_wright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
     g = parse_tagged_answer(
         "<answer>Mentions a related policy [X:1:aa11bbbb2222] but does not state the requirement.</answer>\n"
         "<partial/>\n<citations>X:1:aa11bbbb2222</citations>")
@@ -502,14 +502,14 @@ def test_parse_tagged_answer_marks_partial():
 
 
 def test_parse_tagged_answer_default_kinds():
-    from rag_wright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
     assert parse_tagged_answer("<abstain/>").answer_kind is AnswerKind.ABSTAINED
     g = parse_tagged_answer("<answer>Capped at 2x [X:1:aa11bbbb2222].</answer><citations>X:1:aa11bbbb2222</citations>")
     assert g.answer_kind is AnswerKind.ANSWERED
 
 
 def test_finalize_propagates_partial_and_coerces_uncited_partial_to_abstain():
-    from rag_wright.capabilities.answer_generator import AnswerKind, EvidenceItem, GeneratedAnswer, _finalize
+    from acumenwright.capabilities.answer_generator import AnswerKind, EvidenceItem, GeneratedAnswer, _finalize
     ev = [EvidenceItem(chunk_id="X:1:aa11bbbb2222", text="a related mention")]
     raw = GeneratedAnswer(answer="related [X:1:aa11bbbb2222]", citations=["X:1:aa11bbbb2222"],
                           abstained=False, answer_kind=AnswerKind.PARTIAL)
@@ -529,7 +529,7 @@ _NOT_THERE = ("<answer>\nThe provided evidence does not contain any provisions r
 
 
 def test_support_none_is_an_abstention_that_keeps_its_reason():
-    from rag_wright.capabilities.answer_generator import AnswerKind, _finalize, parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import AnswerKind, _finalize, parse_tagged_answer
 
     raw = parse_tagged_answer(_NOT_THERE + "<support>none</support>")
     assert raw.abstained and raw.answer_kind is AnswerKind.ABSTAINED and raw.citations == []
@@ -539,7 +539,7 @@ def test_support_none_is_an_abstention_that_keeps_its_reason():
 
 
 def test_support_partial_and_full_set_the_kind():
-    from rag_wright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
 
     body = f"<answer>Capped at fees [{_C1}].</answer><citations>{_C1}</citations>"
     assert parse_tagged_answer(body + "<support>partial</support>").answer_kind is AnswerKind.PARTIAL
@@ -547,14 +547,14 @@ def test_support_partial_and_full_set_the_kind():
 
 
 def test_a_response_without_the_support_tag_parses_as_before():
-    from rag_wright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
+    from acumenwright.capabilities.answer_generator import AnswerKind, parse_tagged_answer
 
     assert parse_tagged_answer(_NOT_THERE).answer_kind is AnswerKind.ANSWERED  # older outputs keep their meaning
     assert parse_tagged_answer(_NOT_THERE + "<partial/>").answer_kind is AnswerKind.PARTIAL
 
 
 def test_the_instructions_require_the_support_tag_and_say_what_none_covers():
-    from rag_wright.capabilities.answer_generator import _TAG_INSTRUCTIONS
+    from acumenwright.capabilities.answer_generator import _TAG_INSTRUCTIONS
 
     assert "<support>" in _TAG_INSTRUCTIONS and "none" in _TAG_INSTRUCTIONS
     assert "no such provision" in _TAG_INSTRUCTIONS
@@ -564,7 +564,7 @@ def test_the_instructions_require_the_support_tag_and_say_what_none_covers():
 
 
 def test_a_bracketed_framing_marked_inferred_is_scrubbed_whatever_its_domain():
-    from rag_wright.capabilities.answer_generator import _scrub_prose
+    from acumenwright.capabilities.answer_generator import _scrub_prose
 
     ev = [EvidenceItem(chunk_id="c1", text="x")]
     assert _scrub_prose("Escalated to the on-call lead [Escalation of the outage (inferred)].", ev) == \
@@ -574,14 +574,14 @@ def test_a_bracketed_framing_marked_inferred_is_scrubbed_whatever_its_domain():
 
 
 def test_a_quoted_bracket_that_is_not_an_annotation_survives():
-    from rag_wright.capabilities.answer_generator import _scrub_prose
+    from acumenwright.capabilities.answer_generator import _scrub_prose
 
     ev = [EvidenceItem(chunk_id="c1", text="x")]
     assert _scrub_prose("See [Exception List] in Schedule 2.", ev) == "See [Exception List] in Schedule 2."
 
 
 def test_the_reasoning_step_speaks_of_inferred_items_not_a_domain():
-    from rag_wright.capabilities.answer_generator import _REASON_HEADER
+    from acumenwright.capabilities.answer_generator import _REASON_HEADER
 
     assert "inferred" in _REASON_HEADER
     assert "carve" not in _REASON_HEADER.lower() and "exception" not in _REASON_HEADER.lower()

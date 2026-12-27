@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.ontology.derivation import consolidate_terms, ground_terms, propose_terms
-from rag_wright.ontology.matching import jev_judge, term_key
+from acumenwright.ontology.derivation import consolidate_terms, ground_terms, propose_terms
+from acumenwright.ontology.matching import jev_judge, term_key
 from tests.ontology_derivation.procurement import _units
 
 pytestmark = [pytest.mark.model, pytest.mark.embed]
@@ -16,8 +16,8 @@ pytestmark = [pytest.mark.model, pytest.mark.embed]
 async def test_CONSOLIDATE_TEN_NOTICES() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.api import engine_capabilities, register_capability
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     load_dotenv()
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

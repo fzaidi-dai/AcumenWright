@@ -20,7 +20,7 @@ os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")  # litellm's bundl
 # import, so it is set here; a live run that must download a model first sets HF_HUB_OFFLINE=0.
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
-from rag_wright.capabilities.manifests import engine_capabilities, register_capability  # noqa: E402
+from acumenwright.capabilities.manifests import engine_capabilities, register_capability  # noqa: E402
 
 for _manifest in engine_capabilities():
     register_capability(_manifest)
@@ -62,10 +62,10 @@ def _no_network_unless_live(request, monkeypatch):
 def _no_decision_model_unless_asked(request, monkeypatch):
     if request.node.get_closest_marker("model"):
         return
-    import rag_wright.api
-    import rag_wright.capabilities.jev_decision as jev
+    import acumenwright.api
+    import acumenwright.capabilities.jev_decision as jev
 
-    invoke, real = rag_wright.api.ainvoke_model, jev.jev_decision
+    invoke, real = acumenwright.api.ainvoke_model, jev.jev_decision
 
     @functools.wraps(invoke)  # the public surface still reads as itself (the API reference test)
     async def no_decision_model(name: str, inputs: dict, **kwargs: object) -> object:
@@ -73,7 +73,7 @@ def _no_decision_model_unless_asked(request, monkeypatch):
             raise RuntimeError("the decision model is not called in a hermetic test")
         return await invoke(name, inputs, **kwargs)
 
-    monkeypatch.setattr(rag_wright.api, "ainvoke_model", no_decision_model)
+    monkeypatch.setattr(acumenwright.api, "ainvoke_model", no_decision_model)
 
 
 # ING-CLEAN: a live store test leaves no database behind. The databases created DURING a `store` test whose names
@@ -112,7 +112,7 @@ def _drop_test_databases(request):
     after = _database_names()
     if before is None or after is None:
         return
-    from rag_wright.store.arcadedb import ArcadeDBStore
+    from acumenwright.store.arcadedb import ArcadeDBStore
 
     for name in sorted(after - before):
         if _TEST_DB.match(name):

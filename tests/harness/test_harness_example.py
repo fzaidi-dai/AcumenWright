@@ -46,7 +46,7 @@ def test_THE_EXAMPLE_PRODUCT_DELEGATES_AND_RELAYS_ITS_WORKERS_ANSWER() -> None:
 
 
 def test_THE_EXAMPLE_WORKERS_HOLD_EVERY_OPERATION() -> None:
-    from rag_wright.harness import worker_operations
+    from acumenwright.harness import worker_operations
 
     example = _example()
 

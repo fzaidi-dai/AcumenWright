@@ -1,6 +1,6 @@
 """The agent a run is conducted by: the chat-manager, built per run from the product's definition.
 
-Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `rag_wright.harness.agent`, driven
+Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `acumenwright.harness.agent`, driven
 through the fabric product. RuleWright's tests of its own prompt's wording (its scope, another matter, an instruction
 inside a document, when to stop delegating) stay in RuleWright: the words are the product's.
 
@@ -17,8 +17,8 @@ import textwrap
 
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import agent as agent_module
-from rag_wright.harness.agent import build_chat_agent
+from acumenwright.harness import agent as agent_module
+from acumenwright.harness.agent import build_chat_agent
 from tests.harness.fabric import FabricContext, _a_context, _fabric, _resources, _settings, scripted
 
 

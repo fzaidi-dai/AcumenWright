@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import NOT_NULL, Range
-from rag_wright.store.seam import KgNode
+from acumenwright.api import NOT_NULL, Range
+from acumenwright.store.seam import KgNode
 from tests.store.test_kg_mutations import _store
 
 
@@ -43,7 +43,7 @@ def test_a_range_needs_one_bound_per_side_and_scalar_bounds(kwargs):
 
 @pytest.fixture
 def store():
-    from rag_wright.store.arcadedb import ArcadeDBStore
+    from acumenwright.store.arcadedb import ArcadeDBStore
 
     s = ArcadeDBStore.from_env(database="ragwright_test_kg_range", reset=True)
     s.ensure_schema()

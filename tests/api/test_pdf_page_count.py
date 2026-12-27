@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import pdf_page_count
+from acumenwright.api import pdf_page_count
 
 PDF = Path(__file__).resolve().parents[1] / "fixtures" / "table-bearing-contract.pdf"
 
@@ -23,7 +23,7 @@ def test_an_unreadable_pdf_raises_a_value_error():
 
 
 def test_it_waits_for_a_pdf_parse_in_another_thread():
-    from rag_wright.util.pdfium import pdf_work
+    from acumenwright.util.pdfium import pdf_work
 
     held, done = threading.Event(), {}
 

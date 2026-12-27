@@ -70,7 +70,7 @@ def test_the_skill_example_runs_end_to_end(tmp_path, capsys):
         for doc in report.documents:
             assert doc.units >= 3 and doc.records == doc.units
             assert not doc.extraction_failures and not doc.span_failures  # nothing lost to a write conflict
-        from rag_wright.api import kg_read
+        from acumenwright.api import kg_read
 
         rows = kg_read(ws, "Section", fields=["section_id", "title", "span_id"])
         assert len(rows) == sum(d.records for d in report.documents) and all(r["span_id"] for r in rows)

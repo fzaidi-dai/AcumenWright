@@ -5,8 +5,8 @@ of the gold parent; too specific: a descendant; elsewhere), a graded score (Wu &
 
 from __future__ import annotations
 
-from rag_wright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
-from rag_wright.evals.ontology import GoldTerm, OntologyGold, score_ontology_proposal
+from acumenwright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
+from acumenwright.evals.ontology import GoldTerm, OntologyGold, score_ontology_proposal
 
 EX = "http://example.org/o#"
 #            Works

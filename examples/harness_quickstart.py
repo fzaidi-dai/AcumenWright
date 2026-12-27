@@ -1,6 +1,6 @@
 """A whole product on the agent harness, in one file: a maintenance desk that answers questions about its tickets.
 
-Everything here is what a product writes; everything imported from `rag_wright.harness` is what the engine runs
+Everything here is what a product writes; everything imported from `acumenwright.harness` is what the engine runs
 for it (`docs/harness.md`). The engine's tests execute this file with a scripted model
 (`tests/harness/test_harness_example.py`), so it stays a working composition rather than a sketch.
 
@@ -21,7 +21,7 @@ from typing import Any
 from langchain_core.tools import tool
 from pydantic import Field
 
-from rag_wright.harness import (AgentDefinition, AgentPrompts, ModelAttemptTooSlow, RunResult, WorkerReport,
+from acumenwright.harness import (AgentDefinition, AgentPrompts, ModelAttemptTooSlow, RunResult, WorkerReport,
                                 build_chat_agent, start_run, worker_spec)
 
 # --- 1. The context: who the run is for. The substrate reads `scope` and `shared_scope` and nothing else. ---

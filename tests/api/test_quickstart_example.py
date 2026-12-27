@@ -1,6 +1,6 @@
 """RX-1 (ADR-0150): the quickstart is a neutral product of its own. It ingests two quality reports through
 `build_ingestion` with its own pack and extractor, then answers a question with citations, using only
-`rag_wright.api`. The hermetic tests pin its shape; the live test runs it end to end against ArcadeDB, the BGE
+`acumenwright.api`. The hermetic tests pin its shape; the live test runs it end to end against ArcadeDB, the BGE
 embedder and a real model."""
 from __future__ import annotations
 
@@ -24,9 +24,9 @@ def _module():
 
 def test_the_quickstart_reaches_the_engine_only_through_the_api():
     tree = ast.parse(_EXAMPLE.read_text(encoding="utf-8"))
-    engine = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("rag_wright")}
-    engine |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names if a.name.startswith("rag_wright")}
-    assert engine == {"rag_wright.api"}
+    engine = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and (n.module or "").startswith("acumenwright")}
+    engine |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names if a.name.startswith("acumenwright")}
+    assert engine == {"acumenwright.api"}
 
 
 def test_the_quickstart_names_no_reference_pack_and_no_contract_domain():
@@ -37,7 +37,7 @@ def test_the_quickstart_names_no_reference_pack_and_no_contract_domain():
 
 
 def test_its_pack_declares_the_record_type_its_extractor_writes():
-    from rag_wright.pack_sdk import load_kg_schema
+    from acumenwright.pack_sdk import load_kg_schema
 
     module = _module()
     vertices, _edges = load_kg_schema(str(module.PACK_TTL))
@@ -45,7 +45,7 @@ def test_its_pack_declares_the_record_type_its_extractor_writes():
 
 
 def test_its_extractor_writes_one_record_per_unit_citing_the_units_anchor():
-    from rag_wright.api import Span, Unit
+    from acumenwright.api import Span, Unit
 
     anchor = Span(span_id="S-7", parent_chunk_id="C-1", span_index=0, start=0, end=20, text="## Results")
     unit = Unit(index=3, anchor=anchor, spans=[anchor], text="## Results\n\nB-1002 failed at 398.")

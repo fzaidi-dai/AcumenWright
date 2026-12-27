@@ -1,7 +1,7 @@
 """The third axis, as a RATCHET: deployment choice, vendor names and tenancy shape (T-7.58, engine PS-32).
 
 **This is the guard the ENGINE asked us to send with the handover**, and it will run over
-`rag_wright.harness` in their suite from adoption onward, beside their import contracts. It exists because
+`acumenwright.harness` in their suite from adoption onward, beside their import contracts. It exists because
 their review of ADR-0139 found an axis both of our earlier measurements were blind to: a module can name no
 domain word and import nothing from the product and still carry our deployment choice, a vendor's name, or
 our tenancy shape. `checkpoints.py`, `models.py` and `memory.py` all passed both of our tests and none of
@@ -26,7 +26,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-PACKAGE = ROOT / "src" / "rag_wright" / "harness"
+PACKAGE = ROOT / "src" / "acumenwright" / "harness"
 
 #: **Only ever removed from.** Each entry is a module that carries something the substrate must not, with
 #: what replaces it. The engine has already stated the target shape for all three kinds.
@@ -117,7 +117,7 @@ def test_THE_MEASUREMENT_IS_NOT_VACUOUS() -> None:
     assert not any(r["imports"] for r in rows), (
         f"the harness imports engine internals or product code: "
         f"{ {r['name']: sorted(r['imports']) for r in rows if r['imports']} }. Reach the engine through "
-        f"`rag_wright.api` only (ADR-0139)."
+        f"`acumenwright.api` only (ADR-0139)."
     )
 
 
@@ -125,11 +125,11 @@ def test_THE_IMPORT_WALK_SEES_A_PLANTED_INTERNAL_IMPORT(tmp_path) -> None:
     """**Plant-verified**: an empty import column above means a clean harness only if the walk can see one."""
     from measure_harness_genericity import measure
 
-    pkg = tmp_path / "src" / "rag_wright" / "harness"
+    pkg = tmp_path / "src" / "acumenwright" / "harness"
     pkg.mkdir(parents=True)
-    (pkg / "planted.py").write_text("from rag_wright.store import arcadedb\nfrom rag_wright import api\n")
+    (pkg / "planted.py").write_text("from acumenwright.store import arcadedb\nfrom acumenwright import api\n")
     (row,) = measure(pkg)["modules"]
-    assert row["imports"] == {"rag_wright.store"}
+    assert row["imports"] == {"acumenwright.store"}
 
 
 def test_NO_NEW_MODULE_NAMES_A_VENDOR_OR_A_MODEL() -> None:

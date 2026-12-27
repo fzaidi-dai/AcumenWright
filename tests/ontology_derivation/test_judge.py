@@ -3,9 +3,9 @@ which kind is it (class, value, object property, datatype property; retyped when
 
 from __future__ import annotations
 
-from rag_wright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm, Evidence
-from rag_wright.ontology.derivation import judge_terms, link_terms
-from rag_wright.ontology.matching import Term
+from acumenwright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm, Evidence
+from acumenwright.ontology.derivation import judge_terms, link_terms
+from acumenwright.ontology.matching import Term
 
 
 def _t(tid, kind, label, quote=None) -> ConsolidatedTerm:

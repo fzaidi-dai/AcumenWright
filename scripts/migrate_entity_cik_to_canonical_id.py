@@ -20,7 +20,7 @@ if _env.exists():
             _k, _v = _line.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 
-from rag_wright.store.arcadedb import ENTITY_TYPE, ArcadeDBStore
+from acumenwright.store.arcadedb import ENTITY_TYPE, ArcadeDBStore
 
 
 def migrate(db: str) -> None:

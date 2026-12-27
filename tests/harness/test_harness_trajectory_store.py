@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.harness import (FileTrajectories, check_trajectory_store, register_trajectory_store, trajectories,
+from acumenwright.harness import (FileTrajectories, check_trajectory_store, register_trajectory_store, trajectories,
                                 trajectory_store)
 from tests.harness.fabric import FabricContext, _a_context
 from tests.harness.precedents import _call
@@ -155,7 +155,7 @@ def test_A_PLANTED_SECRET_REACHES_NO_FILE_WHEREVER_IT_WAS(kept: Path, monkeypatc
     "postgresql://user:s3cr3tpw@db/x", "CLIENT_SECRET=a1b2c3d4", "{'refresh_token': 'a1b2c3d4'}",
 ])
 def test_THE_COMMON_KINDS_OF_SECRET_ARE_KNOWN(text: str) -> None:
-    from rag_wright.api import Redaction
+    from acumenwright.api import Redaction
 
     clean = Redaction()(f"before {text} after")
     assert "[REDACTED]" in clean and clean.startswith("before ") and clean.endswith(" after"), clean
@@ -168,7 +168,7 @@ def test_THE_COMMON_KINDS_OF_SECRET_ARE_KNOWN(text: str) -> None:
     "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
 ])
 def test_ORDINARY_TEXT_IS_LEFT_ALONE(text: str) -> None:
-    from rag_wright.api import Redaction
+    from acumenwright.api import Redaction
 
     assert Redaction()(text) == text
 
@@ -179,7 +179,7 @@ def test_NO_TEXT_CAN_HOLD_UP_A_RUN(piece: str) -> None:
     """A tool's reply is anybody's text. A pattern that starts again at each piece would take minutes on this."""
     import time
 
-    from rag_wright.api import Redaction
+    from acumenwright.api import Redaction
 
     clean, began = Redaction(), time.perf_counter()
     clean(piece * (1_000_000 // len(piece)))
@@ -266,7 +266,7 @@ class InADict:
         return self.blobs[scope, run_id, digest]
 
     def judged(self, scope, *, passed, limit):
-        from rag_wright.trajectories import says_passed
+        from acumenwright.trajectories import says_passed
 
         return [key for key, held in self.runs.items() if key[0][:len(scope)] == scope
                 and any(says_passed(record) is passed for record in held)][:limit]
@@ -293,7 +293,7 @@ def test_A_PRODUCTS_OWN_STORE_IS_USED_AND_A_RUN_GOES_ON_IN_IT(kept: Path) -> Non
 
 
 def test_A_STORE_THAT_FAILS_DOES_NOT_FAIL_THE_RUN() -> None:
-    from rag_wright.harness import Route
+    from acumenwright.harness import Route
     from tests.harness.test_harness_patterns import MODELS, _always, _ask, _door, _reports
 
     class Down(InADict):
@@ -309,7 +309,7 @@ def test_A_PAUSED_RUN_IS_ANSWERED_AND_KEPT_WHOLE_IN_A_PRODUCTS_STORE(tmp_path: P
     """Through the real door: what a file holds and what a product's store holds are the same run."""
     import asyncio
 
-    from rag_wright.harness import Route
+    from acumenwright.harness import Route
     from tests.harness.test_harness_patterns import MODELS, NoOperations, _always, _door, _reports, ask_the_mill
 
     def talk() -> None:

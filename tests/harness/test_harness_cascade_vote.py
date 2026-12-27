@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.harness import BestOf, Cascade, Checked, Judge, Route, RunBudget, RunOutcome, Vote
+from acumenwright.harness import BestOf, Cascade, Checked, Judge, Route, RunBudget, RunOutcome, Vote
 from tests.harness.fabric import _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_cascade import _offers
@@ -208,7 +208,7 @@ def test_A_CLIENT_IS_TOLD_OF_THE_STEP_AND_OF_EACH_VOTE_IN_IT() -> None:
 
 
 def test_THE_DECISION_RECORD_HOLDS_ONE_DISPATCH_AND_THE_LAST_REPORT() -> None:
-    from rag_wright.harness import thread_for
+    from acumenwright.harness import thread_for
 
     door = _door(_cascade(check=_no_wool), _votes("wool", "wool"), _reports("poplin", ident="s1"), entry="orchestrator")
     door._agent(_a_context(), "r")
@@ -221,7 +221,7 @@ def test_THE_DECISION_RECORD_HOLDS_ONE_DISPATCH_AND_THE_LAST_REPORT() -> None:
 
 @pytest.mark.parametrize("rejected", [True, False])
 def test_A_JUDGED_TURN_HAS_THE_ANSWER_THE_CASCADE_GAVE(rejected: bool, tmp_path: Any) -> None:
-    from rag_wright.harness import FileTrajectories, RunVerdict, judged_turns, record_verdict, register_trajectory_store
+    from acumenwright.harness import FileTrajectories, RunVerdict, judged_turns, record_verdict, register_trajectory_store
 
     register_trajectory_store(FileTrajectories(tmp_path))
     try:
@@ -250,7 +250,7 @@ def test_ONE_THAT_CANNOT_WORK_IS_REFUSED(members: dict, says: str) -> None:
 
 
 def test_SAYING_THE_CASCADE_IS_SAFE_TO_REPEAT_SAYS_IT_OF_ITS_VOTE(caplog: pytest.LogCaptureFixture) -> None:
-    from rag_wright.harness.patterns import _warn_it_may_repeat
+    from acumenwright.harness.patterns import _warn_it_may_repeat
 
     for safe, warned in ((True, 0), (False, 1)):
         _warn_it_may_repeat.cache_clear()

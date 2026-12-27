@@ -24,9 +24,9 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import RunBudget, WhatTheRunSpent, build_chat_agent, resume_run, start_run, thread_for
-from rag_wright.harness import tiers as tiers_module
-from rag_wright.harness.dispatch import DISPATCHES_PER_RUN
+from acumenwright.harness import RunBudget, WhatTheRunSpent, build_chat_agent, resume_run, start_run, thread_for
+from acumenwright.harness import tiers as tiers_module
+from acumenwright.harness.dispatch import DISPATCHES_PER_RUN
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import PrecedentSurface, _call, _delegate, recording
 from tests.harness.test_harness_run_budget import _worker
@@ -100,7 +100,7 @@ def test_ONCE_SPENT_THE_ORCHESTRATOR_IS_NOT_OFFERED_TASK() -> None:
 
 def test_THE_REFUSAL_TELLS_THE_ORCHESTRATOR_TO_REPORT_NOT_TO_ANSWER_THE_USER() -> None:
     """The orchestrator never talks to the person: its refusal says to report from what the workers returned."""
-    from rag_wright.harness.dispatch import OnlySoManyDispatches, _Budget
+    from acumenwright.harness.dispatch import OnlySoManyDispatches, _Budget
 
     bound = OnlySoManyDispatches(limit=1, tier="orchestrator")
     call = {"name": "task", "args": {"description": "x", "subagent_type": WORKER}, "id": "late", "type": "tool_call"}
@@ -149,7 +149,7 @@ def test_A_CALL_REFUSED_BESIDE_ONE_THAT_RAN_IS_TOLD_ITS_REPLY_IS_COMING() -> Non
     """**Measured live**: eight `task` calls in one turn, one ran and seven were told "the earlier reply is not in
     this record" -- true when they were refused, as the one that ran had not returned -- and the tier, reading that it
     had nothing, went looking on the filesystem ten times. Its reply arrives in the same turn."""
-    from rag_wright.harness.dispatch import OnlySoManyDispatches, _Budget
+    from acumenwright.harness.dispatch import OnlySoManyDispatches, _Budget
 
     call = {"name": "task", "args": {"description": "x", "subagent_type": WORKER}, "id": "sibling", "type": "tool_call"}
     refusal = OnlySoManyDispatches(limit=1)._refuse(type("R", (), {"tool_call": call})(), _Budget(spent=1))
@@ -197,7 +197,7 @@ def test_THE_SPENT_ORCHESTRATOR_IS_TOLD_WHY_IT_HAS_NO_TOOLS() -> None:
 
     from langchain_core.messages import HumanMessage
 
-    from rag_wright.harness.dispatch import OnlySoManyDispatches, _asked, _Budget
+    from acumenwright.harness.dispatch import OnlySoManyDispatches, _asked, _Budget
 
     captured: dict = {}
     request = SimpleNamespace(

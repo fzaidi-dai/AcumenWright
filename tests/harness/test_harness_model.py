@@ -1,6 +1,6 @@
 """The agent's model: our clocks on the engine's client, and what a call really cost.
 
-Ported from RuleWright under ADR-0139's handover (PS-48b); the substrate is `rag_wright.harness.models`. RuleWright's
+Ported from RuleWright under ADR-0139's handover (PS-48b); the substrate is `acumenwright.harness.models`. RuleWright's
 tests of its own model setting and its worker ceiling stay in RuleWright, and its source-reading check that a prompt
 is sent only at the `verbose` trace level is covered here by `tests/models/test_tracing.py`, on behaviour.
 
@@ -18,7 +18,7 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, LLMResult
 
-from rag_wright.harness.models import GenerationRecorder, real_cost_of
+from acumenwright.harness.models import GenerationRecorder, real_cost_of
 from tests.harness.fabric import _settings
 
 #: A real engine profile, built with a dummy key: constructing the client reaches no network.
@@ -33,7 +33,7 @@ def _overrides_handed_to_the_engine(monkeypatch) -> dict:
     the timeout and the retry count. `test_THE_TIMEOUT_REACHES_THE_CLIENT_AND_NOT_ONLY_THE_KWARGS` does the
     end-to-end half against a real build.
     """
-    from rag_wright.harness import models as harness_models
+    from acumenwright.harness import models as harness_models
 
     seen: dict = {}
 
@@ -56,7 +56,7 @@ def result(*, llm_output=None, generation_info=None) -> LLMResult:
 
 def _recorder(monkeypatch) -> tuple[GenerationRecorder, dict]:
     emitted: dict = {}
-    monkeypatch.setattr("rag_wright.harness.models.record_generation", lambda s, **kwargs: emitted.update(kwargs))
+    monkeypatch.setattr("acumenwright.harness.models.record_generation", lambda s, **kwargs: emitted.update(kwargs))
     return GenerationRecorder(_settings()), emitted
 
 
@@ -110,7 +110,7 @@ def test_a_SELF_HOSTED_call_is_tagged_PER_SECOND_with_no_cost(monkeypatch) -> No
 def test_tokens_are_found_when_only_USAGE_METADATA_carries_them() -> None:
     """Streaming puts them on the message rather than in `llm_output`, and a generation with no tokens is a run
     that looks free."""
-    from rag_wright.harness.models import token_usage_of
+    from acumenwright.harness.models import token_usage_of
 
     message = AIMessage(content="hi", usage_metadata={"input_tokens": 11, "output_tokens": 4, "total_tokens": 15})
 
@@ -122,7 +122,7 @@ def test_a_BROKEN_emit_never_breaks_the_model_call(monkeypatch) -> None:
     def explode(*a, **k):
         raise RuntimeError("langfuse is down")
 
-    monkeypatch.setattr("rag_wright.harness.models.record_generation", explode)
+    monkeypatch.setattr("acumenwright.harness.models.record_generation", explode)
 
     recorder = GenerationRecorder(_settings())
     recorder.on_llm_start({}, [], run_id="r1")
@@ -202,7 +202,7 @@ def test_A_CALL_WITH_NO_RECORDED_START_STILL_EMITS(monkeypatch) -> None:
 def test_THE_MODEL_HAS_A_REQUEST_TIMEOUT(monkeypatch) -> None:
     """**Without this, nothing above can time a run out.** A per-worker ceiling is a promise the layer below
     has to be able to keep."""
-    from rag_wright.harness.models import MODEL_REQUEST_TIMEOUT_S
+    from acumenwright.harness.models import MODEL_REQUEST_TIMEOUT_S
 
     assert _overrides_handed_to_the_engine(monkeypatch)["timeout"] == MODEL_REQUEST_TIMEOUT_S, (
         "the harness did not pass its timeout to the engine, so the model is built with the engine's own default "
@@ -218,8 +218,8 @@ def test_A_STALLED_CALL_IS_RETRIED_IN_EXACTLY_ONE_PLACE(monkeypatch) -> None:
     """**Once, in a place a reader can find.** Retries used to happen inside the SDK AND in
     `ModelRetryMiddleware`; the two multiply, so three middleware attempts were six socket attempts. The SDK's
     count is zero and the policy lives in the middleware, where it has a named `retry_on`."""
-    from rag_wright.harness.errors import MODEL_RETRY_LIMIT
-    from rag_wright.harness.models import MODEL_RETRIES
+    from acumenwright.harness.errors import MODEL_RETRY_LIMIT
+    from acumenwright.harness.models import MODEL_RETRIES
 
     assert _overrides_handed_to_the_engine(monkeypatch)["max_retries"] == MODEL_RETRIES
     assert MODEL_RETRIES == 0, "the SDK is retrying behind the retry middleware's back again"
@@ -230,7 +230,7 @@ def test_THE_TIMEOUT_REACHES_THE_CLIENT_AND_NOT_ONLY_THE_KWARGS(monkeypatch) -> 
     """**Anti-vacuity, and it is the whole point.** Asserting the kwarg is not asserting the HTTP client got
     it -- and the client is where a socket read is actually abandoned. This builds the real model the way the
     agent builds it; the credentials reach the engine through its environment, as a product sets them."""
-    from rag_wright.harness.models import MODEL_REQUEST_TIMEOUT_S, agent_chat_model
+    from acumenwright.harness.models import MODEL_REQUEST_TIMEOUT_S, agent_chat_model
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "or-test")
     model = agent_chat_model(_settings(), PROFILE)
@@ -248,7 +248,7 @@ def test_A_CALL_CAN_BE_TRACED_BACK_TO_ITS_ENDPOINT() -> None:
     """**A pin nobody can verify is a preference.** OpenRouter returns the serving provider at the top level of
     the body and the OpenAI-compatible client drops it; the generation id survives, and
     `/api/v1/generation?id=...` reports the endpoint after the fact."""
-    from rag_wright.harness.models import generation_id_of
+    from acumenwright.harness.models import generation_id_of
 
     answered = LLMResult(generations=[[ChatGeneration(
         message=AIMessage(content="x", response_metadata={"id": "gen-1789871513-XmoopUQKL2"}))]])
@@ -270,7 +270,7 @@ def test_A_STREAMED_CALL_IS_RECORDED_AS_THE_MODEL_THAT_SERVED_IT(monkeypatch: py
     from langchain_core.messages import AIMessageChunk
     from langchain_core.outputs import ChatGenerationChunk, ChatResult
 
-    from rag_wright.harness import models
+    from acumenwright.harness import models
 
     class Streams(BaseChatModel):
         @property

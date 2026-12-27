@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.store.arcadedb import ArcadeDBStore, _kg_encode, _kg_sql, _kg_where_terms
-from rag_wright.store.seam import KgEdge, KgNode, Range
+from acumenwright.store.arcadedb import ArcadeDBStore, _kg_encode, _kg_sql, _kg_where_terms
+from acumenwright.store.seam import KgEdge, KgNode, Range
 
 _DB = "ragwright_test_kg_doubles"
 _VALUES = (30.0, 1.5, 0.5, 0.9523, 21.77, 1.0268)  # TexWright's table: the first three settled, the last three never
@@ -37,7 +37,7 @@ def test_filters_encode_by_the_declared_type_and_an_undeclared_float_matches_eit
 
 def _pack(tmp_path):
     path = tmp_path / "doubles.ttl"
-    path.write_text("@prefix eng: <https://ragwright.local/ontology/engine#> .\n"
+    path.write_text("@prefix eng: <https://acumenwright.local/ontology/engine#> .\n"
                     "@prefix t: <https://example.test/t#> .\n"
                     't:R a eng:KgVertexType ; eng:vertexName "Report" ;\n'
                     '    eng:kgProperty "report_id:STRING", "reading:DOUBLE", "coarse:FLOAT" ;\n'

@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.harness import Cascade, Checked, Finding, Judge, Judgement, Route, RunBudget, RunOutcome
+from acumenwright.harness import Cascade, Checked, Finding, Judge, Judgement, Route, RunBudget, RunOutcome
 from tests.harness.fabric import _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_cascade import DOSSIER, _around, _blocked, _no_wool, _offers
@@ -89,7 +89,7 @@ def test_A_REJECTED_MODEL_TRIES_AGAIN_IN_ITS_OWN_CONVERSATION_WITH_THE_REASON(en
 
 def test_ONE_THAT_TRIES_AGAIN_IS_ASKED_FOR_THE_WHOLE_REPORT() -> None:
     """Asked only to correct it, a model reported the corrected part and lost what was right (WP-10b)."""
-    from rag_wright.harness.patterns import _rejected
+    from acumenwright.harness.patterns import _rejected
 
     told = _rejected("its report did not pass the check: the second weight is wrong.")
     assert told.startswith("Your report was not accepted: the second weight is wrong.")
@@ -231,7 +231,7 @@ def test_THE_CHEAP_MODEL_A_ROUTE_CHOSE_IS_THE_ONE_THAT_TRIES_AGAIN() -> None:
 
 
 def test_THE_DECISION_RECORD_HAS_ONE_DISPATCH_HOWEVER_OFTEN_IT_IS_TRIED() -> None:
-    from rag_wright.harness import thread_for
+    from acumenwright.harness import thread_for
 
     door = _door(Cascade(TWO, check=_only_poplin, tries=2), DISPATCH, *_said("wool", "silk", "poplin"),
                  AIMessage(content="Matched."), entry="orchestrator")
@@ -244,7 +244,7 @@ def test_THE_DECISION_RECORD_HAS_ONE_DISPATCH_HOWEVER_OFTEN_IT_IS_TRIED() -> Non
 
 @pytest.mark.parametrize("last", ["poplin", "silk"])
 def test_A_JUDGED_TURN_HAS_THE_ANSWER_GIVEN_AND_NOT_THE_ONE_REJECTED(last: str, tmp_path: Any) -> None:
-    from rag_wright.harness import FileTrajectories, RunVerdict, judged_turns, record_verdict, register_trajectory_store
+    from acumenwright.harness import FileTrajectories, RunVerdict, judged_turns, record_verdict, register_trajectory_store
 
     register_trajectory_store(FileTrajectories(tmp_path))
     try:

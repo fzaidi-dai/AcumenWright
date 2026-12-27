@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from rag_wright.spans.page_map import build_page_offset_map, pages_for
+from acumenwright.spans.page_map import build_page_offset_map, pages_for
 
 _SEP = "\n\n"
 

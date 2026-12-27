@@ -1,1 +1,1 @@
-../src/rag_wright/.agents/skills/qwen-vllm-modal/scripts/modal_qwen3_vllm_server.py
+../src/acumenwright/.agents/skills/qwen-vllm-modal/scripts/modal_qwen3_vllm_server.py

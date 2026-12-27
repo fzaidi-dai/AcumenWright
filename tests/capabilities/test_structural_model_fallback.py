@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from docling_core.types.doc.labels import DocItemLabel
 
-from rag_wright.capabilities.rlm_chunking import (
+from acumenwright.capabilities.rlm_chunking import (
     StructuralModelFallbackDiscoverer,
     _cuts_to_spans,
     _validate_partition,

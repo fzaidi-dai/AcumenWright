@@ -1,6 +1,6 @@
 """PS-10: the engine-authored Claude Code skills ship in the wheel, version-matched to the engine.
 
-Each skill lives once, under `src/rag_wright/.agents/skills/<name>/` (the convention docling and fastapi use), and the
+Each skill lives once, under `src/acumenwright/.agents/skills/<name>/` (the convention docling and fastapi use), and the
 engine repo's `.claude/skills/<name>` is a symlink to it, so there is no copy to drift. A product links them from the
 installed package. A shipped skill is read in a product repo, so any engine-repo path it names is marked as such.
 """
@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
-_PACKAGED = _ROOT / "src" / "rag_wright" / ".agents" / "skills"
+_PACKAGED = _ROOT / "src" / "acumenwright" / ".agents" / "skills"
 _LINKED = _ROOT / ".claude" / "skills"
 
 SHIPPED = (
@@ -97,8 +97,8 @@ def test_the_release_build_ships_the_skills(tmp_path):
     subprocess.run(["uv", "build", "--offline", "--out-dir", str(tmp_path)], cwd=_ROOT, check=True, capture_output=True)
     (wheel,) = tmp_path.glob("rag_wright-*.whl")
     (sdist,) = tmp_path.glob("rag_wright-*.tar.gz")
-    shipped = [f"rag_wright/.agents/skills/{n}/SKILL.md" for n in SHIPPED] + [f"rag_wright/.agents/skills/{QWEN_SCRIPT}"]
-    shipped += [f"rag_wright/.agents/skills/{path}" for path in FRONTEND_SCAFFOLD + RESOURCES]
+    shipped = [f"acumenwright/.agents/skills/{n}/SKILL.md" for n in SHIPPED] + [f"acumenwright/.agents/skills/{QWEN_SCRIPT}"]
+    shipped += [f"acumenwright/.agents/skills/{path}" for path in FRONTEND_SCAFFOLD + RESOURCES]
     assert set(shipped) - set(zipfile.ZipFile(wheel).namelist()) == set()
     with tarfile.open(sdist) as tar:
         in_sdist = {n.split("/", 1)[1] for n in tar.getnames()}

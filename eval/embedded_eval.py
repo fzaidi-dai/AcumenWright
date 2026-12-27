@@ -28,8 +28,8 @@ def log(msg: str) -> None:
 
 
 def main() -> None:
-    from rag_wright.api import parse_document
-    from rag_wright.corpus.embedded import extract_embedded
+    from acumenwright.api import parse_document
+    from acumenwright.corpus.embedded import extract_embedded
 
     src = os.environ.get("RAG_EVAL_TEXTILE_DIR")
     if not src:

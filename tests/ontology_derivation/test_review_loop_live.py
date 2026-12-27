@@ -37,7 +37,7 @@ def log(message: str) -> None:
 def workspace(*, reset: bool):
     from dotenv import load_dotenv
 
-    from rag_wright.api import EngineConfig, StoreConfig, engine_capabilities, open_workspace, register_capability
+    from acumenwright.api import EngineConfig, StoreConfig, engine_capabilities, open_workspace, register_capability
 
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     for slug in ("jev_decision", "ontology_flags", "ontology_term_update"):
@@ -49,7 +49,7 @@ def workspace(*, reset: bool):
 
 
 def seed_file(gold, folder: Path) -> Path:
-    from rag_wright.evals.ontology import seed_graph
+    from acumenwright.evals.ontology import seed_graph
 
     seed = folder / "seed.ttl"
     seed.write_text(seed_graph(graph(), gold).serialize(format="turtle"), encoding="utf-8")
@@ -60,9 +60,9 @@ async def review(ws, gold, seed: Path, *, limit: int | None = None) -> dict:
     """The simulated reviewer: match every wording of every pending entry (the first `limit`, for a smoke) to the
     gold, decide, apply each decision through `ontology_term_update`. Returns the queue, each entry's gold term, and
     the minted terms."""
-    from rag_wright.api import OntologyProposal, ProposedTerm, ainvoke_subgraph
-    from rag_wright.evals.ontology import EVAL_MERGE_AT, gold_terms, match_proposal
-    from rag_wright.ontology.matching import TermMatcher, jev_judge
+    from acumenwright.api import OntologyProposal, ProposedTerm, ainvoke_subgraph
+    from acumenwright.evals.ontology import EVAL_MERGE_AT, gold_terms, match_proposal
+    from acumenwright.ontology.matching import TermMatcher, jev_judge
 
     queue = (await ainvoke_subgraph("ontology_flags", {"limit": limit} if limit else {}, resources=ws))["flags"]
     wordings = {f"{f['key']}|{i}": (f, w) for f in queue for i, w in enumerate([f["label"], *f["alt_labels"]])}
@@ -103,9 +103,9 @@ def score(ws, gold, seed: Path, reviewed: dict):
     from rdflib import Graph, URIRef
     from rdflib.namespace import RDFS, SKOS
 
-    from rag_wright.api import OntologyProposal, ProposedTerm, term_additions
-    from rag_wright.evals.ontology import _factored, score_ontology_proposal
-    from rag_wright.ontology.pack_schema import load_kg_schema
+    from acumenwright.api import OntologyProposal, ProposedTerm, term_additions
+    from acumenwright.evals.ontology import _factored, score_ontology_proposal
+    from acumenwright.ontology.pack_schema import load_kg_schema
 
     additions = Graph().parse(data=term_additions(ws), format="turtle")
 
@@ -143,7 +143,7 @@ def score(ws, gold, seed: Path, reviewed: dict):
 
 
 async def test_THE_LOOP_RECOVERS_HELD_OUT_TERMS_THROUGH_THE_CAPABILITIES(tmp_path) -> None:
-    from rag_wright.api import build_ingestion, measure_usage, ontology_flagger
+    from acumenwright.api import build_ingestion, measure_usage, ontology_flagger
 
     ws = workspace(reset=True)
     gold = procurement_gold()

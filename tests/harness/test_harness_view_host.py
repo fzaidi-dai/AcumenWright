@@ -5,9 +5,9 @@ import dataclasses
 
 import pytest
 
-from rag_wright.api import HtmlView, InMemoryLedger, Paywall, PaymentRequired, PrefabView, ViewCSP, collected
-from rag_wright.harness import AgentDoor
-from rag_wright.pack_sdk import Pricing
+from acumenwright.api import HtmlView, InMemoryLedger, Paywall, PaymentRequired, PrefabView, ViewCSP, collected
+from acumenwright.harness import AgentDoor
+from acumenwright.pack_sdk import Pricing
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 
 PAGE = HtmlView(html="<!doctype html><title>mills</title>", csp=ViewCSP(connect_domains=["https://api.example"]),

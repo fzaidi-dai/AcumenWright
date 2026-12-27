@@ -17,8 +17,8 @@ import os
 import pytest
 from arcadedb_python import DatabaseDao, SyncClient
 
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 pytestmark = pytest.mark.store
 

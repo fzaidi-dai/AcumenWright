@@ -7,10 +7,10 @@ import pytest
 
 from types import SimpleNamespace
 
-from rag_wright.harness import RecordTheContext, reached_elsewhere_after_a_refusal
-from rag_wright.harness.models import GenerationRecorder
-from rag_wright.models.profiles import ModelRole, model_for
-from rag_wright.models.seam import build_model
+from acumenwright.harness import RecordTheContext, reached_elsewhere_after_a_refusal
+from acumenwright.harness.models import GenerationRecorder
+from acumenwright.models.profiles import ModelRole, model_for
+from acumenwright.models.seam import build_model
 
 pytestmark = pytest.mark.model
 
@@ -57,7 +57,7 @@ async def test_a_bulk_call_on_a_real_model_with_supplied_ids_is_not_a_guess():
     from langchain.agents import create_agent
     from langchain_core.tools import tool as make_tool
 
-    from rag_wright.harness import guessed_identifiers
+    from acumenwright.harness import guessed_identifiers
 
     @make_tool
     def compare_cases(case_numbers: list[str]) -> str:

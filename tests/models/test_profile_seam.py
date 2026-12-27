@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.models import profiles, seam
-from rag_wright.models.profiles import ModelProfile, ModelRole
+from acumenwright.models import profiles, seam
+from acumenwright.models.profiles import ModelProfile, ModelRole
 
 
 class _FakeStructured:
@@ -144,7 +144,7 @@ def test_dropped_foundation_models_stay_registered_for_dev_override(monkeypatch)
 def test_no_qwen3_8_27b_openrouter_string_pins_a_provider():
     """No OpenRouter string for Qwen3.8-27b carries provider routing (ADR-0125): OpenRouter's default routing, so one
     provider's outage never blocks the engine's default model."""
-    from rag_wright.models import profiles
+    from acumenwright.models import profiles
     for mid in ("qwen/qwen3.8-27b", "qwen3.8-27b-or", "qwen3.8-27b-modal-or"):
         assert "provider" not in (profiles.profile_for(mid).extra_body or {}), mid
 

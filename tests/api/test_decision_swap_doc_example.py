@@ -12,9 +12,9 @@ from types import SimpleNamespace
 
 import pytest
 
-import rag_wright.capabilities.jev_decision as jev_module
-from rag_wright.api import Span
-from rag_wright.capabilities import manifests as m
+import acumenwright.capabilities.jev_decision as jev_module
+from acumenwright.api import Span
+from acumenwright.capabilities import manifests as m
 
 _GUIDE = Path(__file__).resolve().parents[2] / "docs" / "domain-adaptation" / "classification-and-decision-models.md"
 _HEADING = "## 4. Swapping the decision behind a hook"

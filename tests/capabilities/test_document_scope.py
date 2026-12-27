@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.capabilities.document_scope import UnknownDocumentError, validate_documents
+from acumenwright.capabilities.document_scope import UnknownDocumentError, validate_documents
 
 
 class _Store:
@@ -51,7 +51,7 @@ def test_validate_documents_store_without_method_passes():
 # --- graph_query wiring: validates, then passes documents to graph_neighbors -----------------------------------
 
 def test_graph_query_scopes_and_validates():
-    from rag_wright.capabilities.graph_query import graph_query
+    from acumenwright.capabilities.graph_query import graph_query
 
     seen = {}
 

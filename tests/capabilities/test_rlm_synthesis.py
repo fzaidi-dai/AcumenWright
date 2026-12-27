@@ -21,8 +21,8 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMe
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import tool
 
-from rag_wright.capabilities.registry import CapabilityRegistry
-from rag_wright.capabilities.rlm_synthesis import (
+from acumenwright.capabilities.registry import CapabilityRegistry
+from acumenwright.capabilities.rlm_synthesis import (
     RLM_SLICE_WORKER,
     SeamSliceExtractor,
     SliceOutput,
@@ -33,7 +33,7 @@ from rag_wright.capabilities.rlm_synthesis import (
     register_rlm_synthesis,
     rlm_synthesize,
 )
-from rag_wright.skills.rlm.agent import RLM_WORKFLOW_JS
+from acumenwright.skills.rlm.agent import RLM_WORKFLOW_JS
 
 
 # --- stubs -----------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from rag_wright.api import GoldImportError, GoldMapping, IngestSource, aload_gold_set, load_gold_set
+from acumenwright.api import GoldImportError, GoldMapping, IngestSource, aload_gold_set, load_gold_set
 
 MAP = GoldMapping(id="ID", input=["Premise", "Hypothesis"], expected="Label", group="Contract",
                   metadata=["Notes"])

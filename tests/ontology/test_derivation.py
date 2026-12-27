@@ -8,8 +8,8 @@ the reference project (RX-2, ADR-0150).
 """
 
 
-from rag_wright.contracts.identifiers import EntityId
-from rag_wright.ontology.registry import EntityRegistry, RegistryRecord
+from acumenwright.contracts.identifiers import EntityId
+from acumenwright.ontology.registry import EntityRegistry, RegistryRecord
 
 
 # --- entity registry: canonical id + closed-world lookup (RAC-8, FR-C.7) -------------------

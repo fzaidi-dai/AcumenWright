@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import NOT_NULL, KgEdge, KgNode, Range
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import NOT_NULL, KgEdge, KgNode, Range
 
 _BAD = "1=1 OR x"
 

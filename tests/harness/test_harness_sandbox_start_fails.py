@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from rag_wright.harness import SandboxProfile
+from acumenwright.harness import SandboxProfile
 
 
 class Provider:
@@ -25,7 +25,7 @@ class Provider:
         if name == "modal":
             import modal
 
-            from rag_wright.sandboxes.modal import ModalSandboxes
+            from acumenwright.sandboxes.modal import ModalSandboxes
 
             sandbox = SimpleNamespace(set_tags=_aio(self._does("tags")), exec=_aio(self._does("folders")),
                                       terminate=_aio(self._end))
@@ -35,7 +35,7 @@ class Provider:
         else:
             import daytona
 
-            from rag_wright.sandboxes.daytona import DaytonaSandboxes
+            from acumenwright.sandboxes.daytona import DaytonaSandboxes
 
             sandbox = SimpleNamespace(process=SimpleNamespace(exec=self._does("folders"),
                                                               create_session=self._does("folders")))

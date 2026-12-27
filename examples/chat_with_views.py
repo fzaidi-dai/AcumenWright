@@ -1,7 +1,7 @@
 """A product's own chat as the host of its MCP App views (ADR-0166), in one file.
 
 The maintenance desk of `examples/harness_quickstart.py`, with a view on each of its two tools:
-  - `list_open_tickets`: a Prefab table (`PrefabView`, the `rag-wright[apps]` extra);
+  - `list_open_tickets`: a Prefab table (`PrefabView`, the `acumenwright[apps]` extra);
   - `find_similar_faults`: the product's own page (`HtmlView`, `chat_with_views_data/faults.html`), which calls a tool
     back ("Open tickets here") and sends a message into the chat ("Ask about this").
 The same `views` mapping would give these tools their views in Claude or ChatGPT through `build_operations_mcp`.
@@ -38,8 +38,8 @@ from dotenv import load_dotenv
 from fastapi import Body, FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 
-from rag_wright.api import HtmlView, PrefabView, ViewCSP
-from rag_wright.harness import AgentDoor
+from acumenwright.api import HtmlView, PrefabView, ViewCSP
+from acumenwright.harness import AgentDoor
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "chat_with_views_data"

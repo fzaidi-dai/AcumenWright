@@ -13,9 +13,9 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import (FileTrajectories, Route, RunVerdict, judged_turns, record_verdict,
+from acumenwright.harness import (FileTrajectories, Route, RunVerdict, judged_turns, record_verdict,
                                 register_trajectory_store)
-from rag_wright.harness.trajectories import LONGEST_INLINE
+from acumenwright.harness.trajectories import LONGEST_INLINE
 from tests.harness.fabric import _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import DISPATCH, MODELS, NoOperations, _always, _door, _reports, ask_the_mill

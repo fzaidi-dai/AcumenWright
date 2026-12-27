@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import (CodeActing, HostCopy, SandboxProfile, WhatTheRunCalled, WhatTheRunSpent,
+from acumenwright.harness import (CodeActing, HostCopy, SandboxProfile, WhatTheRunCalled, WhatTheRunSpent,
                                 build_chat_agent,
                                 register_output_store, register_sandbox_backend, register_sandbox_profile, start_run,
                                 worker_spec)
@@ -153,7 +153,7 @@ def test_EACH_DISPATCH_HAS_ITS_OWN_SANDBOX_AND_A_KEPT_ONE_STARTS_FROM_THE_SNAPSH
 @pytest.fixture
 def results(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
     """Every program's result, as the worker was given it."""
-    from rag_wright.harness import sandbox
+    from acumenwright.harness import sandbox
 
     kept: list[dict] = []
     real = sandbox.SandboxedPython.run
@@ -214,7 +214,7 @@ def test_PTC_IN_A_SANDBOX_KEEPS_THE_TOOLS_AND_CODEACT_DOES_NOT(sandboxes) -> Non
 
 
 def test_RUN_PYTHON_TELLS_THE_MODEL_ITS_TOOLS(sandboxes) -> None:
-    from rag_wright.harness.code import with_its_code
+    from acumenwright.harness.code import with_its_code
 
     spec = worker_spec("composition_worker", "Runs Python.", "You work in Python.",
                        FabricToolSurface().build(_a_context(), _resources()), FabricFindings, definition=_fabric(),
@@ -226,8 +226,8 @@ def test_RUN_PYTHON_TELLS_THE_MODEL_ITS_TOOLS(sandboxes) -> None:
 def test_A_DAYTONA_PROFILE_IS_A_PROVIDER_CHANGE_AND_ITS_LIMITS_ARE_CHECKED_AT_REGISTRATION(sandboxes) -> None:
     """Daytona (AG-C5) takes the same profile as Modal by `provider=` alone; it offers a GPU and snapshots, mounts no
     bucket. The adapter maps the profile without reaching Daytona."""
-    from rag_wright.harness import BucketMount
-    from rag_wright.sandboxes.daytona import _network, _resources
+    from acumenwright.harness import BucketMount
+    from acumenwright.sandboxes.daytona import _network, _resources
 
     register_sandbox_profile(SandboxProfile(name="day", provider="daytona", gpu="L40S", keep_across_pause=True,
                                             outputs=HostCopy(store="test-store")))

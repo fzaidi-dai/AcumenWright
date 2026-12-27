@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from rag_wright.capabilities.remote_encoders import (
+from acumenwright.capabilities.remote_encoders import (
     RemoteBGEEmbedder,
     query_embedder,
     stack_url,

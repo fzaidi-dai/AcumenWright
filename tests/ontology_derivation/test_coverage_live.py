@@ -35,7 +35,7 @@ def log(message: str) -> None:
 def workspace():
     from dotenv import load_dotenv
 
-    from rag_wright.api import EngineConfig, StoreConfig, engine_capabilities, open_workspace, register_capability
+    from acumenwright.api import EngineConfig, StoreConfig, engine_capabilities, open_workspace, register_capability
 
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     for slug in ("jev_decision", "ontology_question_coverage"):
@@ -62,9 +62,9 @@ def questions(gold) -> list[tuple[str, set[str]]]:
 
 
 async def test_QUESTIONS_FLAG_THE_HELD_OUT_TERMS_THEY_NAME_AND_COVER_THE_PACKS(tmp_path) -> None:
-    from rag_wright.api import OntologyProposal, ProposedTerm, ainvoke_subgraph, measure_usage
-    from rag_wright.evals.ontology import EVAL_MERGE_AT, gold_terms, match_proposal
-    from rag_wright.ontology.matching import TermMatcher, jev_judge
+    from acumenwright.api import OntologyProposal, ProposedTerm, ainvoke_subgraph, measure_usage
+    from acumenwright.evals.ontology import EVAL_MERGE_AT, gold_terms, match_proposal
+    from acumenwright.ontology.matching import TermMatcher, jev_judge
 
     ws, gold = workspace(), procurement_gold()
     seed = seed_file(gold, tmp_path)

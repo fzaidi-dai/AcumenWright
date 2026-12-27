@@ -209,4 +209,5 @@ Generated from each ADR's status line; do not edit by hand.
 | [0169](0169-atif-trajectories.md) | An agent run's lasting record is an ATIF v2.0 trajectory | accepted | 2026-12-24 |
 | [0170](0170-records-checked-against-the-packs-rules.md) | Records are checked against the pack's rules before they are written | accepted | 2026-12-26 |
 | [0171](0171-a-re-ingest-removes-what-a-document-no-longer-gives.md) | A re-ingest removes what a document no longer gives | accepted | 2026-12-26 |
+| [0172](0172-the-old-engine-name-keeps-working.md) | The engine's old name keeps working where something depends on it | accepted | 2026-12-27 |
 <!-- adr-index:end -->

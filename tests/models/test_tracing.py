@@ -6,7 +6,7 @@ post-hoc emit read ~0s; these tests assert the open-before/close-after shape."""
 
 from __future__ import annotations
 
-from rag_wright.models import tracing
+from acumenwright.models import tracing
 
 
 class _FakeGen:

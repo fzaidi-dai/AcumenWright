@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.models import seam
-from rag_wright.models.seam import ModelCallTimeout, _ainvoke_bounded
+from acumenwright.models import seam
+from acumenwright.models.seam import ModelCallTimeout, _ainvoke_bounded
 from tests.async_helpers import FakeAsyncRunnable
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import asyncio
 
-from rag_wright.capabilities.span_relevance_judgment import (
+from acumenwright.capabilities.span_relevance_judgment import (
     Condition,
     Relevance,
     RelevanceVerdict,
@@ -72,8 +72,8 @@ def test_relevance_method_loads_the_skill_body():
 
 def test_registers_as_a_canonical_agent_skill():
     # issue 0023/ADR-0088: promoted to a canonical FR-C slug -> registration is accepted and is an agent_skill
-    from rag_wright.capabilities.registry import CapabilityRegistry
-    from rag_wright.capabilities.span_relevance_judgment import register_span_relevance_judgment
+    from acumenwright.capabilities.registry import CapabilityRegistry
+    from acumenwright.capabilities.span_relevance_judgment import register_span_relevance_judgment
 
     reg = CapabilityRegistry()
     register_span_relevance_judgment(reg)
@@ -122,7 +122,7 @@ async def test_ajudge_spans_bounds_wallclock_by_concurrency():
 def test_the_judge_uses_client_side_tag_parsing_by_default():
     import inspect
 
-    from rag_wright.models.tag_structured import build_tag_structured
+    from acumenwright.models.tag_structured import build_tag_structured
 
     default = inspect.signature(build_arelevance_judge_fn).parameters["structured_factory"].default
     assert default is build_tag_structured

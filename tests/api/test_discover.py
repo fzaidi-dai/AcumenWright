@@ -1,4 +1,4 @@
-"""Capability discovery (`rag_wright.api.discover`): embedding-ranked selection over the live ARD catalog.
+"""Capability discovery (`acumenwright.api.discover`): embedding-ranked selection over the live ARD catalog.
 
 Hermetic tests use a fake keyword-embedder (deterministic one-hot vectors) + a temp catalog, so ranking is
 predictable with no model/network. One opt-in `-m embed` test checks real BGE-M3 ranking over a neutral catalog.
@@ -9,9 +9,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from rag_wright.api import Discovered, discover
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities.manifests import CapabilityManifest
+from acumenwright.api import Discovered, discover
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities.manifests import CapabilityManifest
 
 
 @pytest.fixture
@@ -92,7 +92,7 @@ def test_live_embedding_ranks_a_retrieval_capability_for_a_retrieval_query(catal
     ones) — a retrieval-shaped query surfaces a retrieval capability."""
     import os
 
-    from rag_wright.api import EngineConfig, StoreConfig, open_workspace
+    from acumenwright.api import EngineConfig, StoreConfig, open_workspace
 
     for manifest in m.engine_capabilities():
         catalog.register_capability(manifest)

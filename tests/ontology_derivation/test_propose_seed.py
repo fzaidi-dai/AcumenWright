@@ -4,8 +4,8 @@ chain, domain and range, and a few siblings each so the seed's naming convention
 
 from __future__ import annotations
 
-from rag_wright.ontology.derivation import propose_terms
-from rag_wright.ontology.matching import Term
+from acumenwright.ontology.derivation import propose_terms
+from acumenwright.ontology.matching import Term
 from tests.ontology_derivation.test_propose_ground import UNITS, FakeStructured
 
 # axis 0: "works" (unit 0 is about road works); axis 1: "agreements" (unit 1)

@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import TaggedSpan, check_units, parse_document
-from rag_wright.ingestion import group_units, segment_layout
+from acumenwright.api import TaggedSpan, check_units, parse_document
+from acumenwright.ingestion import group_units, segment_layout
 
 
 def _workbook(path: Path) -> Path:
@@ -37,8 +37,8 @@ def _parse(tmp_path, **kw):
 
 
 def _text_of(src) -> str:
-    from rag_wright.capabilities.parsing import load_document
-    from rag_wright.corpus.document_parser import content_items
+    from acumenwright.capabilities.parsing import load_document
+    from acumenwright.corpus.document_parser import content_items
 
     return "\n\n".join(it.text for it in content_items(load_document(src.parsed)))
 

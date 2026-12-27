@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.models.seam import _provider_pin, _serving_config, build_model
+from acumenwright.models.seam import _provider_pin, _serving_config, build_model
 
 
 @pytest.fixture(autouse=True)
@@ -65,8 +65,8 @@ def test_vllm_requires_an_api_key(monkeypatch):
 
 
 def test_a_vllm_profile_requires_its_api_key(monkeypatch):
-    from rag_wright.models.profiles import PROFILES, ModelProfile, register_model_profile
-    from rag_wright.models.seam import resolve_connection
+    from acumenwright.models.profiles import PROFILES, ModelProfile, register_model_profile
+    from acumenwright.models.seam import resolve_connection
 
     monkeypatch.delenv("ACME_KEY", raising=False)
     saved = dict(PROFILES)
@@ -119,7 +119,7 @@ def test_build_model_defaults_to_temperature_zero_and_honors_override():
 def test_build_structured_forwards_temperature(monkeypatch):
     """C (best-of-N) raises the structured call's temperature for diverse samples -- verify it reaches
     build_model (default stays 0, so ordinary structured calls are unchanged)."""
-    from rag_wright.models import seam
+    from acumenwright.models import seam
 
     seen = {}
 

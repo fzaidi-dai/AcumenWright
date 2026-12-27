@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import GoldItem, GoldSet, score_extraction, score_judgment
+from acumenwright.api import GoldItem, GoldSet, score_extraction, score_judgment
 
 
 def _gold(rows) -> GoldSet:

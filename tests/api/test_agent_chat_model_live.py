@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from langchain_core.tools import tool
 
-from rag_wright.api import agent_chat_model, measure_usage
+from acumenwright.api import agent_chat_model, measure_usage
 
 
 @pytest.mark.model

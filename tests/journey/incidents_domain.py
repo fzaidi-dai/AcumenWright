@@ -3,14 +3,14 @@
 NO contract assumptions. Test-only; it is the engine's minimal worked domain (ADR-0150); this module is a new domain's
 own code -- its ingestion/query CAPABILITIES (registered + invoked by name) and a thin product SEAM.
 
-It touches NO `ArcadeDBStore`, embedder, model id, id-string parsing, or contract type -- only `rag_wright.api`
+It touches NO `ArcadeDBStore`, embedder, model id, id-string parsing, or contract type -- only `acumenwright.api`
 (`kg_write`/`kg_read`/`kg_edges`, `open_workspace`, the invokers) and the seam `KgNode`/`KgEdge` value types.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from rag_wright.api import CapabilityManifest, KgEdge, KgNode, ainvoke_subgraph, kg_edges, kg_write, open_workspace
+from acumenwright.api import CapabilityManifest, KgEdge, KgNode, ainvoke_subgraph, kg_edges, kg_write, open_workspace
 
 # --- Step 3: the domain INGESTION capability (a `subgraph`), composing the engine's generic kg_write ------------
 

@@ -5,11 +5,11 @@ headings with ZERO model calls. The markdown parse is real docling (light: no OC
 
 from __future__ import annotations
 
-from rag_wright.capabilities.parsing import ParsedDocument, load_document
-from rag_wright.capabilities.rlm_chunking import StructuralModelFallbackDiscoverer, _validate_partition
-from rag_wright.corpus.document_parser import _HEADING_LABELS
-from rag_wright.ingestion.builder import IngestionStages
-from rag_wright.pack_sdk import SourceDocument, parsed_source_document
+from acumenwright.capabilities.parsing import ParsedDocument, load_document
+from acumenwright.capabilities.rlm_chunking import StructuralModelFallbackDiscoverer, _validate_partition
+from acumenwright.corpus.document_parser import _HEADING_LABELS
+from acumenwright.ingestion.builder import IngestionStages
+from acumenwright.pack_sdk import SourceDocument, parsed_source_document
 
 
 class _RaisingFallback:

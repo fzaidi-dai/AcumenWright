@@ -1,6 +1,6 @@
-# Agent harness reference — `rag_wright.harness`
+# Agent harness reference — `acumenwright.harness`
 
-> **Generated** from the live `rag_wright.harness.__all__` by `scripts/build_api_docs.py` — do not edit by hand. The agent harness tier (ADR-0139): what a product builds its agent on. It reaches the rest of the engine only through `rag_wright.api`. The design reference, with what a product declares and why, is `docs/harness.md`.
+> **Generated** from the live `acumenwright.harness.__all__` by `scripts/build_api_docs.py` — do not edit by hand. The agent harness tier (ADR-0139): what a product builds its agent on. It reaches the rest of the engine only through `acumenwright.api`. The design reference, with what a product declares and why, is `docs/harness.md`.
 
 ## Types
 
@@ -98,9 +98,9 @@ Raises `PermissionError` for a tool the surface does not offer this scope, or wh
 
 ### `AgentCapability(door: 'AgentDoor', context: 'RunScope', *, output: 'type', message_for: 'Callable[[Any], str] | None' = None, read_output: 'Callable[[RunResult], dict | None] | None' = None) -> 'None'`
 
-An `AgentDoor` as an agent capability's port (ADR-0161): what an agent's `impl_ref` factory returns, for `rag_wright.api.ainvoke_agent`.
+An `AgentDoor` as an agent capability's port (ADR-0161): what an agent's `impl_ref` factory returns, for `acumenwright.api.ainvoke_agent`.
 
-The typed input becomes the run's opening message (`message_for`, by default its JSON); the run's output is read back as plain data for the output contract (`read_output`, by default the worker's report on a `worker` entry, else the last answer put into `output` by `rag_wright.api.answer_as`).
+The typed input becomes the run's opening message (`message_for`, by default its JSON); the run's output is read back as plain data for the output contract (`read_output`, by default the worker's report on a `worker` entry, else the last answer put into `output` by `acumenwright.api.answer_as`).
 
 #### `AgentCapability.ask(self, inputs: 'Any', *, run_id: 'str | None' = None, limits: 'Any' = None, on_event: 'OnEvent | None' = None) -> 'Any'`
 
@@ -112,7 +112,7 @@ _(no docstring)_
 
 #### `AgentCapability.read(self, run_id: 'str', *, limits: 'Any' = None) -> 'Any'`
 
-Where the run got to, as a turn (`rag_wright.api.aread_agent`), under `limits.scope` when given.
+Where the run got to, as a turn (`acumenwright.api.aread_agent`), under `limits.scope` when given.
 
 ### `NoSuchRun`
 
@@ -634,7 +634,7 @@ _(no docstring)_
 
 ### `PostgresTrajectories(url: 'str', *, schema: 'str' = 'rag_wright_trajectories', blobs: 'TrajectoryStore | None' = None, batch_s: 'float' = 0.25, give_up_s: 'float' = 30.0) -> 'None'`
 
-A `TrajectoryStore` in PostgreSQL (the `rag-wright[postgres]` extra), shared by every server that names it.
+A `TrajectoryStore` in PostgreSQL (the `acumenwright[postgres]` extra), shared by every server that names it.
 
 `url` is a libpq connection string for an ordinary role that may read and write the tables of `schema`. `blobs` is another store for the images and long texts, such as `FileTrajectories` or a product's own over object storage; with none they are in the database.
 
@@ -792,7 +792,7 @@ Grade this tier's run. Returns no state update, ever -- see the class.
 
 A middleware that defines only the async hook makes `invoke()` raise `NotImplementedError` from inside the agent, so this has to exist. It grades nothing: bounding a synchronous grader call from the thread making it is impossible, and an unbounded grader is what took down runs that had already produced their answer. Production drives these agents with `ainvoke`.
 
-### `Verdict(*, result: Literal['satisfied', 'needs_revision'], explanation: str, criteria: list[rag_wright.harness.grading.CriterionVerdict]) -> None`
+### `Verdict(*, result: Literal['satisfied', 'needs_revision'], explanation: str, criteria: list[acumenwright.harness.grading.CriterionVerdict]) -> None`
 
 What the grader must return.
 
@@ -1164,9 +1164,9 @@ The product's operations `only` (names on `surface.exposed_names`) as typed MCP 
 
 **They are the agent's own tools.** Each request builds them with `surface.build(context, resources, only=only)` for the caller's scope, as an agent run does, so a tool is typed from its own signature, answers exactly as the agent's does, and is bound to the scope before the caller sees it: no tool has a scope parameter. `only` is required, because serving an operation to other agents is a decision (an operation that writes, reached from another agent, is a write no person of this product confirmed). Mount it beside the agent with `agent_server.mount(operations_server, namespace=...)`.
 
-Every call is metered (ADR-0162): its `UsageRecord` goes to `usage` (a `rag_wright.api.UsageSink`) when given, and back in the result's `_meta`. With a `paywall`, the operations `pricing` names (`{tool name: Pricing}`) are charged from the caller's credits, and a `credits` tool reads the caller's balance.
+Every call is metered (ADR-0162): its `UsageRecord` goes to `usage` (a `acumenwright.api.UsageSink`) when given, and back in the result's `_meta`. With a `paywall`, the operations `pricing` names (`{tool name: Pricing}`) are charged from the caller's credits, and a `credits` tool reads the caller's balance.
 
-`views` (`{tool name: HtmlView | PrefabView}`, ADR-0164) shows a tool's result in a view on hosts that support MCP Apps (`rag_wright.api.add_views`).
+`views` (`{tool name: HtmlView | PrefabView}`, ADR-0164) shows a tool's result in a view on hosts that support MCP Apps (`acumenwright.api.add_views`).
 
 Raises `ValueError` when `only` names an operation the surface does not expose.
 
@@ -1416,7 +1416,7 @@ Remove a thread's held results from `store`, and say how many; for a product to 
 
 Keep every run's trajectory in `store`, in place of `RAG_TRAJECTORY_DIR`'s folder; `None` goes back to that.
 
-`secret_patterns`, when given, are the product's own kinds of secret (`rag_wright.api.register_secret_patterns`), taken out of a record before any store has it.
+`secret_patterns`, when given, are the product's own kinds of secret (`acumenwright.api.register_secret_patterns`), taken out of a record before any store has it.
 
 ### `check_trajectory_store(store: 'TrajectoryStore') -> 'None'`
 

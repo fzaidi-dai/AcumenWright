@@ -14,8 +14,8 @@ from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, LLMResult
 from pydantic import BaseModel
 
-from rag_wright.api import ModelPrice, ModelProfile, cached_input_tokens, measure_usage, record_usage
-from rag_wright.models import profiles, seam, tracing
+from acumenwright.api import ModelPrice, ModelProfile, cached_input_tokens, measure_usage, record_usage
+from acumenwright.models import profiles, seam, tracing
 from tests.models.test_tracing import _creds, _FakeLF
 
 POOL = ("deepseek-v4.1-flash", "qwen4-35b", "gemini-4-neon")
@@ -115,7 +115,7 @@ def test_AN_AGENTS_CALL_COUNTS_AND_TRACES_THEM(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_THE_HARNESSS_RECORDER_REPORTS_THEM_TOO() -> None:
-    from rag_wright.harness.models import token_usage_of
+    from acumenwright.harness.models import token_usage_of
 
     assert token_usage_of(_answered()) == {"input": 6867, "output": 27, "cached_input": 6656}
 
@@ -123,7 +123,7 @@ def test_THE_HARNESSS_RECORDER_REPORTS_THEM_TOO() -> None:
 def test_A_METERED_RECORD_CARRIES_THEM() -> None:
     import asyncio
 
-    from rag_wright.api import collected, metered
+    from acumenwright.api import collected, metered
 
     async def work() -> list:
         with collected() as records:

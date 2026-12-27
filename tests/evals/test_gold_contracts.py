@@ -6,7 +6,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.api import EvalReport, GoldItem, GoldSet, ItemResult, ScorerResult
+from acumenwright.api import EvalReport, GoldItem, GoldSet, ItemResult, ScorerResult
 
 
 def _set(**kw) -> GoldSet:

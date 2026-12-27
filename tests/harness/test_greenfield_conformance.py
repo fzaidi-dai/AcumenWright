@@ -1,7 +1,7 @@
 """Can a product that is NOT RuleWright build an agent on this substrate? (T-7.58)
 
 **This test exists because the workstream had no instrument for its own purpose.** The harness is moving to
-`rag_wright.harness` so other products can reuse it (engine ADR-0139). Six stages of separation were driven
+`acumenwright.harness` so other products can reuse it (engine ADR-0139). Six stages of separation were driven
 by `scripts/measure_harness_genericity.py`, which asks *"does the substrate import product code?"* -- a
 necessary condition and nothing more. It cannot ask *"is what the substrate asks for coherent and safe for
 someone who is not us?"*, and those two questions come apart: a design can score perfectly on every axis
@@ -46,7 +46,7 @@ async def test_A_GREENFIELD_PRODUCT_CAN_ACCOUNT_ITS_OWN_RUNS() -> None:
     """**Stage 4b, proved from the outside.** The substrate times and traces a run and hands it to an
     accounting it was given. The fabric product's has no ledger kind, no tenancy pair and no `usage`
     store, and the substrate neither knows nor cares."""
-    from rag_wright.harness.accounting import accounted_run
+    from acumenwright.harness.accounting import accounted_run
 
     accounting = FabricAccounting()
 
@@ -64,7 +64,7 @@ def test_A_GREENFIELD_PRODUCT_BUILDS_AN_AGENT_FROM_ITS_OWN_ROSTER() -> None:
     """**Stage 4c-iii, proved from the outside.** The builder imported `rulewright.agent.workers.WORKERS`
     and constructed `ToolSurface()` itself, so a greenfield product got RuleWright's workers and tools
     whatever it passed. It takes an `AgentDefinition` now."""
-    from rag_wright.harness.tiers import build_orchestrator
+    from acumenwright.harness.tiers import build_orchestrator
 
     agent = build_orchestrator(_a_context(), _resources(), _settings(),
                                model=_FakeModel(), definition=_fabric())
@@ -79,7 +79,7 @@ def test_THE_SUBSTRATE_DERIVES_WHICH_WORKER_HOLDS_WHAT_AND_DOES_NOT_ASK_FOR_IT()
     """**Decision C, proved from the outside.** `DIRECT` was a module-level constant computed from RuleWright's
     registry at import. A greenfield product declares its surface and its workers; which worker holds which operation
     is derived from the workers themselves, so the fabric product never states it and cannot state it wrongly."""
-    from rag_wright.harness import worker_operations
+    from acumenwright.harness import worker_operations
 
     assert worker_operations(_fabric(), _a_context()) == set(FABRIC_EXPOSED), (
         "the substrate did not derive what the fabric product's worker holds from what it declared"
@@ -94,7 +94,7 @@ def test_A_GREENFIELD_PRODUCT_CAN_EXPRESS_ITS_OWN_SCOPE() -> None:
     own context was. It checks the `RunScope` protocol now, and takes the schema from the product's
     definition, so a THREE-part scope is as valid as our two.
     """
-    from rag_wright.harness.scope import (
+    from acumenwright.harness.scope import (
         RunScope,
         carries_scope,
         scope_namespace,
@@ -120,7 +120,7 @@ def test_THE_SUBSTRATE_ENFORCES_THE_PROMOTION_RULE_AND_DOES_NOT_TRUST_THE_PRODUC
     """**`AR-10` as a harness guarantee rather than a convention.** A product cannot name a shared scope
     that is sideways, the root, or outside its own chain -- the substrate refuses it, which is the whole
     reason the engine chose a declared `shared_scope` over deriving one."""
-    from rag_wright.harness.scope import validate_scope
+    from acumenwright.harness.scope import validate_scope
 
     @dataclass(frozen=True)
     class Greedy:
@@ -147,7 +147,7 @@ def test_A_GREENFIELD_PRODUCT_DECLARES_WHAT_IS_WORTH_RETRYING() -> None:
     is the thing that matters; a stack built with the right argument and the wrong wiring looks identical
     from the call site.
     """
-    from rag_wright.harness.errors import error_middleware
+    from acumenwright.harness.errors import error_middleware
 
     definition = _fabric()
     built = error_middleware(retry_on=definition.retry_on, message_for=definition.message_for)
@@ -165,9 +165,9 @@ def test_A_GREENFIELD_PRODUCT_DECLARES_WHAT_IS_WORTH_RETRYING() -> None:
 
 def _worker_policy(spec: dict) -> dict:
     """What a built worker spec actually carries, read off its middleware rather than off the call."""
-    from rag_wright.harness.decisions import RecordTheDecisions
-    from rag_wright.harness.filesystem import TheSubjectIsNotAFilesystem
-    from rag_wright.harness.seen import RememberWhatWasCalled
+    from acumenwright.harness.decisions import RecordTheDecisions
+    from acumenwright.harness.filesystem import TheSubjectIsNotAFilesystem
+    from acumenwright.harness.seen import RememberWhatWasCalled
 
     stack = spec["middleware"]
     remember = next(m for m in stack if isinstance(m, RememberWhatWasCalled))
@@ -189,7 +189,7 @@ def test_A_WORKER_TAKES_ITS_POLICY_FROM_THE_DEFINITION_IT_IS_GIVEN() -> None:
     optional parameters are fields of the `AgentDefinition` the product already declared; a worker built
     without threading each one ran with no retries, no repeat suppression and no decision recording, and
     nothing failed. `definition=` fills them all from the one object."""
-    from rag_wright.harness.workers import worker_spec
+    from acumenwright.harness.workers import worker_spec
 
     definition = _fabric()
     spec = worker_spec("composition_worker", "d", "p", [], FabricFindings, ledger=object(),
@@ -205,7 +205,7 @@ def test_A_WORKER_TAKES_ITS_POLICY_FROM_THE_DEFINITION_IT_IS_GIVEN() -> None:
 
 
 def test_AN_EXPLICIT_WORKER_ARGUMENT_STILL_WINS_OVER_THE_DEFINITION() -> None:
-    from rag_wright.harness.workers import worker_spec
+    from acumenwright.harness.workers import worker_spec
 
     spec = worker_spec("composition_worker", "d", "p", [], FabricFindings, definition=_fabric(),
                        repeatable=frozenset({"list_mills"}))
@@ -215,7 +215,7 @@ def test_AN_EXPLICIT_WORKER_ARGUMENT_STILL_WINS_OVER_THE_DEFINITION() -> None:
 
 def test_WITHOUT_A_DEFINITION_A_WORKER_IS_INERT_AS_BEFORE() -> None:
     """The planted case for the guard above: the same worker, no definition, no policy."""
-    from rag_wright.harness.workers import worker_spec
+    from acumenwright.harness.workers import worker_spec
 
     policy = _worker_policy(worker_spec("composition_worker", "d", "p", [], FabricFindings))
 

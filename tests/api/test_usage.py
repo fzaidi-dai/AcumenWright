@@ -1,11 +1,11 @@
 """EP-API-5 (ADR-0117, ADR-0105): usage/cost on the engine API surface. A product measures an engine call's model
 usage -- calls/tokens/cost/latency + a per-model breakdown -- by wrapping it in `api.measure_usage()`, with no reach
-into engine internals (`rag_wright.models.usage`). Hermetic: `record_usage` stands in for a real model call."""
+into engine internals (`acumenwright.models.usage`). Hermetic: `record_usage` stands in for a real model call."""
 from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     ModelUsage,
     StoreConfig,
@@ -14,11 +14,11 @@ from rag_wright.api import (
     ainvoke_subgraph,
     measure_usage,
 )
-from rag_wright.api import invoke as _invoke
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities.manifests import CapabilityManifest, register_capability
-from rag_wright.models import usage as _usage
-from rag_wright.models.usage import record_usage
+from acumenwright.api import invoke as _invoke
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities.manifests import CapabilityManifest, register_capability
+from acumenwright.models import usage as _usage
+from acumenwright.models.usage import record_usage
 
 
 async def _neutral_subgraph(resources, inputs):

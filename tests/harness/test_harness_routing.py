@@ -16,8 +16,8 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import RoutingThresholds, build_chat_agent, only_the_chat_manager
-from rag_wright.harness.decisions import WhatTheRunDecided
+from acumenwright.harness import RoutingThresholds, build_chat_agent, only_the_chat_manager
+from acumenwright.harness.decisions import WhatTheRunDecided
 from tests.harness.fabric import _a_context, _resources, _settings
 from tests.harness.gold.loom import loom
 
@@ -66,12 +66,12 @@ class Routes:
 
 @pytest.fixture
 def routes(monkeypatch: pytest.MonkeyPatch):
-    import rag_wright.api
+    import acumenwright.api
 
     def install(choice: str, p: float, *, b1: float = 0.9) -> Routes:
         fake = Routes(choice, p, b1)
-        monkeypatch.setattr(rag_wright.api, "ainvoke_model", fake)
-        monkeypatch.setattr(rag_wright.api, "capability_index", lambda: {"jev_decision": {}})
+        monkeypatch.setattr(acumenwright.api, "ainvoke_model", fake)
+        monkeypatch.setattr(acumenwright.api, "capability_index", lambda: {"jev_decision": {}})
         return fake
     return install
 
@@ -250,9 +250,9 @@ def test_WHEN_B1_CANNOT_BE_ASKED_THE_MODEL_WRITES_THE_BRIEF(routes, monkeypatch:
             raise RuntimeError("the decision model is down")
         return await decision(name, inputs, resources=resources)
 
-    import rag_wright.api
+    import acumenwright.api
 
-    monkeypatch.setattr(rag_wright.api, "ainvoke_model", b1_fails)
+    monkeypatch.setattr(acumenwright.api, "ainvoke_model", b1_fails)
     model, offered = recording(_call("task", {"description": "Which mill is fastest?", "subagent_type": "orchestrator"}),
                                AIMessage(content=REPLY))
     ledger = WhatTheRunDecided(points=())
@@ -316,7 +316,7 @@ def _choices(*messages: AIMessage) -> tuple[Any, list]:
 def test_A_MODEL_MEASURED_TO_HONOUR_FORCING_IS_FORCED_TO_THE_TOOL_THE_ROUTER_CHOSE(routes, monkeypatch) -> None:
     """Measured (HD-9): offered alone but not forced, the chat model answered a routed `ask_the_user` with a reply 4
     times of 18; forced, 0 of 18."""
-    import rag_wright.harness.agent as agent_module
+    import acumenwright.harness.agent as agent_module
 
     monkeypatch.setattr(agent_module, "forces_a_tool", lambda definition, settings, model=None: True)
     routes("ask_the_user", 0.9)
@@ -337,12 +337,12 @@ def test_A_MODEL_NOT_KNOWN_TO_HONOUR_FORCING_IS_OFFERED_THE_TOOL_UNFORCED(routes
 
 
 def test_ONLY_THE_CONFIGURED_MODEL_WITH_A_MEASURED_PROFILE_IS_FORCED(monkeypatch: pytest.MonkeyPatch) -> None:
-    import rag_wright.api
-    from rag_wright.api import ModelProfile
-    from rag_wright.harness.agent import forces_a_tool
+    import acumenwright.api
+    from acumenwright.api import ModelProfile
+    from acumenwright.harness.agent import forces_a_tool
 
     measured = {"hd9-honours": ModelProfile(model_id="hd9-honours", forced_tool_choice=True)}
-    monkeypatch.setattr(rag_wright.api, "profile_for", lambda model_id: measured.get(model_id, ModelProfile(model_id=model_id)))
+    monkeypatch.setattr(acumenwright.api, "profile_for", lambda model_id: measured.get(model_id, ModelProfile(model_id=model_id)))
     honours = dataclasses.replace(loom(variant="small"), model_id_for=lambda settings: "hd9-honours")
     unknown = dataclasses.replace(loom(variant="small"), model_id_for=lambda settings: "hd9-never-measured")
 
@@ -352,7 +352,7 @@ def test_ONLY_THE_CONFIGURED_MODEL_WITH_A_MEASURED_PROFILE_IS_FORCED(monkeypatch
 
 
 def test_THE_MEASURED_PROFILE_SAYS_IT_HONOURS_FORCING() -> None:
-    from rag_wright.api import profile_for
+    from acumenwright.api import profile_for
 
     assert profile_for("qwen3.8-27b-modal-or").forced_tool_choice is True
 
@@ -405,10 +405,10 @@ def test_SUCH_A_CHAT_MANAGER_ROUTED_TO_ANSWER_ANYWAY_RUNS_THE_TURN_AS_BEFORE(rou
 
 def _run_decided(monkeypatch: pytest.MonkeyPatch, decide: Any) -> Any:
     """A routed turn whose decision model is `decide`, and the run's ledger after it."""
-    import rag_wright.api
+    import acumenwright.api
 
-    monkeypatch.setattr(rag_wright.api, "ainvoke_model", decide)
-    monkeypatch.setattr(rag_wright.api, "capability_index", lambda: {"jev_decision": {}})
+    monkeypatch.setattr(acumenwright.api, "ainvoke_model", decide)
+    monkeypatch.setattr(acumenwright.api, "capability_index", lambda: {"jev_decision": {}})
     model, _offered = recording(_call("ask_the_user", {"question": "Which standard?"}))
     ledger = WhatTheRunDecided(points=())
     _turn(model, "Check it against the standard.", ledger=ledger)  # the run pauses at the person's interrupt

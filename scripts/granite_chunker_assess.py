@@ -59,7 +59,7 @@ def main() -> None:
     from docling_core.types.doc.document import DoclingDocument
     from langchain_openai import ChatOpenAI
 
-    from rag_wright.capabilities.rlm_chunking import (
+    from acumenwright.capabilities.rlm_chunking import (
         _BoundaryList,
         _document_items,
         _SINGLE_CALL_PROMPT,

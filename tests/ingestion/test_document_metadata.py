@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import IngestSource
+from acumenwright.api import IngestSource
 
 from tests.corpus._ooxml_fixtures import make_xlsx, packager
 from tests.ingestion.test_builder import _DB, FIXTURES, _report_docx, _run, _ws

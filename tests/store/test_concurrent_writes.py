@@ -8,10 +8,10 @@ import concurrent.futures as cf
 
 import pytest
 
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
-from rag_wright.contracts.span import SpanRecord
-from rag_wright.store.arcadedb import ArcadeDBStore, _is_retryable_conflict
-from rag_wright.store.seam import KgNode
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.contracts.span import SpanRecord
+from acumenwright.store.arcadedb import ArcadeDBStore, _is_retryable_conflict
+from acumenwright.store.seam import KgNode
 
 _DB = "ragwright_test_concurrent_writes"
 
@@ -80,7 +80,7 @@ def _flaky(failures: int):
 
 def test_a_retried_conflict_prints_no_error_and_says_it_was_retried(caplog, monkeypatch):
     # PS-49 (TexWright's 2026-10-17 request): a conflict the retry absorbs must not read like a failure.
-    from rag_wright.store import arcadedb
+    from acumenwright.store import arcadedb
 
     monkeypatch.setattr(arcadedb.time, "sleep", lambda _s: None)
     write, calls = _flaky(failures=2)
@@ -93,7 +93,7 @@ def test_a_retried_conflict_prints_no_error_and_says_it_was_retried(caplog, monk
 
 
 def test_a_conflict_that_outlasts_the_retries_is_raised_and_logged(caplog, monkeypatch):
-    from rag_wright.store import arcadedb
+    from acumenwright.store import arcadedb
 
     monkeypatch.setattr(arcadedb.time, "sleep", lambda _s: None)
     write, calls = _flaky(failures=arcadedb._CONFLICT_RETRIES)
@@ -108,7 +108,7 @@ def test_an_error_outside_a_retry_still_prints():
     # The filter hides only conflicts the retry is handling; any other client error response still reaches the log.
     import logging
 
-    from rag_wright.store import arcadedb  # noqa: F401 - installs the filter
+    from acumenwright.store import arcadedb  # noqa: F401 - installs the filter
 
     record = logging.LogRecord("arcadedb_python.api.sync", logging.ERROR, __file__, 0,
                                "ArcadeDB Error Response: %s", (_CONFLICT,), None)
@@ -134,7 +134,7 @@ class _FlakyDb:
 
 
 def _flaky_store(monkeypatch, failures, message, **kw):
-    from rag_wright.store import arcadedb
+    from acumenwright.store import arcadedb
 
     monkeypatch.setattr(arcadedb.time, "sleep", lambda _s: None)
     monkeypatch.setattr(arcadedb, "DatabaseDao", lambda client, database: _FlakyDb(failures, message))
@@ -169,7 +169,7 @@ def test_the_conflict_budget_falls_back_to_the_environment(monkeypatch):
 
 
 def test_the_backoff_cap_bounds_every_wait(monkeypatch):
-    from rag_wright.store import arcadedb
+    from acumenwright.store import arcadedb
 
     waits = []
     s = _flaky_store(monkeypatch, 99, _CONFLICT, conflict_attempts=12, conflict_backoff_cap_s=2.0)
@@ -180,8 +180,8 @@ def test_the_backoff_cap_bounds_every_wait(monkeypatch):
 
 
 def test_the_workspace_passes_the_budget_to_its_store(monkeypatch):
-    from rag_wright.api import EngineConfig, StoreConfig
-    from rag_wright.api import workspace
+    from acumenwright.api import EngineConfig, StoreConfig
+    from acumenwright.api import workspace
 
     seen = {}
     monkeypatch.setattr(ArcadeDBStore, "from_config", classmethod(lambda cls, *a, **kw: seen.update(kw)))

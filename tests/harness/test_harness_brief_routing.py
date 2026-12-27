@@ -15,8 +15,8 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import AgentDoor, RoutingThresholds, RunOutcome, build_orchestrator
-from rag_wright.harness.decisions import WhatTheRunDecided
+from acumenwright.harness import AgentDoor, RoutingThresholds, RunOutcome, build_orchestrator
+from acumenwright.harness.decisions import WhatTheRunDecided
 from tests.harness.fabric import _a_context, _resources, _settings
 from tests.harness.gold.loom import loom
 from tests.harness.test_harness_routing import recording
@@ -40,12 +40,12 @@ class NeedsWorkers:
 
 @pytest.fixture
 def needs(monkeypatch: pytest.MonkeyPatch):
-    import rag_wright.api
+    import acumenwright.api
 
     def install(**yes: float) -> NeedsWorkers:
         fake = NeedsWorkers(**yes)
-        monkeypatch.setattr(rag_wright.api, "ainvoke_model", fake)
-        monkeypatch.setattr(rag_wright.api, "capability_index", lambda: {"jev_decision": {}})
+        monkeypatch.setattr(acumenwright.api, "ainvoke_model", fake)
+        monkeypatch.setattr(acumenwright.api, "capability_index", lambda: {"jev_decision": {}})
         return fake
     return install
 

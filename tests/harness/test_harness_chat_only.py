@@ -13,8 +13,8 @@ from dataclasses import replace
 import pytest
 from langchain_core.messages import AIMessage
 
-import rag_wright.harness as harness
-from rag_wright.harness import CHAT_MANAGER_PROMPT, build_chat_agent
+import acumenwright.harness as harness
+from acumenwright.harness import CHAT_MANAGER_PROMPT, build_chat_agent
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings, scripted
 
 #: What every chat-manager holds, whatever the product: ask, delegate, and the framework's own files and memory.
@@ -55,7 +55,7 @@ def test_THE_TIER_SPLIT_HELPERS_ARE_GONE_FROM_THE_PUBLIC_TIER() -> None:
 
 def test_THE_ENGINE_WRITES_THE_CHAT_MANAGERS_ROLE_AND_THE_PRODUCT_ADDS_TO_IT() -> None:
     """The role is the same for every product, so it is the engine's; a product adds its vocabulary and screens."""
-    from rag_wright.harness.agent import chat_prompt
+    from acumenwright.harness.agent import chat_prompt
 
     prompt = chat_prompt(_fabric())
 

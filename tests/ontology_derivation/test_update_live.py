@@ -24,10 +24,10 @@ NS = "https://example.org/procurement/derived#"
 async def test_A_DECIDED_TERM_IS_A_LOADABLE_DELTA_AND_TAGS_ITS_SPANS(tmp_path) -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import (EngineConfig, ReviewDecision, StoreConfig, build_ingestion, engine_capabilities,
+    from acumenwright.api import (EngineConfig, ReviewDecision, StoreConfig, build_ingestion, engine_capabilities,
                                 measure_usage, ontology_flagger, open_workspace, register_capability, term_additions,
                                 term_deltas, term_flags, update_term)
-    from rag_wright.ontology.pack_schema import load_kg_schema
+    from acumenwright.ontology.pack_schema import load_kg_schema
 
     load_dotenv()
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

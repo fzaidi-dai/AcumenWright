@@ -7,8 +7,8 @@ never an engine edit (ADR-0052, ADR-0066). Read [Concepts](../concepts.md) and [
 first.
 
 The dependency is one-way: the product depends on the engine package and never forks or edits it. It builds only on
-the three public tiers: `rag_wright.api` (the product's seam), `rag_wright.pack_sdk` (the pack's code) and
-`rag_wright.harness` (its agents), documented in [the API reference](../api/README.md). A need none of them covers is
+the three public tiers: `acumenwright.api` (the product's seam), `acumenwright.pack_sdk` (the pack's code) and
+`acumenwright.harness` (its agents), documented in [the API reference](../api/README.md). A need none of them covers is
 an engine request, never a workaround.
 
 ## How every phase is worked
@@ -138,7 +138,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 
 | | |
 |---|---|
-| Goal | The product's agent on `rag_wright.harness`, its tools being the operations of phase 9 |
+| Goal | The product's agent on `acumenwright.harness`, its tools being the operations of phase 9 |
 | Produces | An `AgentDefinition` (tool surface, workers, prompts, rules), run with your checkpointer and memory store; optionally registered as an `agent` capability, served over MCP and sold by the call from prepaid credits |
 | Skills | `building-an-agent-harness`; `building-an-mcp-app` for views on the tools it serves over MCP |
 | Docs | [The harness](../harness.md), `examples/harness_quickstart.py`, `examples/agent_quickstart.py`, `examples/paid_desk.py`, `examples/mcp_app.py` |

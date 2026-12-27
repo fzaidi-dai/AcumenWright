@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from rag_wright.api import (EvalComparison, GoldItem, GoldSet, arun_eval, checked_by, compare_evals, hold_back,
+from acumenwright.api import (EvalComparison, GoldItem, GoldSet, arun_eval, checked_by, compare_evals, hold_back,
                             rescore_eval, score_answers)
 
 

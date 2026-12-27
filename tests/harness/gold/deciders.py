@@ -95,8 +95,8 @@ def tier_d2(*, model: Any = None) -> Callable:
     """D2 by the Loom orchestrator as built (`build_orchestrator`), driven directly with the brief. **Since HD-7 it
     routes with the decision model whenever that is registered**: HD-2 measured it before routing existed. A brief
     the router sends to no worker is read off the run's ledger (`D2` = `none`), the moment the router records it."""
-    from rag_wright.harness import build_orchestrator
-    from rag_wright.harness.decisions import WhatTheRunDecided
+    from acumenwright.harness import build_orchestrator
+    from acumenwright.harness.decisions import WhatTheRunDecided
 
     async def decide(item: Any) -> list[str]:
         ledger = WhatTheRunDecided(points=())
@@ -119,7 +119,7 @@ def tier_d1(*, model: Any = None) -> Callable:
     """D1 by the Loom chat-manager, built by `build_chat_agent` as production builds it. **Since HD-5
     it routes with the decision model whenever that is registered** (as `run.py` registers it): HD-2 measured the
     tier before routing existed."""
-    from rag_wright.harness import build_chat_agent
+    from acumenwright.harness import build_chat_agent
 
     agent = build_chat_agent(_a_context(), _resources(), _settings(), model=model,
                              definition=_on_qwen(loom()))
@@ -136,7 +136,7 @@ B1_PROMPT = (f"{B1_QUESTION}\n\nAnswer with exactly one word: self_contained or 
 
 def qwen_b1() -> Callable:
     """B1 by Qwen with reasoning off. Nothing decides B1 today, so this is the baseline a Qwen rewrite step would be."""
-    from rag_wright.models.seam import astream_text
+    from acumenwright.models.seam import astream_text
 
     async def decide(item: Any) -> str:
         reply = await astream_text(MODEL, B1_PROMPT.format(transcript=transcript(item.input["turns"],
@@ -173,7 +173,7 @@ class Probabilities:
 
 
 async def _jev(state: str, questions: dict) -> dict:
-    from rag_wright.api import ainvoke_model
+    from acumenwright.api import ainvoke_model
 
     out = await ainvoke_model("jev_decision", {"state": state, "questions": questions}, resources=None)
     return out["answers"]

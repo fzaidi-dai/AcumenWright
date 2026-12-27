@@ -1,6 +1,6 @@
 """The run's entry points: a scope that cannot be forgotten, and a verdict on how a run ended.
 
-Ported from RuleWright under ADR-0139's handover (PS-48c); the substrate is `rag_wright.harness.runs`. RuleWright's
+Ported from RuleWright under ADR-0139's handover (PS-48c); the substrate is `acumenwright.harness.runs`. RuleWright's
 tests of its own context type and of the route that derives it from a session stay in RuleWright.
 
 **The failure this exists to prevent is silent and happens at the worst moment.** Runtime context is
@@ -22,7 +22,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.prebuilt.tool_node import ToolRuntime
 from langgraph.types import interrupt
 
-from rag_wright.harness.runs import RunOutcome, read_run, resume_run, start_run
+from acumenwright.harness.runs import RunOutcome, read_run, resume_run, start_run
 from tests.harness.fabric import FabricContext, _fabric, scripted, slow_from
 
 
@@ -118,7 +118,7 @@ def test_the_entry_point_is_ASYNC() -> None:
 def _public_entry_points() -> dict[str, inspect.Signature]:
     """Every public coroutine and async generator `runs.py` exposes. **Derived, not enumerated**, so an entry
     point added next year is covered the day it is declared."""
-    import rag_wright.harness.runs as module
+    import acumenwright.harness.runs as module
 
     return {
         name: inspect.signature(obj)
@@ -170,7 +170,7 @@ def test_NO_ENTRY_POINT_TAKES_A_TENANT() -> None:
 
 def _slow_agent(model: object, tools: list | None = None) -> object:
     """An agent built the way a product builds one: the fabric's own error stack, and a model that is slow."""
-    from rag_wright.harness.errors import error_middleware
+    from acumenwright.harness.errors import error_middleware
 
     definition = _fabric()
     return create_deep_agent(model=model, tools=tools or [], context_schema=FabricContext,
@@ -183,8 +183,8 @@ async def test_A_RUN_CUT_OFF_AFTER_REAL_WORK_READS_BACK_AS_PARTIAL(monkeypatch) 
     """**The gap this closes.** A run that was cut off and a run that finished were indistinguishable to every
     reader -- including the route that renders a reload. When the whole-turn clock fires, the finished work is
     still in the checkpoint, so there is nothing to store, only something to name."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 10.0)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 0.2)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 10.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 0.2)
 
     @tool
     def match_compositions(requirements: str) -> dict:
@@ -210,8 +210,8 @@ async def test_A_RUN_CUT_OFF_AFTER_REAL_WORK_READS_BACK_AS_PARTIAL(monkeypatch) 
 async def test_A_RUN_THAT_PRODUCED_NOTHING_IS_NOT_CALLED_PARTIAL(monkeypatch) -> None:
     """**When the retries are exhausted the model never answered**, and the checkpoint holds only the person's own
     question. Reporting an empty gap as a partial answer would be worse than failing."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.05)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 30.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.05)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 30.0)
 
     agent = _slow_agent(slow_from(None, 1.0, AIMessage(content="never reached")))
 
@@ -239,7 +239,7 @@ async def test_A_RUN_THAT_FINISHED_IS_STILL_CALLED_COMPLETE() -> None:
 async def test_A_RUN_WAITING_ON_A_PERSON_IS_NEITHER_COMPLETE_NOR_PARTIAL() -> None:
     """A turn that stopped to ask has not failed and has not finished -- it is waiting, and `resume_run` continues
     it. Calling it partial would tell the person work was lost while a question is outstanding."""
-    from rag_wright.harness.clarify import clarification_tool
+    from acumenwright.harness.clarify import clarification_tool
 
     ask = clarification_tool()
     agent = _agent(calls(ask.name, {"question": "which collection did you mean?"}, "q"), AIMessage(content="unused"),
@@ -278,7 +278,7 @@ def _snapshot(**values):
 def test_a_run_that_ends_on_a_workers_report_is_COMPLETE(status) -> None:
     """**Its report is a worker's answer**, `blocked` included: the run finished, and the report's `status` and `need`
     say what it needs. It holds no interrupt, so it is not waiting on a person `resume_run` could answer."""
-    from rag_wright.harness.runs import outcome_of
+    from acumenwright.harness.runs import outcome_of
 
     report, messages = _reported(status)
 
@@ -290,7 +290,7 @@ def test_an_earlier_turns_report_does_not_complete_a_later_turn() -> None:
     `PARTIAL`: a report counts only when it is the run's last word."""
     from langchain_core.messages import HumanMessage, ToolMessage
 
-    from rag_wright.harness.runs import outcome_of
+    from acumenwright.harness.runs import outcome_of
 
     report, messages = _reported("done")
     later = [HumanMessage(content="And in silk?"),

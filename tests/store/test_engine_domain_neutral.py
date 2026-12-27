@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-_SRC = Path(__file__).resolve().parents[2] / "src" / "rag_wright"
+_SRC = Path(__file__).resolve().parents[2] / "src" / "acumenwright"
 # The engine's domain-neutral storage + resolver interface (must be SEC-free). An SEC resolver and corpus adapters
 # are a pack's plug-in, intentionally NOT here.
 _ENGINE_MODULES = (
@@ -41,7 +41,7 @@ _GENERIC_ENGINE_CONTRACTS = {"chunk", "provenance", "span"}
 
 def test_engine_store_imports_only_generic_contracts() -> None:
     src = (_SRC / "store" / "arcadedb.py").read_text(encoding="utf-8")
-    imported = set(re.findall(r"from rag_wright\.contracts\.([a-z_]+) import", src))
+    imported = set(re.findall(r"from acumenwright\.contracts\.([a-z_]+) import", src))
     domain = sorted(imported - _GENERIC_ENGINE_CONTRACTS)
     assert not domain, (
         "ADR-0117 DD-1c: store/arcadedb.py must import no DOMAIN contract (only chunk/provenance/span). The clause-KG, "

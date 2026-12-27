@@ -12,7 +12,7 @@ import pytest
 from eval.model_routing import second_try as st
 from eval.model_routing.ledger import LimitReached
 from eval.model_routing.terminal import scripted_model
-from rag_wright.harness import Judge
+from acumenwright.harness import Judge
 from tests.harness.precedents import _call
 
 pytestmark = pytest.mark.skipif(not st.DATA.exists(), reason="BFCL is not downloaded")
@@ -44,7 +44,7 @@ def test_A_CALL_PAST_THE_NUMBER_AGREED_IS_REFUSED(tmp_path: Path) -> None:
 
 
 def test_A_JUDGES_OWN_MODEL_HOLDS_ITS_COST_FIRST(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.harness import models
+    from acumenwright.harness import models
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "none")
     ledger, plain = _ledger(tmp_path), models.agent_chat_model

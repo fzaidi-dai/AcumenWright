@@ -5,8 +5,8 @@ word or a fragment), demote (kept as a value) or keep. Generalising is left to r
 
 from __future__ import annotations
 
-from rag_wright.ontology.derivation import judge_terms, termhood, termhood_flags
-from rag_wright.ontology.matching import Term
+from acumenwright.ontology.derivation import judge_terms, termhood, termhood_flags
+from acumenwright.ontology.matching import Term
 from tests.ontology_derivation.test_judge import _t
 
 YES, NO = 0.9, 0.1

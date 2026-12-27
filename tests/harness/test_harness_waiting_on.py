@@ -26,8 +26,8 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Interrupt
 
-from rag_wright.harness import ConfirmTheView, Pending, RunEvent, build_chat_agent, read_run, resume_run, start_run
-from rag_wright.harness import clarification_tool, stream_run, translate
+from acumenwright.harness import ConfirmTheView, Pending, RunEvent, build_chat_agent, read_run, resume_run, start_run
+from acumenwright.harness import clarification_tool, stream_run, translate
 from tests.harness.fabric import FabricContext, FabricView, _a_context, _fabric, _resources, _settings
 from tests.harness.fabric import scripted
 from tests.harness.test_harness_answer_inside_a_dispatch import _worker

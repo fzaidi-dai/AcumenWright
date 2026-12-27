@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag_wright.api import GoldMapping, GoldSet, load_gold_set
+from acumenwright.api import GoldMapping, GoldSet, load_gold_set
 
 HERE = Path(__file__).parent
 VERSION = "2026-12-07"

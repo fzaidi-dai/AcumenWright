@@ -7,15 +7,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from rag_wright.api import HtmlView, measure_usage
-from rag_wright.harness import AgentDoor, RunOutcome
-from rag_wright.models.profiles import ModelRole, model_for
-from tests.harness.fabric import _a_context, _fabric, _resources
+from acumenwright.api import HtmlView, measure_usage
+from acumenwright.harness import AgentDoor, RunOutcome
+from acumenwright.models.profiles import ModelRole, model_for
+from tests.harness.fabric import FABRIC_PROMPTS, _a_context, _fabric, _resources
 from tests.harness.test_harness_mcp_surface import mill, namesake  # noqa: F401 (the fixtures)
 
 pytestmark = pytest.mark.model
 
 MODEL = model_for(ModelRole.GENERAL)
+#: The fabric's own prompt sends every mill question to `composition_worker`, which cannot count rolls.
+_ASKS_THE_MILL = dataclasses.replace(FABRIC_PROMPTS, orchestrator="You are Loomwright's orchestrator. Dispatch "
+                                     "`mill_worker` to count rolls in stock (one count covers every mill), "
+                                     "`composition_worker` for compositions.")
 
 
 async def test_a_chat_runs_viewed_tool_reaches_the_client_as_a_view():
@@ -39,7 +43,7 @@ async def test_a_chat_runs_viewed_tool_reaches_the_client_as_a_view():
 
 async def test_a_worker_uses_a_served_mcp_tool_with_the_callers_credentials_and_shows_its_view(mill):  # noqa: F811 (the fixture)
     """CV-5 live: a real model dispatches a worker whose only tool is served by an MCP server over HTTP."""
-    from rag_wright.harness import CombinedSurface, McpToolSurface
+    from acumenwright.harness import CombinedSurface, McpToolSurface
     from tests.harness.fabric import FabricToolSurface
     from tests.harness.test_harness_mcp_surface import _mill_worker, _token
 
@@ -47,7 +51,7 @@ async def test_a_worker_uses_a_served_mcp_tool_with_the_callers_credentials_and_
     fabric = _fabric()
     definition = dataclasses.replace(
         fabric, surface=CombinedSurface(FabricToolSurface(), served), workers=(*fabric.workers, _mill_worker(served)),
-        views=dict(served.views), model_id_for=lambda settings: MODEL)
+        views=dict(served.views), prompts=_ASKS_THE_MILL, model_id_for=lambda settings: MODEL)
     door = AgentDoor(definition=definition, resources_for=lambda context: _resources(), settings=SimpleNamespace(),
                      entry="orchestrator")
     events: list = []
@@ -67,7 +71,7 @@ async def test_a_product_consumes_some_of_a_servers_tools_beside_its_own_namesak
     """PS-107 live: the server also offers `list_mills`, a name the product's own tool has. Consumed with `only=`, the
     definition passes the build check (before it, every served tool not consumed failed it, and `mill.list_mills`
     counted as held by the product's own `list_mills`), and a real model reaches the served tool."""
-    from rag_wright.harness import CombinedSurface, McpToolSurface
+    from acumenwright.harness import CombinedSurface, McpToolSurface
     from tests.harness.fabric import FabricToolSurface
     from tests.harness.test_harness_mcp_surface import _mill_worker, _token
 
@@ -75,7 +79,7 @@ async def test_a_product_consumes_some_of_a_servers_tools_beside_its_own_namesak
     fabric = _fabric()
     definition = dataclasses.replace(
         fabric, surface=CombinedSurface(FabricToolSurface(), served), workers=(*fabric.workers, _mill_worker(served)),
-        views=dict(served.views), model_id_for=lambda settings: MODEL)
+        views=dict(served.views), prompts=_ASKS_THE_MILL, model_id_for=lambda settings: MODEL)
     door = AgentDoor(definition=definition, resources_for=lambda context: _resources(), settings=SimpleNamespace(),
                      entry="orchestrator")
     events: list = []

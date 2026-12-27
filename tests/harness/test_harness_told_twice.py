@@ -23,10 +23,10 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import tool
 
-import rag_wright.harness.tiers as tiers_module
-from rag_wright.harness import WorkerReport, build_chat_agent, build_worker, start_run, worker_spec
-from rag_wright.harness.seen import TheModelWasTold
-from rag_wright.harness.workers import worker_middleware
+import acumenwright.harness.tiers as tiers_module
+from acumenwright.harness import WorkerReport, build_chat_agent, build_worker, start_run, worker_spec
+from acumenwright.harness.seen import TheModelWasTold
+from acumenwright.harness.workers import worker_middleware
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 
 
@@ -125,7 +125,7 @@ def test_EVERY_TIER_AND_EVERY_WORKER_CARRIES_IT() -> None:
 
 def _redispatched(times: int) -> list[list[str]]:
     """One worker dispatched `times` times, each making the same call; the tools each worker call was offered."""
-    from rag_wright.harness import worker_spec
+    from acumenwright.harness import worker_spec
     from tests.harness.fabric import FabricFindings
     from tests.harness.precedents import PrecedentSurface, _call as call, _delegate
 

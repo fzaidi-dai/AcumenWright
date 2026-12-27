@@ -36,8 +36,8 @@ open-core repo it depends on one way.
   the exact error), what you want, and what you do meanwhile. Corrections are appended, dated. **Never work around
   an engine defect in product code**: it hides the defect from every other product. Never copy engine code here,
   and put no more of this product's code, data or vocabulary into a request than it needs.
-- **Three public tiers, nothing else.** `rag_wright.api` is the product's seam, `rag_wright.pack_sdk` is for your
-  pack's capability code, `rag_wright.harness` is for your agents. Never import an engine internal. The generated
+- **Three public tiers, nothing else.** `acumenwright.api` is the product's seam, `acumenwright.pack_sdk` is for your
+  pack's capability code, `acumenwright.harness` is for your agents. Never import an engine internal. The generated
   `docs/api/` in the engine repo lists each tier. A need no tier covers: check the engine's
   `docs/domain-adaptation/_engine-gaps.md`, then write an engine request.
 - **Your domain lives here.** The engine is domain-neutral and ships no domain pack. Author your `.ttl` pack and
@@ -50,14 +50,14 @@ open-core repo it depends on one way.
   decision-model paths fall back silently to many more LLM calls. The engine's `tests/journey/incidents_domain.py`
   shows a thin seam that registers in its constructor and invokes capabilities by name.
 - **The store is ours; access to it is the engine's.** Product code has no ArcadeDB client: every read and write
-  goes through `rag_wright.api` (`open_workspace`, the invokers, `kg_read`/`kg_write`/`kg_edges`, `pack_store`).
+  goes through `acumenwright.api` (`open_workspace`, the invokers, `kg_read`/`kg_write`/`kg_edges`, `pack_store`).
   Open a database that must exist with `open_workspace(..., create=False)`; give a probe its own database with
   `temporary_workspace(config, prefix=...)`; remove one with `drop_workspace(config, corpus=...)`, never by deleting
   files. Never point at another instance, and never let a setting default to another instance's port.
 - **Ingestion** is `build_ingestion` with your hooks, run by `IngestionPipeline.aingest`. An interrupted run
   resumes with the same `run_id` and a checkpointer. The job around it (its record, status, tenancy, cancel) is
   this product's (engine ADR-0152; the `building-a-product-backend` skill, "Jobs").
-- **Agents** are declared on `rag_wright.harness` (`AgentDefinition`, run with `start_run` / `resume_run`); never
+- **Agents** are declared on `acumenwright.harness` (`AgentDefinition`, run with `start_run` / `resume_run`); never
   write a loop, retries, deadlines, human-in-the-loop or memory of your own. An agent's model comes from
   `agent_chat_model(<model id>)`. Never name a model, vendor or vendor flag in code; a model id is configuration.
 - **Classify every operation before building it**: **D** (deterministic, the backend calls a pre-wired workflow),
@@ -75,7 +75,7 @@ before that library is in a graph: declare and install, refresh the graph, then 
 
 | Lane | Path | Authority for |
 |---|---|---|
-| `engine` | `{{ENGINE_LANE_PATH}}` | the installed `rag_wright` package; every engine call grounds here |
+| `engine` | `{{ENGINE_LANE_PATH}}` | the installed `acumenwright` package; every engine call grounds here |
 | `engine-docs` | `{{ENGINE_DOCS_LANE_PATH}}` | the engine repo's `docs/` at the installed version's tag (not in the wheel) plus the linked engine skills |
 | `project` | `{{PROJECT_LANE_PATH}}` | this product's code and libraries |
 
@@ -97,7 +97,7 @@ The order the phases come in, with their skills, is the engine's domain-adaptati
 | Rule vs classifier vs decision model vs LLM | `classifier-opportunity-analysis`, then `decision-model`, `setfit` or `laya` |
 | Bulk teacher labelling on a self-hosted model | `qwen-vllm-modal` |
 | Anything deployed on Modal | `deploying-on-modal-for-engine-products` |
-| An agent on `rag_wright.harness` | `building-an-agent-harness` |
+| An agent on `acumenwright.harness` | `building-an-agent-harness` |
 | The backend (operations, routes, tenancy, jobs) | `building-a-product-backend` |
 | The front end | `building-a-product-frontend` + `{{PROJECT_FRONTEND_SKILL}}` + `frontend-ui-engineering` |
 | Any library call | `library-grounding` |
@@ -107,7 +107,7 @@ The order the phases come in, with their skills, is the engine's domain-adaptati
 | Before merging | `code-review-and-quality` |
 | Vague requirements | `interview-me`, then `idea-refine` |
 
-The engine-authored skills ship in the installed engine (`rag_wright/.agents/skills/`) and are linked into this
+The engine-authored skills ship in the installed engine (`acumenwright/.agents/skills/`) and are linked into this
 repo's `.claude/skills/`, with any from `{{PRODUCT_DEV_SKILL_SOURCES}}`; never into the global Claude Code skills
 (ADR-0134). Re-link after every engine upgrade (playbook, Phase 0).
 

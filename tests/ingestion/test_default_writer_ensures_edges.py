@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import asyncio
 
-from rag_wright.api import KgEdge, KgNode, kg_write
-from rag_wright.api.workspace import WorkspaceHandle
+from acumenwright.api import KgEdge, KgNode, kg_write
+from acumenwright.api.workspace import WorkspaceHandle
 
 from tests.ingestion.test_write_count import _DOC, _EXTRACTIONS, _stages
 

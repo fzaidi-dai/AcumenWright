@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
-from rag_wright.pack_sdk import segment_layout, to_span_record
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.pack_sdk import segment_layout, to_span_record
 
 
 def _dense() -> list[float]:

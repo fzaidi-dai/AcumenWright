@@ -17,7 +17,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import CodeActing, WhatTheRunCalled, WhatTheRunSpent, build_chat_agent, start_run, worker_spec
+from acumenwright.harness import CodeActing, WhatTheRunCalled, WhatTheRunSpent, build_chat_agent, start_run, worker_spec
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import recording
 
@@ -122,8 +122,8 @@ def test_CODE_REACHES_ONLY_ITS_OWN_TIERS_TOOLS() -> None:
 
 
 def test_A_MODE_A_MODELS_PROFILE_DOES_NOT_ALLOW_FALLS_BACK_TO_REACT(caplog: pytest.LogCaptureFixture) -> None:
-    from rag_wright.api import ModelProfile
-    from rag_wright.harness.code import code_mode_for
+    from acumenwright.api import ModelProfile
+    from acumenwright.harness.code import code_mode_for
 
     plain = ModelProfile(model_id="plain-model")
     coder = ModelProfile(model_id="coding-model", code_modes=frozenset({"react", "ptc", "codeact"}))

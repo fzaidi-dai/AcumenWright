@@ -12,7 +12,7 @@ import asyncio
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.api import GoldItem, GoldSet
+from acumenwright.api import GoldItem, GoldSet
 from tests.harness.fabric import _a_context, _resources, _settings, scripted
 from tests.harness.gold import deciders
 from tests.harness.gold.deciders import Probabilities, d1_choice, d2_workers, decision_of, opening
@@ -44,7 +44,7 @@ def test_D2_IS_THE_WORKERS_DISPATCHED_BY_TASK_OR_BY_A_PROGRAM_AND_UNDECIDED_WHIL
 def test_THE_RUN_STOPS_AT_THE_CHAT_MANAGERS_DECISION() -> None:
     """Scripted with ONE message: had the run gone on to execute the tool and call the model again, the exhausted
     script would raise."""
-    from rag_wright.harness import build_chat_agent
+    from acumenwright.harness import build_chat_agent
 
     delegating = _calls(("task", {"description": "Which mills can we order from?", "subagent_type": "orchestrator"}))
     agent = build_chat_agent(_a_context(), _resources(), _settings(), model=scripted(delegating),
@@ -73,10 +73,10 @@ class FakeJev:
 
 @pytest.fixture
 def jev(monkeypatch: pytest.MonkeyPatch) -> FakeJev:
-    import rag_wright.api
+    import acumenwright.api
 
     fake = FakeJev()
-    monkeypatch.setattr(rag_wright.api, "ainvoke_model", fake)
+    monkeypatch.setattr(acumenwright.api, "ainvoke_model", fake)
     return fake
 
 
@@ -135,13 +135,13 @@ def test_D2_SCORING_IS_PER_WORKER_YES_AND_NO_SO_SENDING_EVERYONE_FAILS() -> None
 @pytest.fixture
 def decides(monkeypatch: pytest.MonkeyPatch):
     """The decision model at the capability layer, registered: `answers(inputs)` gives its answers."""
-    import rag_wright.api
+    import acumenwright.api
 
     def install(answers) -> None:
         async def fake(name: str, inputs: dict, *, resources: object = None) -> dict:
             return {"answers": answers(inputs)}
-        monkeypatch.setattr(rag_wright.api, "ainvoke_model", fake)
-        monkeypatch.setattr(rag_wright.api, "capability_index", lambda: {"jev_decision": {}})
+        monkeypatch.setattr(acumenwright.api, "ainvoke_model", fake)
+        monkeypatch.setattr(acumenwright.api, "capability_index", lambda: {"jev_decision": {}})
     return install
 
 

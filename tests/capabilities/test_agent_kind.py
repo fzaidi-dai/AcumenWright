@@ -13,10 +13,10 @@ import json
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.capabilities.ard import CALLABLE_KINDS, MEDIA_TYPE_BY_KIND, AgentBoundary
-from rag_wright.capabilities.manifests import CapabilityManifest, agent_contracts
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.capabilities.ard import CALLABLE_KINDS, MEDIA_TYPE_BY_KIND, AgentBoundary
+from acumenwright.capabilities.manifests import CapabilityManifest, agent_contracts
 
 
 class TriageQuestion(BaseModel):
@@ -114,4 +114,4 @@ def test_A_PUBLISHED_AGENT_CARD_CARRIES_ITS_CONTRACTS_AS_JSON_SCHEMA(catalog, tm
     assert path.name == "incident_triage_agent.json" and card["envelope"]["type"] == "application/agent-card+json"
     assert card["agent"]["inputSchema"]["properties"]["incident"]["type"] == "string"
     assert set(card["agent"]["outputSchema"]["properties"]) == {"severity", "reasons"}
-    assert card["envelope"]["identifier"] == "urn:air:dreamai.io:rag_wright:incident_triage_agent"
+    assert card["envelope"]["identifier"] == "urn:air:dreamai.io:acumenwright:incident_triage_agent"

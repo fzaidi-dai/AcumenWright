@@ -9,9 +9,9 @@ import asyncio
 from types import SimpleNamespace
 from unittest import mock
 
-from rag_wright.api import IngestSource, KgNode, UnitExtraction, build_ingestion
-from rag_wright.capabilities.rlm_chunking import _hard_split
-from rag_wright.ingestion import chunk_layouts, segment_layout
+from acumenwright.api import IngestSource, KgNode, UnitExtraction, build_ingestion
+from acumenwright.capabilities.rlm_chunking import _hard_split
+from acumenwright.ingestion import chunk_layouts, segment_layout
 
 from tests.ingestion.test_builder import _FakeEmbedder, _ws
 
@@ -60,7 +60,7 @@ def _item(text, label):
 def test_an_item_no_chunk_holds_whole_does_not_block_the_items_after_it():
     table, after = _table(60), "A closing paragraph. It has two sentences."
     chunks = _hard_split(table, 200) + [after]
-    with mock.patch("rag_wright.corpus.document_parser.content_items",
+    with mock.patch("acumenwright.corpus.document_parser.content_items",
                     lambda d: [_item(table, "table"), _item(after, "text")]):
         layouts = chunk_layouts(None, chunks)
     assert [it.kind for it in layouts[-1]] == ["paragraph"]  # the paragraph is placed (it was lost before)
@@ -68,7 +68,7 @@ def test_an_item_no_chunk_holds_whole_does_not_block_the_items_after_it():
 
 def test_the_default_segmenter_gives_every_row_of_a_split_table_its_own_span():
     chunks = _hard_split(_table(60), 200)
-    with mock.patch("rag_wright.corpus.document_parser.content_items", lambda d: [_item(_table(60), "table")]):
+    with mock.patch("acumenwright.corpus.document_parser.content_items", lambda d: [_item(_table(60), "table")]):
         layouts = chunk_layouts(None, chunks)
     rows = [s for i, (c, lay) in enumerate(zip(chunks, layouts)) for s in segment_layout(f"c{i}", c, lay)
             if s.kind == "table_row"]
@@ -106,7 +106,7 @@ def test_a_wide_sheet_over_the_cap_yields_a_record_with_its_table_row_for_every_
 def test_a_manifest_cached_with_the_old_cut_is_rechunked_once(tmp_path):
     from docling_core.types.doc.document import DoclingDocument
 
-    from rag_wright.capabilities.rlm_chunking import ChunkManifest, chunk
+    from acumenwright.capabilities.rlm_chunking import ChunkManifest, chunk
 
     from tests.capabilities.test_rlm_chunking import _parsed, _StubDiscoverer, _StubSummarizer
 

@@ -1,4 +1,4 @@
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix lab: <https://example.org/lab#> .
 @prefix sh:  <http://www.w3.org/ns/shacl#> .
 

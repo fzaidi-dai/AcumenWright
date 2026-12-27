@@ -7,9 +7,9 @@ import os
 
 import pytest
 
-import rag_wright.capabilities.jev_decision as jd
-from rag_wright.api import ainvoke_model, invoke_model
-from rag_wright.api import EngineConfig, StoreConfig, WorkspaceHandle
+import acumenwright.capabilities.jev_decision as jd
+from acumenwright.api import ainvoke_model, invoke_model
+from acumenwright.api import EngineConfig, StoreConfig, WorkspaceHandle
 
 
 def _handle():
@@ -48,7 +48,7 @@ class _Client:
 def _jev_registered(monkeypatch):
     """Register the engine's `jev_decision` manifest into a COPY of the runtime catalog (it ships empty), so the
     by-name invokers resolve it without relying on what another test or the conftest registered."""
-    from rag_wright.capabilities import manifests as m
+    from acumenwright.capabilities import manifests as m
 
     monkeypatch.setattr(m, "MANIFEST_SPECS", dict(m.MANIFEST_SPECS))
     m.register_capability(next(s for s in m.engine_capabilities() if s.slug == "jev_decision"))
@@ -114,7 +114,7 @@ def test_EVERY_REGISTERED_DECISION_MODEL_ANSWERS_ITSELF_live():
     """Asked without its fallback, which would hide a model id the endpoint does not know (PS-111)."""
     import asyncio
 
-    from rag_wright.models.profiles import DECISION_PROFILES
+    from acumenwright.models.profiles import DECISION_PROFILES
 
     asked = {"state": "The shirt is blue.", "questions": {"colour": {
         "type": "choice", "instructions": "Which colour?", "criteria": {"blue": "it is blue", "red": "it is red"}}}}
@@ -132,7 +132,7 @@ def test_EVERY_REGISTERED_DECISION_MODEL_ANSWERS_ITSELF_live():
 
 
 def test_decision_profile_resolves_and_defaults():
-    from rag_wright.models.profiles import decision_profile
+    from acumenwright.models.profiles import decision_profile
     p = decision_profile()  # default
     assert p.model_id == "jev-1.14" and p.served == "typesafe/jev-1.14"
     assert p.endpoint.endswith("/api/alpha/decisions") and p.api_key_env == "OPENROUTER_API_KEY"
@@ -145,7 +145,7 @@ def test_decision_profile_resolves_and_defaults():
 def test_the_other_decision_models_stay_registered():
     """ADR-0147: Jev failed upstream on 2026-11-26 and Perplexity's decider was the default until it returned; both
     stay selectable by `RAG_DECISION_MODEL`, with no edit beyond that."""
-    from rag_wright.models.profiles import decision_profile
+    from acumenwright.models.profiles import decision_profile
 
     assert decision_profile("jev-1.13").served == "typesafe/jev-1.13"
     assert decision_profile("jev-latest").served == "~typesafe/jev-latest"  # OpenRouter's aliases start with `~`
@@ -163,7 +163,7 @@ def test_jev_decision_uses_profile_served_id_and_key_env(_stub_http):
 async def test_a_jev_call_is_metered_like_any_model_call(_stub_http):
     """ING-4c: the decisions endpoint returns its own `usage` (cost); it lands in `measure_usage` -- a paid call is
     never invisible to the meter."""
-    from rag_wright.api import measure_usage
+    from acumenwright.api import measure_usage
 
     with measure_usage() as usage:
         await jd.jev_decision(None, {"state": "x", "questions": {"q": {"type": "noul", "instructions": "?",
@@ -238,7 +238,7 @@ async def test_A_PROFILE_WITH_NO_FALLBACK_FAILS_AS_BEFORE(monkeypatch):
 
 async def test_a_decision_is_traced_as_a_generation(_stub_http, monkeypatch):
     """PS-99: a decision was metered but never traced, so a run's routing and a decision eval left no trace."""
-    from rag_wright.models import tracing
+    from acumenwright.models import tracing
 
     opened, finished = [], []
     monkeypatch.setattr(tracing, "start_generation", lambda **kw: opened.append(kw) or "gen")

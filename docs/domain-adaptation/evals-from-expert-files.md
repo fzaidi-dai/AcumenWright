@@ -14,7 +14,7 @@ column naming the source document so a split never puts one document on both sid
 ## 2. Import it
 
 ```python
-from rag_wright.api import GoldMapping, load_gold_set
+from acumenwright.api import GoldMapping, load_gold_set
 
 mapping = GoldMapping(id="Test ID", input="Report text", expected=["Fabric", "GSM", "Result"], group="Report")
 gold = load_gold_set("gold/lab_reports_labels.xlsx", mapping, name="lab-report-extraction", version="2026-10-12")

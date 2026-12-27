@@ -1,7 +1,7 @@
 """RLM as a code-acting mode (AG-C4, ADR-0161): a worker's program asks a model about the pieces it chooses.
 
 `rlm` is `codeact` plus `llm_query` and `llm_query_batch`, the one sub-model call the engine's RLM capabilities use
-(`rag_wright.api.SubQueries`). Each sub-call is one of the tier's model calls, refused past its share; a batch streams
+(`acumenwright.api.SubQueries`). Each sub-call is one of the tier's model calls, refused past its share; a batch streams
 X/N progress as run events. In both runtimes: QuickJS, and Python in a sandbox profile over the tool bridge.
 """
 
@@ -16,11 +16,11 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import (CodeActing, HostCopy, RunBudget, SandboxProfile, WhatTheRunSpent, build_chat_agent,
+from acumenwright.harness import (CodeActing, HostCopy, RunBudget, SandboxProfile, WhatTheRunSpent, build_chat_agent,
                                 register_output_store, register_sandbox_backend, register_sandbox_profile, start_run,
                                 worker_spec)
-from rag_wright.harness.budget import SpendTheRunBudget
-from rag_wright.harness.events import translate
+from acumenwright.harness.budget import SpendTheRunBudget
+from acumenwright.harness.events import translate
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import recording
 from tests.harness.sandboxes import FakeSandboxes, MemoryStore
@@ -43,7 +43,7 @@ class Upper:
 @pytest.fixture
 def sub(monkeypatch: pytest.MonkeyPatch) -> Upper:
     """`CodeActing(sub_model=SUB)` asks this, not a provider."""
-    from rag_wright.harness import models
+    from acumenwright.harness import models
 
     upper, real = Upper(), models.agent_chat_model
     monkeypatch.setattr(models, "agent_chat_model",
@@ -99,7 +99,7 @@ def test_A_PROGRAMS_SUB_CALLS_ARE_ANSWERED_IN_ORDER_AND_ARE_THE_TIERS_MODEL_CALL
 
 
 def test_A_SUB_CALL_PAST_THE_TIERS_SHARE_IS_REFUSED_NOT_MADE(sub: Upper) -> None:
-    from rag_wright.api import SubQueries, SubQueryRefused
+    from acumenwright.api import SubQueries, SubQueryRefused
 
     spent = WhatTheRunSpent()
     budget = SpendTheRunBudget(spent, RunBudget(model_calls=7, reserve=1), tier="composition_worker", depth=2)
@@ -116,7 +116,7 @@ def test_A_SUB_CALL_PAST_THE_TIERS_SHARE_IS_REFUSED_NOT_MADE(sub: Upper) -> None
 
 def test_A_BATCHS_SUB_CALLS_IN_FLIGHT_COUNT_TOWARDS_THE_SHARE() -> None:
     """Sub-calls made together are held to the share as calls made in turn are, and a failed one is given back (WP-1)."""
-    from rag_wright.api import SubQueries, SubQueryRefused
+    from acumenwright.api import SubQueries, SubQueryRefused
 
     spent = WhatTheRunSpent()
     meter = SpendTheRunBudget(spent, RunBudget(model_calls=7, reserve=1), tier="w", depth=2).meter("run-1")
@@ -150,7 +150,7 @@ def test_A_BATCHS_PROGRESS_IS_A_RUN_EVENT() -> None:
 
 
 def test_AN_RLM_WORKER_IN_A_SANDBOX_CALLS_LLM_QUERY_FROM_PYTHON(sub: Upper, monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.harness import sandbox
+    from acumenwright.harness import sandbox
 
     register_sandbox_backend("fake", FakeSandboxes())
     register_output_store("rlm-store", MemoryStore())
@@ -172,7 +172,7 @@ def test_AN_RLM_WORKER_IN_A_SANDBOX_CALLS_LLM_QUERY_FROM_PYTHON(sub: Upper, monk
 
 
 def test_RLM_NEEDS_A_MODEL_FOR_ITS_SUB_CALLS() -> None:
-    from rag_wright.harness.code import with_its_code
+    from acumenwright.harness.code import with_its_code
 
     spec = worker_spec("composition_worker", "Reads.", "You work in code.", [], FabricFindings, definition=_fabric(),
                        code=CodeActing(mode="rlm"))

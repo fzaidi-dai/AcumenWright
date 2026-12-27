@@ -21,7 +21,7 @@ from typing import Any
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.harness import (
+from acumenwright.harness import (
     Grading,
     GradeThisTier,
     Rule,
@@ -195,7 +195,7 @@ def test_THE_ORCHESTRATOR_AND_EACH_WORKER_ARE_GRADED_AS_THEIR_OWN_TIER(monkeypat
 def test_THE_RECORDER_SITS_OUTSIDE_THE_ROUTER(monkeypatch: Any) -> None:
     """**A route settled in code makes no model call**, so a recorder inside the router would miss that turn and the
     grader would judge a run with a hole in it. On both routed tiers it sits outside."""
-    import rag_wright.harness.agent as agent_module
+    import acumenwright.harness.agent as agent_module
 
     rules = (ANSWERS_FROM_A_TOOL, Rule(id="plans", applies_to=("orchestrator",), instruction="Plan.",
                                        criterion="It planned.", detect=None))

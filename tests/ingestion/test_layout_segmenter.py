@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import LayoutItem, check_tiling
-from rag_wright.ingestion import chunk_layouts, layout_kind, segment_layout, text_layout
+from acumenwright.api import LayoutItem, check_tiling
+from acumenwright.ingestion import chunk_layouts, layout_kind, segment_layout, text_layout
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "ingestion"
 GOLD = json.loads((FIXTURES / "segmenter_gold.json").read_text())
@@ -24,7 +24,7 @@ def _norm(s: str) -> str:
 def _chunks(name: str):
     from docling.document_converter import DocumentConverter
 
-    from rag_wright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, chunk_texts
+    from acumenwright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, chunk_texts
 
     doc = DocumentConverter().convert(FIXTURES / name).document
     texts = chunk_texts(doc, discoverer=StructuralBoundaryDiscoverer())

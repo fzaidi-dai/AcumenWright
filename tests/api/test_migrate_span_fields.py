@@ -1,4 +1,4 @@
-"""PS-35: a product can migrate a pre-0.2.0 database's `Span` fields through `rag_wright.api`. The migration was
+"""PS-35: a product can migrate a pre-0.2.0 database's `Span` fields through `acumenwright.api`. The migration was
 reachable only through `scripts/migrate_span_fields.py`, which is not in the wheel, while `open_workspace` refused
 the unmigrated database and told the product to run that script. `migrate_span_fields(config, corpus=...)` opens
 the store WITHOUT the schema check (that check is what refuses it), migrates, and then runs the check as its
@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, migrate_span_fields
-from rag_wright.api import workspace as w
+from acumenwright.api import EngineConfig, StoreConfig, migrate_span_fields
+from acumenwright.api import workspace as w
 
 CONFIG = EngineConfig(store=StoreConfig(host="h", port="1", user="u", password="p"))
 

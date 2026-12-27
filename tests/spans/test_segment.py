@@ -6,9 +6,9 @@ boundaries) are in the reference project (RX-2, ADR-0150).
 
 from __future__ import annotations
 
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
-from rag_wright.contracts.ingestion import Span
-from rag_wright.pack_sdk import to_span_record
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.contracts.ingestion import Span
+from acumenwright.pack_sdk import to_span_record
 
 
 # --- issue 0032: to_span_record carries page provenance from the Span ------------------------------

@@ -8,7 +8,7 @@ Hermetic: no store, no LLM, no embedding model -- the store pool lookup is an in
 
 from __future__ import annotations
 
-from rag_wright.capabilities.retrieval_core import (
+from acumenwright.capabilities.retrieval_core import (
     MatchRanking,
     cosine,
     typed_constraint_match_rank,
@@ -84,13 +84,13 @@ def test_retrieval_core_is_domain_neutral_no_contract_imports():
     import ast
     import inspect
 
-    from rag_wright.capabilities import retrieval_core as mod
+    from acumenwright.capabilities import retrieval_core as mod
 
     src = inspect.getsource(mod)
-    assert "from rag_wright.contracts" not in src and "import rag_wright.contracts" not in src
+    assert "from acumenwright.contracts" not in src and "import acumenwright.contracts" not in src
     imported = [n.module or "" for n in ast.walk(ast.parse(src)) if isinstance(n, ast.ImportFrom)]
     imported += [a.name for n in ast.walk(ast.parse(src)) if isinstance(n, ast.Import) for a in n.names]
-    assert not [m for m in imported if m.split(".")[:2] == ["rag_wright", "packs"]], imported  # no domain pack
+    assert not [m for m in imported if m.split(".")[:2] == ["acumenwright", "packs"]], imported  # no domain pack
 
 
 # --- RX-2b (ADR-0150): the ranking speaks of candidates, and a consumer's `.clause_id` read keeps working --------

@@ -4,9 +4,9 @@ degraded scans that character-based OCR cannot read. The model is the VISION_OCR
 seam (endpoint, served id, free-text reasoning flags). Hermetic: no live API -- the docling converter is injected."""
 from __future__ import annotations
 
-from rag_wright.capabilities.vlm_ocr import openrouter_vlm_options, vlm_ocr
-from rag_wright.models import profiles
-from rag_wright.models.profiles import ModelRole, model_for
+from acumenwright.capabilities.vlm_ocr import openrouter_vlm_options, vlm_ocr
+from acumenwright.models import profiles
+from acumenwright.models.profiles import ModelRole, model_for
 
 
 def test_vision_ocr_role_defaults_to_the_product_llm_and_is_overridable(monkeypatch):
@@ -69,7 +69,7 @@ def test_vlm_ocr_reads_bytes_via_the_injected_converter():
 
 
 def test_vlm_availability_follows_the_role_profile_not_a_hardcoded_provider(monkeypatch):
-    from rag_wright.capabilities.parsing import _vlm_available
+    from acumenwright.capabilities.parsing import _vlm_available
 
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("RAG_MODEL_ALL", raising=False)
@@ -86,8 +86,8 @@ def test_vlm_availability_follows_the_role_profile_not_a_hardcoded_provider(monk
 def test_every_ocr_page_is_metered_as_one_vision_call(monkeypatch):
     # docling makes the VLM request itself, so the engine meters it: one uncosted call per page transcribed
     # (else OCR spend is invisible to `measure_usage` and to any credit guard built on it).
-    from rag_wright.api import measure_usage
-    from rag_wright.capabilities.vlm_ocr import VlmOCRParser
+    from acumenwright.api import measure_usage
+    from acumenwright.capabilities.vlm_ocr import VlmOCRParser
 
     monkeypatch.delenv("RAG_MODEL_VISION_OCR", raising=False)
     monkeypatch.delenv("RAG_MODEL_ALL", raising=False)
@@ -107,8 +107,8 @@ def test_every_ocr_page_is_metered_as_one_vision_call(monkeypatch):
 def test_an_ocr_conversion_is_traced_with_its_pages(monkeypatch):
     """PS-99: docling sends the page images itself, so OCR was metered but never traced. One generation per
     conversion, with its page count and wall-clock latency (docling surfaces no tokens)."""
-    from rag_wright.capabilities.vlm_ocr import VlmOCRParser
-    from rag_wright.models import tracing
+    from acumenwright.capabilities.vlm_ocr import VlmOCRParser
+    from acumenwright.models import tracing
 
     opened, finished = [], []
     monkeypatch.setattr(tracing, "start_generation", lambda **kw: opened.append(kw) or "gen")

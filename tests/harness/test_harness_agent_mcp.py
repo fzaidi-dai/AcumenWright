@@ -11,7 +11,7 @@ import asyncio
 from fastmcp import Client
 from langchain_core.messages import AIMessage
 
-from rag_wright.api import build_capability_mcp
+from acumenwright.api import build_capability_mcp
 from tests.harness.test_harness_agent_capability import SCRIPT, _call, _register, catalog  # noqa: F401
 
 

@@ -1,4 +1,4 @@
-"""PS-32: the harness reaches the engine through `rag_wright.api` only, and each of the three seams that replaced a
+"""PS-32: the harness reaches the engine through `acumenwright.api` only, and each of the three seams that replaced a
 product import behaves: one generation emitter per call, the engine's query encoder built once per process (and
 switchable off), and a run's generations grouped under its run id."""
 from __future__ import annotations
@@ -9,10 +9,10 @@ import pytest
 from langchain_core.tools import tool
 from pydantic import BaseModel
 
-from rag_wright import api
-from rag_wright.harness import models, seen, tracing
-from rag_wright.harness.tiers import remembering
-from rag_wright.harness.workers import worker_spec
+from acumenwright import api
+from acumenwright.harness import models, seen, tracing
+from acumenwright.harness.tiers import remembering
+from acumenwright.harness.workers import worker_spec
 
 
 @pytest.fixture(autouse=True)
@@ -21,7 +21,7 @@ def keys(monkeypatch):
 
 
 def test_the_harness_model_is_metered_by_the_engine_and_traced_only_by_the_harness():
-    from rag_wright.models.seam import _AgentCallMeter
+    from acumenwright.models.seam import _AgentCallMeter
 
     model = models.agent_chat_model(None, "qwen3.8-27b-modal-or")
     meters = [c for c in model.callbacks if isinstance(c, _AgentCallMeter)]

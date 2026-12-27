@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from rag_wright.util import devices
+from acumenwright.util import devices
 
 
 @pytest.fixture
@@ -74,7 +74,7 @@ class _SharedProbe:
     def encode(self, texts, **_kw):
         import numpy as np
 
-        from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
+        from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
 
         self._enter()
         return {"dense_vecs": [np.zeros(BGE_M3_DENSE_DIM) for _ in texts], "lexical_weights": [{"1": 0.5} for _ in texts]}
@@ -99,8 +99,8 @@ def _hammer(models) -> int:
 
 
 def test_on_metal_two_embedders_and_a_reranker_never_run_at_once(metal_host):
-    from rag_wright.capabilities.embedding import BGEM3Embedder
-    from rag_wright.capabilities.reranking import BGEReranker
+    from acumenwright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.capabilities.reranking import BGEReranker
 
     models = [BGEM3Embedder(model=_SharedProbe()), BGEM3Embedder(model=_SharedProbe()),
               BGEReranker(model=_SharedProbe())]
@@ -108,7 +108,7 @@ def test_on_metal_two_embedders_and_a_reranker_never_run_at_once(metal_host):
 
 
 def test_off_metal_separate_instances_still_run_concurrently(metal_host):
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     models = [BGEM3Embedder(model=_SharedProbe(), device="cpu"), BGEM3Embedder(model=_SharedProbe(), device="cpu")]
     assert _hammer(models) == 2  # each instance keeps its own lock (issue 0016); no process-wide serialisation
@@ -122,13 +122,13 @@ def _docling_devices(converter) -> dict:
 
 
 def test_docling_runs_on_cpu_on_a_metal_host(metal_host):
-    from rag_wright.capabilities.parsing import _new_converter
+    from acumenwright.capabilities.parsing import _new_converter
 
     assert set(_docling_devices(_new_converter()).values()) == {"cpu"}
 
 
 def test_docling_device_is_honoured(metal_host, monkeypatch):
-    from rag_wright.capabilities.parsing import _new_converter
+    from acumenwright.capabilities.parsing import _new_converter
 
     monkeypatch.setenv("DOCLING_DEVICE", "mps")
     assert set(_docling_devices(_new_converter()).values()) == {"mps"}

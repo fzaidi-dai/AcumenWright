@@ -20,10 +20,10 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 import fastmcp.server.dependencies as deps
-from rag_wright.api import InMemoryLedger, Paywall
-from rag_wright.pack_sdk import Pricing
+from acumenwright.api import InMemoryLedger, Paywall
+from acumenwright.pack_sdk import Pricing
 
-_TEMPLATE = (Path(__file__).resolve().parents[2] / "src" / "rag_wright" / ".agents" / "skills"
+_TEMPLATE = (Path(__file__).resolve().parents[2] / "src" / "acumenwright" / ".agents" / "skills"
              / "building-a-product-backend" / "templates" / "mcp_front.py")
 TOP_UP = "https://portal.example.com/credits"
 BACKEND_CALLS: list[str] = []

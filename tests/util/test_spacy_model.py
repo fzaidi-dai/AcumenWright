@@ -1,4 +1,4 @@
-"""PREP-1.1: spaCy is an optional runtime asset (extra `rag-wright[ner]` + a model
+"""PREP-1.1: spaCy is an optional runtime asset (extra `acumenwright[ner]` + a model
 download), never a packaged dependency. The loader centralizes the lazy import and
 emits ONE actionable error when spaCy or the model is missing. Hermetic: a fake
 `spacy` is injected into sys.modules, so these never require the extra installed.
@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from rag_wright.util.spacy_model import DEFAULT_SPACY_MODEL, load_spacy_model
+from acumenwright.util.spacy_model import DEFAULT_SPACY_MODEL, load_spacy_model
 
 
 def test_missing_spacy_raises_actionable_error(monkeypatch):
@@ -19,7 +19,7 @@ def test_missing_spacy_raises_actionable_error(monkeypatch):
     with pytest.raises(ImportError) as ei:
         load_spacy_model()
     msg = str(ei.value)
-    assert "rag-wright[ner]" in msg
+    assert "acumenwright[ner]" in msg
     assert "spacy download" in msg
     assert DEFAULT_SPACY_MODEL in msg
 
@@ -32,7 +32,7 @@ def test_missing_model_raises_actionable_error(monkeypatch):
     with pytest.raises(OSError) as ei:
         load_spacy_model("en_core_web_sm")
     msg = str(ei.value)
-    assert "rag-wright[ner]" in msg
+    assert "acumenwright[ner]" in msg
     assert "spacy download" in msg
 
 

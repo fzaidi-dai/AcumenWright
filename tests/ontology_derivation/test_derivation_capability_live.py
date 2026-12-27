@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.contracts.ontology_derivation import OntologyProposal
-from rag_wright.ontology.pack_schema import load_kg_schema
+from acumenwright.contracts.ontology_derivation import OntologyProposal
+from acumenwright.ontology.pack_schema import load_kg_schema
 from tests.ontology_derivation.procurement import _units
 
 pytestmark = [pytest.mark.model, pytest.mark.embed, pytest.mark.store]
@@ -30,7 +30,7 @@ def log(message: str) -> None:
 async def test_THE_CAPABILITY_RUNS_BY_NAME_ON_A_NOTICE() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import (EngineConfig, StoreConfig, ainvoke_subgraph, engine_capabilities, measure_usage,
+    from acumenwright.api import (EngineConfig, StoreConfig, ainvoke_subgraph, engine_capabilities, measure_usage,
                                 open_workspace, register_capability)
 
     load_dotenv()

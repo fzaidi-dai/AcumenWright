@@ -3,8 +3,8 @@ span it starts in is the evidence). Hermetic: Propose's model factory is a fake;
 
 from __future__ import annotations
 
-from rag_wright.contracts.ingestion import Span, Unit
-from rag_wright.ontology.derivation import ground_terms, propose_terms
+from acumenwright.contracts.ingestion import Span, Unit
+from acumenwright.ontology.derivation import ground_terms, propose_terms
 
 
 def _unit(index: int, *parts: str) -> Unit:
@@ -62,7 +62,7 @@ async def test_A_UNIT_WHOSE_PROPOSAL_FAILS_YIELDS_NOTHING_AND_THE_OTHERS_STILL_C
 
 
 def _proposed(*candidates):
-    from rag_wright.contracts.ontology_derivation import CandidateTerm
+    from acumenwright.contracts.ontology_derivation import CandidateTerm
 
     return [CandidateTerm(unit_index=0, **c) for c in candidates]
 
@@ -91,8 +91,8 @@ def test_A_MISSING_CANDIDATES_BLOCK_IS_RE_ASKED_BUT_AN_EMPTY_ONE_MEANS_NO_TERMS(
     import pytest
     from pydantic import ValidationError
 
-    from rag_wright.models.tag_structured import parse_tagged
-    from rag_wright.ontology.derivation import Proposals
+    from acumenwright.models.tag_structured import parse_tagged
+    from acumenwright.ontology.derivation import Proposals
 
     with pytest.raises(ValidationError):
         parse_tagged("", Proposals)

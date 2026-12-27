@@ -14,7 +14,7 @@ from fastmcp import Client
 pytest.importorskip("stripe")
 
 import examples.paid_desk as paid  # noqa: E402
-from rag_wright.api import InMemoryLedger, StripePurchases  # noqa: E402
+from acumenwright.api import InMemoryLedger, StripePurchases  # noqa: E402
 from tests.api.test_purchases import SECRET, _event, _stripe_api  # noqa: E402
 from tests.harness.test_agent_example import BUMPS, _computes_bumps, _scripted, registered  # noqa: E402, F401
 

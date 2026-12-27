@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.capabilities.parse_audit import find_blank_pages_with_text
+from acumenwright.capabilities.parse_audit import find_blank_pages_with_text
 from tests.capabilities.test_tiered_ocr import _real_doc, _two_page_pdf_with_a_blank_second_page
 
 _PAGE_1 = ("shall not exceed the total fees paid by the Customer under this Agreement in the twelve months "
@@ -39,7 +39,7 @@ def test_a_cached_parse_with_text_on_a_blank_page_is_reported(tmp_path):
 
 def test_text_from_a_pages_own_text_layer_is_not_reported(tmp_path, monkeypatch):
     # a page that renders white but carries a text layer (white or hidden text) was read, not invented
-    import rag_wright.capabilities.parsing as parsing
+    import acumenwright.capabilities.parsing as parsing
     monkeypatch.setattr(parsing, "_text_layer_pages", lambda source: {1, 2})
     pdf = tmp_path / "report.pdf"
     pdf.write_bytes(_two_page_pdf_with_a_blank_second_page(_PAGE_1))
@@ -119,7 +119,7 @@ def test_a_real_ingest_cache_audit_finds_an_embedded_pdfs_invented_page(tmp_path
     from docling_core.types.doc.document import DoclingDocument, ProvenanceItem
     from docling_core.types.doc.labels import DocItemLabel
 
-    from rag_wright.api import IngestSource, find_blank_pages_with_text as public_audit
+    from acumenwright.api import IngestSource, find_blank_pages_with_text as public_audit
     from tests.corpus._ooxml_fixtures import make_xlsx, packager
     from tests.ingestion.test_builder import _DB, _run, _ws
 

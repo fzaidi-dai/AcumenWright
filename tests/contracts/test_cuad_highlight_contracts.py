@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
-from rag_wright.contracts.span import SpanRecord
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.contracts.span import SpanRecord
 
 
 def _dense() -> list[float]:

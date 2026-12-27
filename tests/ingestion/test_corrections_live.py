@@ -7,9 +7,9 @@ from datetime import date
 
 import pytest
 
-from rag_wright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, correct_record, corrections, kg_count, kg_edges,
+from acumenwright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, correct_record, corrections, kg_count, kg_edges,
                             kg_read, kg_write, remove_document, temporary_workspace, undo_correction)
-from rag_wright.ingestion.corrections import Corrections
+from acumenwright.ingestion.corrections import Corrections
 from tests.ingestion import test_reingest_live
 from tests.ingestion.test_reingest_live import PACK, _Lab
 from tests.ingestion.test_shared_and_removed_live import _before
@@ -160,7 +160,7 @@ def test_a_correction_from_before_the_lists_is_kept_and_can_be_undone(lab):
 
 
 def test_undoing_a_correction_of_a_products_own_value_brings_it_back(lab):
-    from rag_wright.api import kg_update
+    from acumenwright.api import kg_update
 
     lab.ingest(sheet=["The reading r1 is 410 N."])
     kg_update(lab.ws, "Reading", set={"note": "computed"}, where={"reading_id": "r1"})
@@ -186,7 +186,7 @@ def test_a_refused_record_checked_again_keeps_what_the_document_said(lab, tmp_pa
 @pytest.mark.parametrize("own_writer", [False, True])
 def test_a_correction_made_while_the_document_is_read_is_kept(lab, monkeypatch, own_writer):
     """After the check has looked for corrections and before the write lands."""
-    from rag_wright.ingestion.builder import IngestionStages
+    from acumenwright.ingestion.builder import IngestionStages
 
     async def writer(source_doc_id, extractions):
         kg_write(lab.ws, [n for e in extractions for n in e.nodes], [x for e in extractions for x in e.edges],

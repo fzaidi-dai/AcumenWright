@@ -7,9 +7,9 @@ import asyncio
 
 import openpyxl
 
-from rag_wright.api import IngestSource, IngestionReport, KgNode, UnitExtraction, build_ingestion
-from rag_wright.capabilities import rlm_chunking as rc
-from rag_wright.ingestion.builder import ExtractStage, _dump_extract_stage, _load_extract_stage
+from acumenwright.api import IngestSource, IngestionReport, KgNode, UnitExtraction, build_ingestion
+from acumenwright.capabilities import rlm_chunking as rc
+from acumenwright.ingestion.builder import ExtractStage, _dump_extract_stage, _load_extract_stage
 
 from tests.ingestion.test_builder import _FakeEmbedder, _ws
 

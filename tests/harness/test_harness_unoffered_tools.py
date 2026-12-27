@@ -23,7 +23,7 @@ from typing import Any
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.harness import RunBudget, build_chat_agent, start_run, worker_spec
+from acumenwright.harness import RunBudget, build_chat_agent, start_run, worker_spec
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import REPORT, PrecedentSurface, _call, _delegate, _Script
 

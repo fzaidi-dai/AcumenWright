@@ -20,7 +20,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import Grading, Rule
+from acumenwright.harness import Grading, Rule
 from tests.harness.fabric import scripted
 from tests.harness.test_harness_grading_tiers import ANSWERS_FROM_A_TOOL, _ask, _chat_only, _grader
 
@@ -51,12 +51,12 @@ class Decides:
 
 @pytest.fixture
 def decides(monkeypatch: pytest.MonkeyPatch):
-    import rag_wright.api
+    import acumenwright.api
 
     def install(held: Any) -> Decides:
         fake = Decides(held)
-        monkeypatch.setattr(rag_wright.api, "ainvoke_model", fake)
-        monkeypatch.setattr(rag_wright.api, "capability_index", lambda: {"jev_decision": {}})
+        monkeypatch.setattr(acumenwright.api, "ainvoke_model", fake)
+        monkeypatch.setattr(acumenwright.api, "capability_index", lambda: {"jev_decision": {}})
         return fake
     return install
 
@@ -76,8 +76,8 @@ def _graded_worker(rule: Rule, *replies: AIMessage) -> None:
     """The fabric product's worker compiled alone, graded against `rule`, run on one request with `replies`."""
     import asyncio
 
-    from rag_wright.harness import build_worker
-    from rag_wright.harness.grading import graded
+    from acumenwright.harness import build_worker
+    from acumenwright.harness.grading import graded
     from tests.harness.fabric import _a_context, _fabric, _fabric_worker, _resources, _settings
 
     definition = dataclasses.replace(_fabric(), rules=(rule,), routing=None)
@@ -230,7 +230,7 @@ def test_A_DISPATCH_AND_A_QUESTION_TO_THE_PERSON_ARE_NAMED_AS_SUCH() -> None:
     the product, names those two tools; a tool that refused says so with its message's status."""
     from langchain_core.messages import HumanMessage, ToolMessage
 
-    from rag_wright.harness.grading import what_the_decision_model_reads
+    from acumenwright.harness.grading import what_the_decision_model_reads
 
     state = what_the_decision_model_reads("worker", [
         HumanMessage(content="Which mills stock merino?"),
@@ -251,7 +251,7 @@ def test_THE_STATE_IS_BOUNDED() -> None:
     or long arguments are cut, and past `CALLS_SHOWN` only the latest calls are shown, with how many came before."""
     from langchain_core.messages import ToolMessage
 
-    from rag_wright.harness.grading import CALL_CHARS, CALLS_SHOWN, what_the_decision_model_reads
+    from acumenwright.harness.grading import CALL_CHARS, CALLS_SHOWN, what_the_decision_model_reads
 
     messages = []
     for i in range(CALLS_SHOWN + 3):
@@ -333,7 +333,7 @@ def test_ONLY_AN_UNSETTLED_RULE_GOES_TO_THE_LLM_GRADER(decides) -> None:
 
 
 def test_RULES_PER_CALL_IS_AT_LEAST_ONE() -> None:
-    from rag_wright.harness.grading import GradeThisTier
+    from acumenwright.harness.grading import GradeThisTier
 
     with pytest.raises(ValueError, match="at least 1"):
         GradeThisTier("chat-manager", {}, None, rules_per_call=0)
@@ -365,7 +365,7 @@ def test_A_GRADED_TIER_HANDS_BACK_ITS_RECORDING_AS_JSON(decides) -> None:
 def test_A_SAVED_RUN_REGRADED_GIVES_THE_LIVE_VERDICT(decides) -> None:
     import asyncio
 
-    from rag_wright.harness import regrade
+    from acumenwright.harness import regrade
 
     decides(lambda question: 0.02 if SENTENCE in question else 0.97)
     saved, verdicts = _saved(FROM_THE_RECORD)
@@ -380,7 +380,7 @@ def test_A_REGRADE_ASKS_THE_NEW_WORDING_WITH_NO_AGENT_RUN(decides) -> None:
     """The point of replaying: a criterion reworded, or another threshold, is graded at decider prices."""
     import asyncio
 
-    from rag_wright.harness import regrade
+    from acumenwright.harness import regrade
 
     decides(lambda question: 0.02 if SENTENCE in question else 0.97)
     saved, _ = _saved(FROM_THE_RECORD)
@@ -397,7 +397,7 @@ def test_A_REGRADE_TAKES_RULES_PER_CALL(decides) -> None:
     """So a product finds the number of rules per call that still settles, offline, on recordings it holds."""
     import asyncio
 
-    from rag_wright.harness import regrade
+    from acumenwright.harness import regrade
 
     decides(lambda question: 0.02 if SENTENCE in question else 0.97)
     saved, _ = _saved(FROM_THE_RECORD, ANSWERED_PLAINLY)
@@ -427,7 +427,7 @@ def test_THE_DECIDERS_CONVERSATION_AND_ANSWER_HAVE_THEIR_OWN_BOUND() -> None:
     of 84 settled against 60, none wrong either way, at a tenth of the state (`scripts/measure_decider_bounds.py`)."""
     from langchain_core.messages import HumanMessage
 
-    from rag_wright.harness.grading import (
+    from acumenwright.harness.grading import (
         DECIDER_ANSWER_SENTENCES,
         DECIDER_CHARS_PER_TURN,
         DECIDER_TURNS,
@@ -451,9 +451,9 @@ def test_A_REGRADE_THAT_FAILS_RETURNS_A_GRADER_ERROR_VERDICT(decides) -> None:
     `regrade` and ended a 69-recording sweep at recording 30, losing the thirty results."""
     import asyncio
 
-    from rag_wright.harness import regrade
-    from rag_wright.harness.grading import GRADER_ERROR
-    from rag_wright.harness.errors import ModelAttemptTooSlow
+    from acumenwright.harness import regrade
+    from acumenwright.harness.grading import GRADER_ERROR
+    from acumenwright.harness.errors import ModelAttemptTooSlow
 
     decides(lambda question: 0.02 if SENTENCE in question else 0.97)
     saved, _ = _saved(FROM_THE_RECORD)

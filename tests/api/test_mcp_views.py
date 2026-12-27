@@ -11,7 +11,7 @@ import sys
 import pytest
 from fastmcp import Client, FastMCP
 
-from rag_wright.api import HtmlView, PrefabView, ViewCSP, add_views
+from acumenwright.api import HtmlView, PrefabView, ViewCSP, add_views
 
 _HTML = "<!doctype html><html><body><div id=app></div></body></html>"
 
@@ -113,9 +113,9 @@ async def test_A_FAILED_CALL_IS_NOT_RENDERED() -> None:
 
 def test_A_PREFAB_VIEW_WITHOUT_THE_EXTRA_FAILS_WHEN_THE_SERVER_IS_BUILT(monkeypatch: pytest.MonkeyPatch) -> None:
     for module in [m for m in sys.modules if m == "prefab_ui" or m.startswith("prefab_ui.")]:
-        monkeypatch.setitem(sys.modules, module, None)  # as if `rag-wright[apps]` were not installed
+        monkeypatch.setitem(sys.modules, module, None)  # as if `acumenwright[apps]` were not installed
     monkeypatch.setitem(sys.modules, "prefab_ui", None)
-    with pytest.raises(ImportError, match=r"rag-wright\[apps\]"):
+    with pytest.raises(ImportError, match=r"acumenwright\[apps\]"):
         add_views(_server(), {"suppliers": PrefabView(render=_table)})
     add_views(_server(), {"suppliers": HtmlView(html=_HTML)})  # an HTML view never needs it
 
@@ -157,7 +157,7 @@ async def test_PREFABS_PLACEHOLDER_IS_REFUSED_AS_AN_ANSWER() -> None:
 
 async def test_A_CALLER_WITHOUT_A_SCOPE_CANNOT_REACH_A_VIEW_ONLY_TOOL() -> None:
     """MA-2: `visibility=["app"]` hides a tool from the model, but the tool keeps its own checks."""
-    from rag_wright.harness.mcp import build_operations_mcp
+    from acumenwright.harness.mcp import build_operations_mcp
     from tests.harness.fabric import _resources
     from tests.harness.test_harness_operations_mcp import ShopSurface
 
@@ -177,6 +177,6 @@ def test_THE_PLACEHOLDER_MATCHES_FASTMCPS() -> None:
     """A canary: FastMCP keeps the text private; if it changes, the guard above would stop firing silently."""
     from fastmcp.tools.base import _PREFAB_TEXT_FALLBACK
 
-    from rag_wright.api.views import PREFAB_PLACEHOLDER
+    from acumenwright.api.views import PREFAB_PLACEHOLDER
 
     assert PREFAB_PLACEHOLDER == _PREFAB_TEXT_FALLBACK

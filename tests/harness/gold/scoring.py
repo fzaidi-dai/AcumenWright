@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import Counter
 from typing import Any, Mapping
 
-from rag_wright.api import GoldItem, GoldSet, ScorerResult
+from acumenwright.api import GoldItem, GoldSet, ScorerResult
 
 
 def accepted(expected: Any) -> list[str]:

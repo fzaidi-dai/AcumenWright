@@ -37,8 +37,8 @@ playbook's Phase 0 setup.
 
 ## What the templates assume
 
-- Product → Engine, one way, through the three public tiers `rag_wright.api`, `rag_wright.pack_sdk` and
-  `rag_wright.harness`. A need none covers is an engine request in the product repo's `docs/engine-requests/`.
+- Product → Engine, one way, through the three public tiers `acumenwright.api`, `acumenwright.pack_sdk` and
+  `acumenwright.harness`. A need none covers is an engine request in the product repo's `docs/engine-requests/`.
 - The engine ships no domain pack; the product authors its own `.ttl` pack and capabilities and registers them at
   startup with `load_pack`, plus the engine capabilities it uses (`engine_capabilities()`, `register_capability`).
 - The product runs its own ArcadeDB and owns every database in it; the engine mediates access.

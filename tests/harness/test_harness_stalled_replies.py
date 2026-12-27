@@ -20,10 +20,10 @@ from typing import Any
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness.budget import _what_came_back
+from acumenwright.harness.budget import _what_came_back
 from tests.harness.precedents import PrecedentSurface, _call, _delegate
 from tests.harness.test_harness_unoffered_tools import DISPATCHED, _agent, _ran, _reported
-from rag_wright.harness import start_run
+from acumenwright.harness import start_run
 from tests.harness.fabric import _a_context
 
 
@@ -94,7 +94,7 @@ def test_A_CALL_WHOSE_RESULT_CHANGES_RUNS_EVERY_TIME() -> None:
     """On a worker, which holds the product's tools (the chat-manager holds none, ADR-0160)."""
     import dataclasses
 
-    from rag_wright.harness import build_chat_agent, worker_spec
+    from acumenwright.harness import build_chat_agent, worker_spec
     from tests.harness.fabric import FabricFindings, _fabric, _resources, _settings
     from tests.harness.test_harness_unoffered_tools import Seeing
     from tests.harness.precedents import _Script

@@ -21,8 +21,8 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 
-from rag_wright.harness import RoutingThresholds, build_chat_agent, resume_run, start_run
-from rag_wright.harness.decisions import WhatTheRunDecided
+from acumenwright.harness import RoutingThresholds, build_chat_agent, resume_run, start_run
+from acumenwright.harness.decisions import WhatTheRunDecided
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import ASK, PrecedentSurface, _call, precedent_worker, recording
 
@@ -50,12 +50,12 @@ class Routes:
 
 @pytest.fixture
 def routes(monkeypatch: pytest.MonkeyPatch):
-    import rag_wright.api
+    import acumenwright.api
 
     def install(*choices: str) -> Routes:
         fake = Routes(*choices)
-        monkeypatch.setattr(rag_wright.api, "ainvoke_model", fake)
-        monkeypatch.setattr(rag_wright.api, "capability_index", lambda: {"jev_decision": {}})
+        monkeypatch.setattr(acumenwright.api, "ainvoke_model", fake)
+        monkeypatch.setattr(acumenwright.api, "capability_index", lambda: {"jev_decision": {}})
         return fake
     return install
 

@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, kg_read, kg_write, open_workspace
-from rag_wright.ontology.pack_schema import load_kg_schema
-from rag_wright.store.seam import KgEdge, KgNode
+from acumenwright.api import EngineConfig, StoreConfig, kg_read, kg_write, open_workspace
+from acumenwright.ontology.pack_schema import load_kg_schema
+from acumenwright.store.seam import KgEdge, KgNode
 
 _PACK = str(Path(__file__).with_name("incidents_pack.ttl"))
 _OTHER_PACK = str(Path(__file__).parents[2] / "examples" / "quickstart_data" / "pack.ttl")

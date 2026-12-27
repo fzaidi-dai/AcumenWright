@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import IngestionTuning, aevaluate_ingestion, evaluate_ingestion
-from rag_wright.ingestion.segment import segment_layout
+from acumenwright.api import IngestionTuning, aevaluate_ingestion, evaluate_ingestion
+from acumenwright.ingestion.segment import segment_layout
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "ingestion"
 SAMPLES = [str(FIXTURES / "textile_spec_sheet.md"), str(FIXTURES / "textile_test_report.md")]

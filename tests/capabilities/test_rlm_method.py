@@ -29,7 +29,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import tool
 
-from rag_wright.skills.rlm.agent import (
+from acumenwright.skills.rlm.agent import (
     RLM_DECOMPOSER,
     RLM_SLICE_WORKER,
     RLM_WORKFLOW_JS,
@@ -268,7 +268,7 @@ def test_skill_md_canonical_workflow_is_byte_identical_to_rlm_workflow_js():
     # validate a different artifact than what ships — exactly how the missing item count in the SKILL.md
     # decomposer dispatch (which makes a literal-following model fall flat, no recursion) slipped past a
     # green test. Assert the canonical SKILL.md workflow is byte-identical to RLM_WORKFLOW_JS.
-    skill = (Path(__file__).parents[2] / "src" / "rag_wright" / "skills" / "rlm" / "SKILL.md").read_text()
+    skill = (Path(__file__).parents[2] / "src" / "acumenwright" / "skills" / "rlm" / "SKILL.md").read_text()
     blocks = re.findall(r"```javascript\n(.*?)\n```", skill, re.DOTALL)
     assert blocks, "no javascript block found in SKILL.md"
     assert blocks[0].strip() == RLM_WORKFLOW_JS, "SKILL.md canonical workflow drifted from RLM_WORKFLOW_JS"
@@ -421,13 +421,13 @@ def _runs_once(program: str, ident: str) -> Callable[[list[BaseMessage]], AIMess
 
 
 def test_a_session_with_sub_queries_gives_the_program_llm_query_and_its_batch():
-    """`llm_query` and `llm_query_batch` (`rag_wright.skills.rlm.query`), the one sub-model call the RLM
+    """`llm_query` and `llm_query_batch` (`acumenwright.skills.rlm.query`), the one sub-model call the RLM
     capabilities and the harness's `rlm` mode share: answers in order, metered, with X/N progress."""
     import asyncio
 
     from deepagents import create_deep_agent
 
-    from rag_wright.skills.rlm.query import SubQueries
+    from acumenwright.skills.rlm.query import SubQueries
 
     class Counting:
         made = 0

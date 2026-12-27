@@ -16,9 +16,9 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import (Called, Cascade, Checked, Judge, RunBudget, RunOutcome, Same, WorkerReport,
+from acumenwright.harness import (Called, Cascade, Checked, Judge, RunBudget, RunOutcome, Same, WorkerReport,
                                 judged_turns, record_verdict, register_trajectory_store, RunVerdict)
-from rag_wright.harness.decider import Decider
+from acumenwright.harness.decider import Decider
 from tests.harness.fabric import FabricFindings, _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import MODELS, _ask, _door, _reports
@@ -147,7 +147,7 @@ def llm(monkeypatch: pytest.MonkeyPatch) -> Any:
             return "judging"
 
         def _generate(self, messages: Any, *args: Any, **kwargs: Any) -> Any:
-            from rag_wright.models.usage import record_usage
+            from acumenwright.models.usage import record_usage
 
             self.prompts.append(prompt := messages[-1].content)
             said = self.says.pop(0)
@@ -167,7 +167,7 @@ def llm(monkeypatch: pytest.MonkeyPatch) -> Any:
         model.built.append(model_id)
         return model
 
-    monkeypatch.setattr("rag_wright.harness.models.agent_chat_model", built)
+    monkeypatch.setattr("acumenwright.harness.models.agent_chat_model", built)
     return model
 
 
@@ -302,7 +302,7 @@ def test_A_JUDGE_THE_BUDGET_LEAVES_NOTHING_FOR_ACCEPTS_NOTHING(llm: Any, decides
 
 def test_THE_JUDGES_WORDS_ARE_NOT_TAKEN_FOR_THE_AGENTS(llm: Any, decides: Any, tmp_path: Path) -> None:
     """In the run's record, from which wrong answers become eval cases: here the second member fails after them."""
-    from rag_wright.harness import FileTrajectories
+    from acumenwright.harness import FileTrajectories
 
     decides(lambda state: 0.5)
     llm.says = [{name: ("not_met", "wool is in no result") for name in CRITERIA}]

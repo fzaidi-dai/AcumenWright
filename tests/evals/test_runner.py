@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from rag_wright.api import (EvalReport, GoldItem, GoldSet, arun_eval, rescore_eval, run_eval,
+from acumenwright.api import (EvalReport, GoldItem, GoldSet, arun_eval, rescore_eval, run_eval,
                             score_classification, score_judgment)
 
 GOLD = GoldSet(name="g", version="v1", items=[GoldItem(id=f"i{n}", input=n, expected="even" if n % 2 == 0 else "odd")

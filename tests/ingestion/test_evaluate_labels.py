@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag_wright.api import LabelEvaluation, TaggedSpan, evaluate_ingestion
+from acumenwright.api import LabelEvaluation, TaggedSpan, evaluate_ingestion
 
 SHEET = Path(__file__).resolve().parents[1] / "fixtures" / "ingestion" / "textile_spec_sheet.md"
 DOC = SHEET.name

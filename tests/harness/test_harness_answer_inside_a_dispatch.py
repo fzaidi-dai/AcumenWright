@@ -19,7 +19,7 @@ from typing import Any
 
 from langchain_core.messages import AIMessage, ToolMessage
 
-from rag_wright.harness import build_chat_agent, resume_run, start_run
+from acumenwright.harness import build_chat_agent, resume_run, start_run
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import PrecedentSurface, _call, _delegate, recording
 
@@ -28,7 +28,7 @@ NEED = "Which season -- SS26 or AW26?"
 
 
 def _worker(context: Any, resources: Any, ledger: Any = None) -> dict:
-    from rag_wright.harness import worker_spec
+    from acumenwright.harness import worker_spec
 
     return worker_spec("composition_worker", "Finds fabric compositions matching a requirement set.",
                        "You match requirement sets to fabric compositions.",

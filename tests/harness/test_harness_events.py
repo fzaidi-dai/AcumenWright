@@ -1,6 +1,6 @@
 """What a run tells the client while it runs, and what a cut-off run tells it afterwards.
 
-Ported from RuleWright under ADR-0139's handover (PS-48a); the substrate is `rag_wright.harness.events`.
+Ported from RuleWright under ADR-0139's handover (PS-48a); the substrate is `acumenwright.harness.events`.
 
 **The contract is the harness's, and that is the decision these tests hold.** Forwarding langgraph's chunks
 unchanged would make the surface depend on node names -- `PatchToolCallsMiddleware.before_agent` is real
@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from rag_wright.harness.events import MAIN, RunEvent, translate
+from acumenwright.harness.events import MAIN, RunEvent, translate
 from tests.harness.fabric import FabricContext
 
 
@@ -113,7 +113,7 @@ def _context() -> FabricContext:
 
 
 def _result(outcome: object, messages: list, context: FabricContext | None = None) -> object:
-    from rag_wright.harness.runs import RunResult
+    from acumenwright.harness.runs import RunResult
 
     return RunResult(run_id="r1", context=context or _context(), state={"messages": messages},
                      outcome=outcome)
@@ -128,8 +128,8 @@ def test_A_CUT_OFF_RUN_TELLS_THE_USER_WHAT_FINISHED() -> None:
     """
     from langchain_core.messages import AIMessage, ToolMessage
 
-    from rag_wright.harness.events import what_was_finished
-    from rag_wright.harness.runs import RunOutcome
+    from acumenwright.harness.events import what_was_finished
+    from acumenwright.harness.runs import RunOutcome
 
     events = what_was_finished(_result(RunOutcome.PARTIAL, [
         AIMessage(content="", tool_calls=[{"name": "match_compositions", "args": {}, "id": "a",
@@ -150,8 +150,8 @@ def test_IT_SAYS_PLAINLY_THAT_SOMETHING_IS_MISSING() -> None:
     incomplete without the client inferring it from an absence."""
     from langchain_core.messages import ToolMessage
 
-    from rag_wright.harness.events import what_was_finished
-    from rag_wright.harness.runs import RunOutcome
+    from acumenwright.harness.events import what_was_finished
+    from acumenwright.harness.runs import RunOutcome
 
     events = what_was_finished(_result(RunOutcome.PARTIAL, [
         ToolMessage(content="cotton-poplin-120gsm", tool_call_id="a", name="match_compositions")]))
@@ -166,8 +166,8 @@ def test_A_RUN_THAT_PRODUCED_NOTHING_SAYS_SO_RATHER_THAN_SHOWING_AN_EMPTY_ANSWER
     question. Dressing that up as a partial result would report an empty gap as work."""
     from langchain_core.messages import HumanMessage
 
-    from rag_wright.harness.events import what_was_finished
-    from rag_wright.harness.runs import RunOutcome
+    from acumenwright.harness.events import what_was_finished
+    from acumenwright.harness.runs import RunOutcome
 
     events = what_was_finished(_result(RunOutcome.NOTHING_CAME_BACK, [HumanMessage(content="blends?")]))
     data = next(e.data for e in events if e.name == "incomplete")
@@ -181,8 +181,8 @@ def test_A_COMPLETE_RUN_IS_TOLD_NOTHING_EXTRA() -> None:
     on every correct answer the product gives."""
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness.events import what_was_finished
-    from rag_wright.harness.runs import RunOutcome
+    from acumenwright.harness.events import what_was_finished
+    from acumenwright.harness.runs import RunOutcome
 
     assert what_was_finished(_result(RunOutcome.COMPLETE, [AIMessage(content="Two mills stock it.")])) == []
 
@@ -192,8 +192,8 @@ def test_A_RUN_WAITING_ON_A_PERSON_IS_NOT_REPORTED_AS_INCOMPLETE() -> None:
     outstanding would be false."""
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness.events import what_was_finished
-    from rag_wright.harness.runs import RunOutcome
+    from acumenwright.harness.events import what_was_finished
+    from acumenwright.harness.runs import RunOutcome
 
     assert what_was_finished(
         _result(RunOutcome.WAITING_ON_A_PERSON, [AIMessage(content="which collection?")])) == []
@@ -204,8 +204,8 @@ def test_NO_TENANCY_REACHES_THE_CLIENT() -> None:
     Asserted on a scope whose parts could not occur in a tool result by accident."""
     from langchain_core.messages import ToolMessage
 
-    from rag_wright.harness.events import what_was_finished
-    from rag_wright.harness.runs import RunOutcome
+    from acumenwright.harness.events import what_was_finished
+    from acumenwright.harness.runs import RunOutcome
 
     context = FabricContext(account="acct-7f3a91", season="season-c42e", collection="coll-5b8d07")
     said = " ".join(str(e.data) for e in what_was_finished(_result(

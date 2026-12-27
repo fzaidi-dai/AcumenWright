@@ -10,9 +10,9 @@ from typing import Any
 import openpyxl
 import pytest
 
-from rag_wright.api import GoldImportError, IngestSource
-from rag_wright.harness import JudgedTurn, RunVerdict, load_cases, write_cases
-from rag_wright.harness.cases import LONGEST_CELL
+from acumenwright.api import GoldImportError, IngestSource
+from acumenwright.harness import JudgedTurn, RunVerdict, load_cases, write_cases
+from acumenwright.harness.cases import LONGEST_CELL
 
 WRONG = JudgedTurn(scope=("mill", "ss26"), run_id="r1", turn=2, request="And twill?",
                    earlier=(("Match poplin.", "Poplin.\nAt 140 gsm."),), asked=(("Which mill?", "Brightloom"),),
@@ -169,7 +169,7 @@ def test_AN_UPLOAD_LOADS_AND_A_CSV_IS_NOT_WRITTEN(tmp_path: Path) -> None:
 
 
 def test_FROM_A_RECORDED_RUN_TO_A_GOLD_SET(file: Path, tmp_path: Path) -> None:
-    from rag_wright.harness import FileTrajectories, judged_turns, record_verdict, register_trajectory_store
+    from acumenwright.harness import FileTrajectories, judged_turns, record_verdict, register_trajectory_store
     from tests.harness.test_harness_judged import SCOPE, _answers, _ask
 
     register_trajectory_store(FileTrajectories(tmp_path / "runs"))

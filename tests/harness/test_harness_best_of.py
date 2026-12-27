@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 
-from rag_wright.harness import BestOf, Finding, Judge, Judgement, RunBudget, RunOutcome
+from acumenwright.harness import BestOf, Finding, Judge, Judgement, RunBudget, RunOutcome
 from tests.harness.fabric import _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import DISPATCH, MODELS, NoOperations, _ask, _reports, ask_the_mill

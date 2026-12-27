@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from rag_wright.corpus.document_parser import (
+from acumenwright.corpus.document_parser import (
     _default_document_parser,
     aparse_document_bytes,
     parse_document_bytes,
@@ -15,7 +15,7 @@ from rag_wright.corpus.document_parser import (
 
 
 def test_default_document_parser_is_the_tiered_parser():
-    from rag_wright.capabilities.parsing import TieredOCRParser
+    from acumenwright.capabilities.parsing import TieredOCRParser
 
     assert isinstance(_default_document_parser(), TieredOCRParser)  # chokepoint default -> tiered OCR everywhere
 

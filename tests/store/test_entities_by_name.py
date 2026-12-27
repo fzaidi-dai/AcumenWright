@@ -6,7 +6,7 @@ SEVERAL nodes (e.g. a resolved node plus a not-yet-merged unlinked ref) -- all a
 
 from __future__ import annotations
 
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 # what the store holds: a linked public company + an unlinked ref for the SAME real-world party (both key
 # "acme"), plus two distinct unlinked parties.
@@ -62,7 +62,7 @@ def test_empty_or_whitespace_name_returns_empty():
 
 def test_a_products_company_forms_apply_to_the_lookup():
     """GR-1b: the lookup keys the name with the same rules the ingest clustered with."""
-    from rag_wright.corpus.canonicalize import EntityRules
+    from acumenwright.corpus.canonicalize import EntityRules
 
     store = object.__new__(ArcadeDBStore)
     store._query = lambda sql: [{"entity_id": "UNLINKED:газпром", "name": "Газпром", "entity_type": "Organization"}]

@@ -1,7 +1,7 @@
 """ARD manifest authoring per capability (cross-cutting: every T15-T29 capability authors one).
 
 Each capability's ARD manifest is authored from a committed spec in `capabilities/manifests.py` and
-written to the shared registry root as `<slug>.json` under `urn:air:dreamai.io:rag_wright:<slug>`.
+written to the shared registry root as `<slug>.json` under `urn:air:dreamai.io:acumenwright:<slug>`.
 These tests validate authoring + on-disk shape locally; a live `RegistryStore` load happens later on
 the GraphWright side, not here.
 """
@@ -13,16 +13,16 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.capabilities.ard import (
+from acumenwright.capabilities.ard import (
     CALLABLE_KINDS,
     NOMINAL_TYPE_VOCABULARY,
     CapabilityInterface,
     RegistryEntry,
     SkillRuntime,
 )
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.capabilities.manifests import CapabilityManifest, author, engine_capabilities, publish
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.capabilities.manifests import CapabilityManifest, author, engine_capabilities, publish
 
 # The catalog these tests author from: the engine's own capabilities plus one neutral `function` a product registers
 # (the engine has no function-kind capability of its own). Registered into a COPY of the runtime catalog, with its slug
@@ -60,9 +60,9 @@ def test_agent_skill_manifests_carry_skill_runtime():
 def test_granted_subagents_matches_the_names_the_skill_actually_declares():
     # grantedSubagents is a claim the runtime binds against: it MUST equal the sub-agent names the RLM
     # skill itself declares and dispatches (skills/rlm/agent.GRANTED_SUBAGENTS). Drift between the manifest
-    # roster and the real sub-agent configs passes RAG_Wright's tests but fails at GraphWright's bind, so
+    # roster and the real sub-agent configs passes AcumenWright's tests but fails at GraphWright's bind, so
     # assert self-consistency here where it is cheap (ADR-0015).
-    from rag_wright.skills.rlm.agent import (
+    from acumenwright.skills.rlm.agent import (
         RLM_DECOMPOSER,
         RLM_SLICE_WORKER,
         GRANTED_SUBAGENTS,
@@ -224,7 +224,7 @@ def test_capability_interface_round_trips_through_registry_entry(tmp_path):
 @pytest.mark.parametrize("slug", sorted(s.slug for s in _CATALOG))
 def test_every_spec_authors_and_publishes_a_valid_manifest(slug, tmp_path):
     entry = author(slug)
-    assert entry.envelope.identifier == f"urn:air:dreamai.io:rag_wright:{slug}"
+    assert entry.envelope.identifier == f"urn:air:dreamai.io:acumenwright:{slug}"
     # callable kinds declare response bounds; agent_skill (loaded) does not
     assert (entry.response_bounds is not None) == (entry.kind in CALLABLE_KINDS)
 
@@ -244,7 +244,7 @@ def test_author_rlm_method_yields_a_valid_agent_skill_entry():
     entry = author("rlm_method")
     assert isinstance(entry, RegistryEntry)
     assert entry.kind == "agent_skill"
-    assert entry.envelope.identifier == "urn:air:dreamai.io:rag_wright:rlm_method"
+    assert entry.envelope.identifier == "urn:air:dreamai.io:acumenwright:rlm_method"
     assert entry.response_bounds is None  # agent_skill is loaded, not callable
     assert 2 <= len(entry.envelope.representative_queries) <= 5  # discovery ranks on these
 
@@ -255,7 +255,7 @@ def test_publish_rlm_method_writes_slug_json_to_the_root(tmp_path):
     assert path == tmp_path / "rlm_method.json"  # flat layout, named after the URN's final segment
     data = json.loads(path.read_text())
     assert data["kind"] == "agent_skill"
-    assert data["envelope"]["identifier"] == "urn:air:dreamai.io:rag_wright:rlm_method"
+    assert data["envelope"]["identifier"] == "urn:air:dreamai.io:acumenwright:rlm_method"
     assert "representativeQueries" in data["envelope"]  # ARD-shaped camelCase on the wire
     # the manifest re-validates as a RegistryEntry (what GraphWright's RegistryStore will load)
     RegistryEntry.model_validate(data)

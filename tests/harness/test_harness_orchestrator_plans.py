@@ -20,8 +20,8 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import build_chat_agent, worker_spec
-from rag_wright.harness.tiers import build_orchestrator
+from acumenwright.harness import build_chat_agent, worker_spec
+from acumenwright.harness.tiers import build_orchestrator
 from tests.harness.fabric import FabricToolSurface, WorkerReport, _a_context, _fabric, _resources, _settings
 from tests.harness.fabric import scripted
 

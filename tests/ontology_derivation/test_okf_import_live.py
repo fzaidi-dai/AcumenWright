@@ -29,7 +29,7 @@ def log(message: str) -> None:
 
 
 def _bundle(tmp_path: Path) -> Path:
-    from rag_wright.ontology.okf_import import read_bundle
+    from acumenwright.ontology.okf_import import read_bundle
 
     limit = os.getenv("OD19_CONCEPTS")
     if not limit:
@@ -43,8 +43,8 @@ def _bundle(tmp_path: Path) -> Path:
 
 
 async def test_A_BUNDLE_IS_DERIVED_BY_NAME_WITH_EVERY_TERM_CITED_TO_ITS_CONCEPT(tmp_path) -> None:
-    from rag_wright.api import ainvoke_subgraph, engine_capabilities, measure_usage, register_capability
-    from rag_wright.ontology.okf_import import bundle_issues, bundle_units, read_bundle, schema_terms
+    from acumenwright.api import ainvoke_subgraph, engine_capabilities, measure_usage, register_capability
+    from acumenwright.ontology.okf_import import bundle_issues, bundle_units, read_bundle, schema_terms
 
     if not BUNDLE.is_dir():
         pytest.skip(f"no OKF bundle at {BUNDLE}")

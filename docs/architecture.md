@@ -9,21 +9,21 @@ its hybrid index, structured output, the model defaults and the registries. For 
 ```
    ┌─────────────────────────────┐        ┌──────────────────────────────────────────┐
    │  Product (separate repo)     │        │  Engine (this repo, open-core)             │
-   │  UI · orchestration ·        │ ─────▶ │  rag_wright.api · pack_sdk · harness       │
+   │  UI · orchestration ·        │ ─────▶ │  acumenwright.api · pack_sdk · harness       │
    │  domain packs · seam         │ import │  capabilities + ARD runtime · subgraphs    │
    └─────────────────────────────┘  one   │  models seam · store seam · ontology · KG  │
                                      way   └──────────────────────────────────────────┘
 ```
 
 The dependency is **strictly one way — Product → Engine, never Engine → Product** — so the engine stays
-domain-retargetable. A product imports only the public tiers: `rag_wright.api` for its seam, `rag_wright.pack_sdk`
-for its pack's code and `rag_wright.harness` for its agent (ADR-0128, ADR-0139); it never reaches the store,
+domain-retargetable. A product imports only the public tiers: `acumenwright.api` for its seam, `acumenwright.pack_sdk`
+for its pack's code and `acumenwright.harness` for its agent (ADR-0128, ADR-0139); it never reaches the store,
 embedder, or model implementations. The engine ships no domain pack (ADR-0150): its worked example is the neutral quickstart
 (`examples/quickstart.py`), and a domain pack lives in the product that owns it.
 
 ## Layers
 
-Everything a product touches is re-exported from `rag_wright.api`; the packages below are the implementation.
+Everything a product touches is re-exported from `acumenwright.api`; the packages below are the implementation.
 
 | package | responsibility | domain-free? |
 |---|---|---|
@@ -46,14 +46,14 @@ Everything a product touches is re-exported from `rag_wright.api`; the packages 
 The engine is generic: none of its packages (`api`, `capabilities`, `contracts`, `corpus`, `evals`, `harness`,
 `ingestion`, `models`, `ontology`, `pack_sdk`, `skills`, `spans`, `store`, `subgraphs`, `util`) carries a domain,
 and it ships no domain pack (ADR-0150). A domain pack lives in the product that owns it and builds on the engine
-only through its public tiers (`rag_wright.api` and `rag_wright.pack_sdk`); the dependency is one way, so the engine
+only through its public tiers (`acumenwright.api` and `acumenwright.pack_sdk`); the dependency is one way, so the engine
 cannot import it. Domain knowledge leaking in as text (prompts, skill files, docstrings) is caught by
 `tests/arch/test_engine_domain_vocabulary.py`. A pack's domain graphs are the importers, not the imported, because
 a domain pipeline is domain-shaped by construction. This is the primitives-vs-domain
 distinction: generic primitives stay pure; domain graphs compose them. The third public tier, the agent harness
-(`rag_wright.harness`, ADR-0139), has two `forbidden` import-linter contracts in `pyproject.toml`
+(`acumenwright.harness`, ADR-0139), has two `forbidden` import-linter contracts in `pyproject.toml`
 (`[tool.importlinter]`), run as a pytest test (`tests/arch/test_import_contracts.py`): it reaches the engine only
-through `rag_wright.api`, and nothing else in the engine imports it.
+through `acumenwright.api`, and nothing else in the engine imports it.
 
 ## Data flow
 
@@ -64,7 +64,7 @@ flowchart LR
   ING --> KG[("ArcadeDB — ONE store<br/>hybrid retrieval index + knowledge graph")]
   QRY["Query capabilities"] --> KG
   KG --> QRY
-  QRY --> OUT["rag_wright.api / MCP → product"]
+  QRY --> OUT["acumenwright.api / MCP → product"]
   ONT -. governs .-> ING
   ONT -. governs .-> QRY
 ```
@@ -86,8 +86,8 @@ expensive stages are content-hash gated so re-ingest is cheap. Entity extraction
 `entity_id`. Everything lands in the one store, with one `Document` node per document (embedded files and PDF
 attachments become child documents linked by `EmbeddedIn` / `AttachedTo`).
 
-A new domain does not build this pipeline: it calls `build_ingestion(extractor, ...)` (in `rag_wright.ingestion`,
-re-exported from `rag_wright.api`) with its hooks. The pipeline is a LangGraph graph (`IngestionPipeline.graph`: one
+A new domain does not build this pipeline: it calls `build_ingestion(extractor, ...)` (in `acumenwright.ingestion`,
+re-exported from `acumenwright.api`) with its hooks. The pipeline is a LangGraph graph (`IngestionPipeline.graph`: one
 run graph sending each source to a per-document graph of the stages), so a product's ingestion capability is a real
 `subgraph`, and a run given a checkpointer and a `run_id` resumes where it stopped. The engine owns parse, chunk, segment, index, group and write;
 the domain supplies the extractor and overrides only the hooks it needs. The default segmenter follows the docling

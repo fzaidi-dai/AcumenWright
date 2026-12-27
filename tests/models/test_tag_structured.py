@@ -8,8 +8,8 @@ from typing import Optional
 import pytest
 from pydantic import BaseModel, Field
 
-from rag_wright.models import tag_structured as ts
-from rag_wright.models.tag_structured import (
+from acumenwright.models import tag_structured as ts
+from acumenwright.models.tag_structured import (
     build_tag_structured,
     parse_tagged,
     tag_instructions,

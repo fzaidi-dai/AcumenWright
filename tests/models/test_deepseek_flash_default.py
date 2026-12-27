@@ -2,9 +2,9 @@
 alias for the newest DeepSeek Flash, and each call records the dated model the alias resolved to."""
 from types import SimpleNamespace
 
-from rag_wright.models import profiles, usage
-from rag_wright.models.profiles import ModelRole
-from rag_wright.models.seam import _served_model
+from acumenwright.models import profiles, usage
+from acumenwright.models.profiles import ModelRole
+from acumenwright.models.seam import _served_model
 
 
 def test_every_role_defaults_to_deepseek_flash():
@@ -48,15 +48,15 @@ def test_served_model_is_read_off_the_response():
 
 
 def test_the_engine_agent_meter_records_a_tool_call_turn(monkeypatch):
-    """PS-99: an agent built with `rag_wright.api.agent_chat_model` traced only a turn's text, so a tool-call turn
+    """PS-99: an agent built with `acumenwright.api.agent_chat_model` traced only a turn's text, so a tool-call turn
     (a worker's report among them) recorded no output."""
     import uuid
 
     from langchain_core.messages import AIMessage
     from langchain_core.outputs import ChatGeneration, LLMResult
 
-    from rag_wright.models import tracing
-    from rag_wright.models.seam import _AgentCallMeter
+    from acumenwright.models import tracing
+    from acumenwright.models.seam import _AgentCallMeter
 
     finished = []
     monkeypatch.setattr(tracing, "tracing_on", lambda: True)
@@ -78,7 +78,7 @@ def test_a_streamed_agent_turn_records_its_model_once():
     from langchain_core.messages import AIMessageChunk
     from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, LLMResult
 
-    from rag_wright.models.seam import _AgentCallMeter
+    from acumenwright.models.seam import _AgentCallMeter
 
     served = "deepseek/deepseek-v4.1-flash-1214"
     chunks = [AIMessageChunk(content="Mill ", response_metadata={"model_name": served}),
@@ -102,7 +102,7 @@ def test_a_live_streamed_agent_call_records_the_release_once():
 
     from dotenv import load_dotenv
 
-    from rag_wright.models.seam import build_agent_model
+    from acumenwright.models.seam import build_agent_model
 
     load_dotenv(".env")
     model = build_agent_model("deepseek-flash", trace=False, streaming=True)

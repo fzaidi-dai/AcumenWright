@@ -10,7 +10,7 @@ import hashlib
 import io
 import zipfile
 
-from rag_wright.corpus.embedded import extract_embedded, parse_ole10native
+from acumenwright.corpus.embedded import extract_embedded, parse_ole10native
 
 from tests.corpus._ooxml_fixtures import fake_pdf, make_cfb, make_docx, make_xlsx, ole10native, packager
 
@@ -80,7 +80,7 @@ def test_non_package_sources_have_no_embedded_files():
 # --- parse integration: children stored content-addressed beside the parse cache, linked to their table row ---
 
 def test_parse_document_surfaces_children_linked_to_their_record_row(tmp_path):
-    from rag_wright.api import parse_document
+    from acumenwright.api import parse_document
 
     src_dir = tmp_path / "source"
     src_dir.mkdir()
@@ -99,7 +99,7 @@ def test_parse_document_surfaces_children_linked_to_their_record_row(tmp_path):
 
 
 def test_children_are_reextracted_from_a_cached_parse(tmp_path):
-    from rag_wright.api import parse_document
+    from acumenwright.api import parse_document
 
     x = make_xlsx(tmp_path / "db.xlsx", _ROWS, [(3, 1, "oleObject1.bin", packager("a.pdf", fake_pdf("1")))])
     parse_document("db", x, cache_dir=tmp_path / "cache")
@@ -120,7 +120,7 @@ def _links(child):
 
 
 def _parse(tmp_path, embeds):
-    from rag_wright.api import parse_document
+    from acumenwright.api import parse_document
 
     x = make_xlsx(tmp_path / "db.xlsx", _DB, embeds)
     return {c.filename: c for c in parse_document("db", x, cache_dir=tmp_path / "cache").embedded}
@@ -200,10 +200,10 @@ def test_a_pdf_without_attachments_has_none():
 
 
 def test_parse_document_surfaces_pdf_attachments_as_children(tmp_path, monkeypatch):
-    from rag_wright.api import parse_document
+    from acumenwright.api import parse_document
 
     # the synthetic page has no text layer -> the scan gate would escalate it to the (paid) vision OCR model
-    monkeypatch.setattr("rag_wright.capabilities.parsing._vlm_available", lambda: False)
+    monkeypatch.setattr("acumenwright.capabilities.parsing._vlm_available", lambda: False)
 
     pdf = tmp_path / "report.pdf"
     pdf.write_bytes(_pdf_with_attachments([("raw data.pdf", fake_pdf("raw"))]))

@@ -1,7 +1,7 @@
 """What a run will actually build, before it is paid for; and the cut that makes a routing eval measure routing.
 
 Ported from RuleWright's eval tooling under ADR-0139's handover (PS-48h), with the preflight and the stub
-orchestrator, which now live in the engine as `rag_wright.harness.preflight` and take the product's definition.
+orchestrator, which now live in the engine as `acumenwright.harness.preflight` and take the product's definition.
 RuleWright's stubs for its own operations stay in RuleWright.
 
 **Written because a docstring was believed over the code**: a routing eval that said it measured routing and
@@ -16,17 +16,17 @@ from typing import Any
 
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import agent as agent_module
-from rag_wright.harness.agent import build_chat_agent
-from rag_wright.harness.decisions import WhatTheRunDecided
-from rag_wright.harness.preflight import (
+from acumenwright.harness import agent as agent_module
+from acumenwright.harness.agent import build_chat_agent
+from acumenwright.harness.decisions import WhatTheRunDecided
+from acumenwright.harness.preflight import (
     STUB_ORCHESTRATOR_REPLY,
     only_the_chat_manager,
     report,
     stub_orchestrator,
     what_will_run,
 )
-from rag_wright.harness.tiers import orchestrator_subagent
+from acumenwright.harness.tiers import orchestrator_subagent
 from tests.harness.fabric import _a_context, _fabric, _fabric_worker, _resources, _settings, scripted
 
 

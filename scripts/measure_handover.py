@@ -39,7 +39,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import tool
 from pydantic import BaseModel, Field
 
-from rag_wright.api import agent_chat_model, measure_usage, profile_for, traced_run
+from acumenwright.api import agent_chat_model, measure_usage, profile_for, traced_run
 
 CHEAP = ("deepseek-v4.1-flash", "qwen4-35b")
 FRONTIER = "gemini-4-neon"

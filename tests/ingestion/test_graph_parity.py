@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     IngestionTuning,
     IngestSource,
@@ -30,7 +30,7 @@ from rag_wright.api import (
     UnitExtraction,
     build_ingestion,
 )
-from rag_wright.api.workspace import WorkspaceHandle
+from acumenwright.api.workspace import WorkspaceHandle
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "ingestion"
 RECORD = FIXTURES / "parity.json"
@@ -177,7 +177,7 @@ def _capture(name: str, tmp: Path) -> dict:
 
 @pytest.fixture(autouse=True)
 def _no_vlm(monkeypatch):
-    monkeypatch.setattr("rag_wright.capabilities.parsing._vlm_available", lambda: False)
+    monkeypatch.setattr("acumenwright.capabilities.parsing._vlm_available", lambda: False)
 
 
 @pytest.mark.parametrize("name", SCENARIOS)
@@ -240,7 +240,7 @@ def test_the_run_is_one_langgraph_graph_that_sends_each_source_to_the_document_g
     assert isinstance(graph, CompiledStateGraph)
     out = asyncio.run(graph.ainvoke({"sources": [str(FIXTURES / "textile_spec_sheet.md"),
                                                  str(FIXTURES / "textile_test_report.md")]}))
-    from rag_wright.api import IngestionReport
+    from acumenwright.api import IngestionReport
 
     report = IngestionReport.from_dict(out["report"])  # the graph's state is plain data (LGI-3)
     assert [d.doc_id for d in report.documents] == ["textile_spec_sheet_md", "textile_test_report_md"]

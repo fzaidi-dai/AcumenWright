@@ -1,6 +1,6 @@
 """What the run DECIDED, as distinct from what it produced.
 
-Ported from RuleWright under ADR-0139's handover (PS-48d); the substrate is `rag_wright.harness.decisions`
+Ported from RuleWright under ADR-0139's handover (PS-48d); the substrate is `acumenwright.harness.decisions`
 (`RecordTheDecisions`, `WhatTheRunDecided`), driven with the fabric product's own tools, workers, framings and
 framing reader. RuleWright's tests of its own decision table (which of its D1-D10 are recorded, left out on purpose,
 or blocked on a mechanism) stay in RuleWright.
@@ -19,8 +19,8 @@ from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool as make_tool
 
-from rag_wright.harness import agent as agent_module
-from rag_wright.harness.decisions import RecordTheDecisions, WhatTheRunDecided
+from acumenwright.harness import agent as agent_module
+from acumenwright.harness.decisions import RecordTheDecisions, WhatTheRunDecided
 from tests.harness.fabric import (
     FABRIC_FRAMINGS,
     _a_context,
@@ -71,7 +71,7 @@ def _drive(ledger: WhatTheRunDecided, tier: str, replies: list[AIMessage], *,
 
     **The tier's KIND is passed the way the builders pass it**: the observer is told whether it is a worker and who
     dispatched it, rather than looking the answer up in a product's roster."""
-    from rag_wright.harness.decisions import DISPATCHER_OF_A_WORKER, DISPATCHER_OF_THE_ORCHESTRATOR
+    from acumenwright.harness.decisions import DISPATCHER_OF_A_WORKER, DISPATCHER_OF_THE_ORCHESTRATOR
 
     is_worker = tier not in ("chat-manager", "orchestrator")
     dispatched_by = (DISPATCHER_OF_A_WORKER if is_worker
@@ -89,7 +89,7 @@ def test_PRODUCTION_CARRIES_NO_SCORING_OF_ITS_OWN() -> None:
     imports, not prose, so a comment explaining the split does not trip it."""
     import inspect
 
-    from rag_wright.harness import decisions
+    from acumenwright.harness import decisions
 
     named = [name for name in dir(decisions)
              if any(word in name.lower() for word in ("expected", "gold", "correct", "score"))]
@@ -344,7 +344,7 @@ def test_A_TIER_DRIVEN_DIRECTLY_STILL_RECORDS() -> None:
     none is the exact shape of measurement to avoid. The roster is the definition's, so the spy is installed there."""
     from dataclasses import replace
 
-    from rag_wright.harness.tiers import build_orchestrator
+    from acumenwright.harness.tiers import build_orchestrator
 
     built: list = []
 
@@ -437,8 +437,8 @@ def test_THE_REASON_A_REPORT_BOUNCED_IS_KEPT_FROM_THE_REAL_VALIDATOR() -> None:
     So the reason is READ from the validator's complaint, not inferred from the argument keys."""
     import uuid
 
-    from rag_wright.harness.decisions import DISPATCHER_OF_A_WORKER
-    from rag_wright.harness.workers import build_worker
+    from acumenwright.harness.decisions import DISPATCHER_OF_A_WORKER
+    from acumenwright.harness.workers import build_worker
 
     def a_report(**extra: Any) -> AIMessage:
         return AIMessage(content="", tool_calls=[{"name": "FabricFindings",
