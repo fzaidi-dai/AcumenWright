@@ -4,6 +4,23 @@ All notable changes to RAG_Wright are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.0](https://github.com/fzaidi-dai/RAG_Wright/compare/0.26.0...0.27.0) (2026-12-27)
+
+
+### Features
+
+* **RC-1:** check records and links against the ontology's rules (FR-S.4, G10) ([fe7748f](https://github.com/fzaidi-dai/RAG_Wright/commit/fe7748f7ff8ac75d255c89cd334a01acbaf4ec30))
+* **RC-2:** ingestion checks each document's records against the ontology's rules (FR-S.4, G10) ([f49413e](https://github.com/fzaidi-dai/RAG_Wright/commit/f49413e9d6669ddb0c957ba0c5ead85094f90b0c))
+* **RI-1:** a re-ingest removes what a document no longer gives (FR-I.5, FR-Q.6) ([a2a0a82](https://github.com/fzaidi-dai/RAG_Wright/commit/a2a0a82de2e14c829f2afeb27ce79165da744285))
+* **RI-2:** shared records, documents from before the lists, and remove_document (FR-I.5, FR-Q.6) ([22aa07b](https://github.com/fzaidi-dai/RAG_Wright/commit/22aa07b9de9c2dc1566121dd634e3549a5801791))
+* **RI-3:** a person's correction is never overwritten or removed by an ingest (FR-I.5, FR-S.4) ([cfcdc6f](https://github.com/fzaidi-dai/RAG_Wright/commit/cfcdc6f2d11e781e78ef1d4508bf41fc2bfb665f))
+* **RI-4:** what a person rejected does not come back at the next ingest (FR-I.5, FR-S.4) ([6fa229d](https://github.com/fzaidi-dai/RAG_Wright/commit/6fa229db04dd96d6a4e3ff78e97c0830d373b48b))
+
+
+### Bug Fixes
+
+* **PS-121:** an ontology may name its types, fields and links with words the database reserves (FR-S.1) ([c384019](https://github.com/fzaidi-dai/RAG_Wright/commit/c38401971e04d44ff53033332cb64d68bd95cfe5))
+
 ## [0.26.0](https://github.com/fzaidi-dai/RAG_Wright/compare/0.25.0...0.26.0) (2026-12-25)
 
 
