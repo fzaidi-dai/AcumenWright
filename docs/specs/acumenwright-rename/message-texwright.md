@@ -25,15 +25,16 @@ code is in `src/acumenwright`. Until step 1 below is done, every `uv run` here s
    catches that and returns `unknown`. So every record written from now on would be stamped `rag-wright unknown`, and
    `tests/pack/ingestion/test_provenance.py` would still pass. Ask for `acumenwright`. Whether the text in the stamp
    also changes to `acumenwright <v>` is yours to decide; if it does, line 20 of that test changes with it.
-3. **`scripts/modal_app.py`, line 141**: it copies `src/rag_wright`, which no longer exists. Copy `src/acumenwright`, and
+3. **`scripts/modal_app.py`, line 141**: it copies `src/rag_wright`, which now holds only a link for skills, not the code. Copy `src/acumenwright`, and
    the file `src/rag_wright.py` as well for as long as you import the old name. Line 188 imports `rag_wright` to check the
-   image and still works. Without this the deploy fails at the build.
+   image and still works. Without this the image is built without the engine, and that check fails.
 4. **`scripts/link_engine_skills.sh`, line 7, and `scripts/refresh_graphs.sh`, line 32**: both find the engine through
    `rag_wright.__file__`, which is now the single file `src/rag_wright.py`. Import `acumenwright` there. Otherwise the
-   skills link to nothing, and the graph script indexes the engine's whole `src` folder.
-5. **The 16 links in `.claude/skills/`** all point into `src/rag_wright` and are broken. Remove them and run the link
-   script from step 4. The skill `using-the-rag-wright-engine` is now `using-acumenwright`: change the name where
-   `CLAUDE.md` or your own skills mention it.
+   link script finds no skills to link, and the graph script indexes the engine's whole `src` folder.
+5. **`.claude/skills/`**: 15 of your 16 links to the engine's skills keep working, because the engine's checkout keeps
+   a link at `src/rag_wright/.agents` for them. One is broken: `using-the-rag-wright-engine`, which is now
+   `using-acumenwright`. Remove that link, run the link script from step 4 (it also links the new Google Cloud
+   skill), and change the name where `CLAUDE.md` or your own skills mention it.
 6. **Tests that name the package**:
    - `tests/test_phase0_guards.py`: line 245 asks for the version of `rag-wright`, and line 457 looks for a requirement
      of that name. Both become `acumenwright`. The floor check passes as it is: it compares 0.28 with the snapshot's

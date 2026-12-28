@@ -6,10 +6,11 @@ Where the work is now, what comes next, and what waits. Each workstream keeps it
 ## Now (2026-12-28)
 
 - **Last approved:** KW-5, the migration guide and the products' messages (2026-12-28).
-- **Next: KW-6, the switch-over**, which starts with the user renaming the repository on GitHub. Until then the work is on the branch `acumenwright`, in a worktree of its own
-  (`/Users/farhan/work/RAG_Wright-acumenwright`), because TexWright runs from the files in the main checkout.
-- Nothing has been renamed on `main`: the code, the package and the repository all still say RAG_Wright.
-- **Also done on that branch (2026-12-28):** the Google Cloud deployment recipe, GD-1 to GD-6
+- **In progress: KW-6, the switch-over.** Steps 1 to 4 are done (2026-12-28): the repository is `AcumenWright` on GitHub, PyPI has the
+  publishers, the release token is checked, and the branch `acumenwright` is merged into `main` (not pushed). TexWright has its message
+  (`docs/specs/acumenwright-rename/message-texwright.md`); RuleWright and RuleWright-reference make their edit later, and fail on `uv run` until then.
+  **Next: step 5**, the push and the release of 0.28.0, when the user asks; then step 6, installing both from PyPI.
+- **Also done (2026-12-28):** the Google Cloud deployment recipe, GD-1 to GD-6
   (`docs/specs/gcp-deployment/plan.md`), built early because the Google Cloud credits end on 2026-12-31.
 - **Last release:** 0.27.0 (2026-12-27).
 
@@ -26,7 +27,7 @@ Plan, with decisions D1 to D9 approved: `docs/specs/acumenwright-rename/plan.md`
 | KW-3 | Rename the packages; a last small `rag-wright` that installs the new one (same branch) | done 2026-12-28 |
 | KW-4 | Rename the words: README, docs, skills, `SPEC.md`, `CLAUDE.md` (same branch) | done 2026-12-28 |
 | KW-5 | The migration guide, and a message for each product | done 2026-12-28 |
-| KW-6 | Switch over: GitHub, PyPI, the products' two-line edit, release 0.28.0 | todo |
+| KW-6 | Switch over: GitHub, PyPI, the products' two-line edit, release 0.28.0 | in-progress (steps 1 to 4 done) |
 | KW-7 | Article A1 rewritten under the new name | todo |
 
 **After it:** the articles and videos in `docs/specs/content-roadmap/topics.md`, in the order agreed there. Ask before

@@ -21,9 +21,9 @@ with a deprecation warning, until 1.0.
    an editable checkout, so the lock resolves before the release. Your lock was last made with 0.16.0, so read what changes in it, with the migration guides since then.
 2. **`tests/test_environment.py`**, lines 50, 58 and 76, look for `rag-wright` in the dependencies, in the sources and in
    `uv.lock`. **`scripts/engine_state.py`**, line 188, asks for the version of `rag-wright`. All become `acumenwright`.
-3. **Your 12 links to the engine's skills** all point into `src/rag_wright` and will be broken. Remove them and link
-   again with the command in the engine's `docs/installation.md`. The skill `using-the-rag-wright-engine` is now
-   `using-acumenwright`.
+3. **Your links to the engine's skills** keep working, because the engine's checkout keeps a link at
+   `src/rag_wright/.agents` for them, except `using-the-rag-wright-engine`, which is now `using-acumenwright`. Remove
+   that link and link again with the command in the engine's `docs/installation.md`.
 4. **`tests/test_our_pack_is_registered.py`, line 37**, looks for `rag_wright.packs` in the registered implementations.
    It will pass whatever is registered, because the engine's paths now start with `acumenwright`. Look for
    `acumenwright.packs` so that it still tests something.
