@@ -70,6 +70,8 @@ def compose_violations(text: str, *, stores: tuple[str, ...], app: str = "app") 
     if "arcadedb" in stores and "ARCADEDB_OPTS_MEMORY" not in _environment(services.get("arcadedb") or {}):
         found.append("arcadedb: no ARCADEDB_OPTS_MEMORY, so the JVM sizes its heap to the whole machine")
     web = services.get(app) or {}
+    if not (web.get("healthcheck") or {}).get("test"):
+        found.append(f"{app}: no health check, so a deploy returns before the app answers")
     for port in web.get("ports") or []:
         published = port if isinstance(port, str) else f"{port.get('host_ip', '')}:{port.get('published', '')}"
         if not published.startswith("127.0.0.1:"):

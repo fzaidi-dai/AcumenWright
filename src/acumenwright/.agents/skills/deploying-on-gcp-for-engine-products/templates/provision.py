@@ -7,6 +7,7 @@ it is the only file that names Google.
     gcloud config list                                   # the account you mean (skill, section 2)
     export GCP_PROJECT=... GCP_ZONE=... APP_NAME=yourproduct
     python deploy/provision.py up settings.env           # the service account, the secret, the disk, the machine
+    python deploy/provision.py grant                     # only if `up` could not grant: run by an administrator
     python deploy/provision.py deploy                    # send the committed source, build on the machine, start
     python deploy/provision.py tunnel                    # then open http://localhost:8000
     python deploy/provision.py stop | start | status
@@ -28,6 +29,8 @@ ZONE = os.environ["GCP_ZONE"]
 APP = os.environ.get("APP_NAME", "yourproduct")
 MACHINE_TYPE = os.environ.get("MACHINE_TYPE", "e2-standard-4")
 DATA_DISK_GB = os.environ.get("DATA_DISK_GB", "50")
+BOOT_DISK_GB = os.environ.get("BOOT_DISK_GB", "100")     # the image is built and kept here; a small disk is a slow one
+BOOT_DISK_TYPE = os.environ.get("BOOT_DISK_TYPE", "pd-ssd")
 BUCKET = os.environ.get("BUCKET", "")            # optional: a bucket this deployment may read and write
 PORT = os.environ.get("APP_PORT", "8000")
 
@@ -43,8 +46,11 @@ def gcloud(*args: str, stdin: str | None = None, check: bool = True,
            capture: bool = True) -> subprocess.CompletedProcess:
     """The one place the tool is called, so the project is on every call. It goes first: after a `--`, as in
     `compute ssh ... -- -L`, a trailing flag would be handed to ssh."""
-    return subprocess.run(["gcloud", "--project", PROJECT, "--quiet", *args], input=stdin, text=True,
-                          capture_output=capture, check=check)
+    done = subprocess.run(["gcloud", "--project", PROJECT, "--quiet", *args], input=stdin, text=True,
+                          capture_output=capture)
+    if check and done.returncode != 0:      # the tool's own words, never a bare traceback
+        raise SystemExit(f"gcloud {' '.join(args[:4])} failed:\n{(done.stderr or '').strip()}")
+    return done
 
 
 def ensure(what: str, describe: tuple[str, ...], create: tuple[str, ...], stdin: str | None = None) -> None:
@@ -63,17 +69,11 @@ def on_machine(command: str) -> None:
 
 def up(settings_file: str) -> None:
     settings = Path(settings_file).read_text(encoding="utf-8")
-    member = f"serviceAccount:{ACCOUNT_EMAIL}"
     ensure("service account", ("iam", "service-accounts", "describe", ACCOUNT_EMAIL),
            ("iam", "service-accounts", "create", ACCOUNT, f"--display-name={APP} runtime"))
     ensure("secret", ("secrets", "describe", SECRET),
            ("secrets", "create", SECRET, "--data-file=-", LABELS), stdin=settings)
     gcloud("secrets", "versions", "add", SECRET, "--data-file=-", stdin=settings)   # the current settings, always
-    gcloud("secrets", "add-iam-policy-binding", SECRET, f"--member={member}",
-           "--role=roles/secretmanager.secretAccessor")                            # this secret, not the project's
-    if BUCKET:
-        gcloud("storage", "buckets", "add-iam-policy-binding", f"gs://{BUCKET}", f"--member={member}",
-               "--role=roles/storage.objectUser")
     ensure("data disk", ("compute", "disks", "describe", DISK, f"--zone={ZONE}"),
            ("compute", "disks", "create", DISK, f"--zone={ZONE}", f"--size={DATA_DISK_GB}GB", "--type=pd-balanced",
             LABELS))
@@ -82,11 +82,30 @@ def up(settings_file: str) -> None:
             f"--source-ranges={TUNNEL_RANGE}", f"--target-tags={APP}"))
     ensure("machine", ("compute", "instances", "describe", MACHINE, f"--zone={ZONE}"),
            ("compute", "instances", "create", MACHINE, f"--zone={ZONE}", f"--machine-type={MACHINE_TYPE}",
-            "--image-family=ubuntu-2404-lts-amd64", "--image-project=ubuntu-os-cloud", "--boot-disk-size=50GB",
+            "--image-family=ubuntu-2404-lts-amd64", "--image-project=ubuntu-os-cloud", f"--boot-disk-size={BOOT_DISK_GB}GB",
+            f"--boot-disk-type={BOOT_DISK_TYPE}",
             f"--disk=name={DISK},device-name=data,auto-delete=no",     # deleting the machine keeps the data
             f"--service-account={ACCOUNT_EMAIL}", "--scopes=cloud-platform", f"--tags={APP}", LABELS,
             f"--metadata=app-name={APP},secret-name={SECRET}",
             f"--metadata-from-file=startup-script={Path(__file__).with_name('machine.py')}"))
+    try:
+        grant()
+    except SystemExit as refused:
+        raise SystemExit(f"{refused}\n[up] everything is created, but the machine cannot read its settings yet. "
+                         "Granting a role needs more than creating things does: ask an administrator of the project "
+                         "to run `provision.py grant`, then run `provision.py deploy`.") from None
+
+
+def grant() -> None:
+    """The only step that grants anything. The deployment's account may read ITS secret (not the project's) and use
+    ITS bucket. Creating things does not allow granting, so an administrator may have to run this one."""
+    member = f"serviceAccount:{ACCOUNT_EMAIL}"
+    gcloud("secrets", "add-iam-policy-binding", SECRET, f"--member={member}",
+           "--role=roles/secretmanager.secretAccessor")
+    if BUCKET:
+        gcloud("storage", "buckets", "add-iam-policy-binding", f"gs://{BUCKET}", f"--member={member}",
+               "--role=roles/storage.objectUser")
+    print("[grant] done")
 
 
 def deploy() -> None:
@@ -136,7 +155,7 @@ def destroy() -> None:
 
 
 if __name__ == "__main__":
-    actions = {"up": up, "deploy": deploy, "tunnel": tunnel, "stop": stop, "start": start, "status": status,
+    actions = {"up": up, "grant": grant, "deploy": deploy, "tunnel": tunnel, "stop": stop, "start": start, "status": status,
                "destroy": destroy}
     if len(sys.argv) < 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: provision.py {' | '.join(actions)}")

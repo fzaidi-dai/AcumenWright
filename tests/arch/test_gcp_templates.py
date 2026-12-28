@@ -66,6 +66,8 @@ PLANTS = [
     ("an unbounded ArcadeDB heap", "compose.yaml",
      "      ARCADEDB_OPTS_MEMORY: ${ARCADEDB_HEAP:--Xms1G -Xmx2G}   # bounded, or the JVM sizes itself to the machine\n",
      "", "no ARCADEDB_OPTS_MEMORY"),
+    ("the app with no health check", "compose.yaml", "    healthcheck:   # any answer from the app itself",
+     "    labels:   # any answer from the app itself", "app: no health check"),
     ("the app not waiting for a store", "compose.yaml", "      postgres: {condition: service_healthy}\n", "",
      "must depend on postgres"),
     ("the app waiting only for a start", "compose.yaml", "arcadedb: {condition: service_healthy}",

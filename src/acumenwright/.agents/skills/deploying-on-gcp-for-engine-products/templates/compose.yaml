@@ -34,6 +34,11 @@ services:
       arcadedb: {condition: service_healthy}
       postgres: {condition: service_healthy}
       valkey: {condition: service_healthy}
+    healthcheck:   # any answer from the app itself, so `up --wait` returns when it serves, not when it starts
+      test: ["CMD", "python", "-c", "import urllib.request as r, urllib.error as e\ntry: r.urlopen('http://127.0.0.1:8000/', timeout=3)\nexcept e.HTTPError: pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
     stop_grace_period: 30s
 
   arcadedb:

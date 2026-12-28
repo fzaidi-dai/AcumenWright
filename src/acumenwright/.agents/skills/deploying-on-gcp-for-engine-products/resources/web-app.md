@@ -4,8 +4,41 @@ A product's FastAPI app and its built front end in one image, and its stores (Ar
 services beside it, on one virtual machine, with every store's data on a disk that outlives the machine. Read the
 skill's `SKILL.md` first: this recipe applies its rules to this shape and does not repeat them.
 
-**Not yet deployed by us.** The templates are parsed and tested, and Docker Compose accepts the Compose file, but no
-figure here is measured. The first deployment will replace this paragraph with what it found.
+**Deployed once by us** (2026-12-28, a minimal product over the engine with all three stores, on a 4-CPU machine).
+The figures below marked "measured" are from that one deployment: a direction, not a target.
+
+## What we measured
+
+| | Measured |
+|---|---|
+| First deploy, from the command to every service healthy | 33 minutes: 3 building, 17 writing the image, 7.5 unpacking it |
+| The image | 22 GB, nearly all of it the engine's dependencies as Linux installs them, GPU libraries included |
+| A code-only redeploy | 57 seconds: every dependency layer came from the cache |
+| `stop` (Compose, then the machine) | 76 seconds |
+| `start`, until the app was healthy again | 112 seconds |
+| After a stop and a start | all three stores held what was written; PostgreSQL logged `database system was shut down`, ArcadeDB `Server is down` |
+| A request through the tunnel, from far away | about 0.5 seconds each |
+| From the Internet | the machine's public address answered on none of ports 8000, 2480, 5432, 6379 |
+| A newly granted role | took about a minute to work |
+
+- **The first deploy is slow because of the disk, not the build.** A cloud disk's speed grows with its size, and our
+  50 GB standard boot disk spent 25 minutes writing a 22 GB image. The template now asks for a 100 GB SSD boot disk
+  (`BOOT_DISK_GB`, `BOOT_DISK_TYPE`); that default has not been timed yet.
+- **A product with no GPU does not need the GPU libraries.** Pointing `torch` at its CPU-only package index in your
+  `pyproject.toml` should make the image several times smaller. We have not tried it.
+
+## What the person running it needs
+
+Creating things and granting a role are different permissions, and so is using the tunnel. Our own first run was
+refused twice by this: the Editor role created everything, then could not grant the secret, and could not open the
+tunnel.
+
+- **To run `up`**: permission to create a service account, a secret, a disk, a firewall rule and a machine.
+- **To run `grant`**: permission to change who may read the secret (Secret Manager Admin, or an owner). `up` runs it
+  for you and, when refused, tells you to hand `provision.py grant` to an administrator.
+- **To run `deploy`, `tunnel` and `stop`**: the role IAP-secured Tunnel User (`roles/iap.tunnelResourceAccessor`).
+  Without it the tunnel answers `4033: not authorized`. A role granted a moment ago can answer the same for about a
+  minute.
 
 ## The five files
 
@@ -47,6 +80,8 @@ separate.
   default network often already holds rules open to every machine in it; ours had rules for ports 22, 3389, 8888 and
   30000-50000 from anywhere, left by earlier work. A port that is never published cannot be reached through any of
   them. List yours: `gcloud compute firewall-rules list`.
+- **A deploy returns when the app answers**: the app has a health check of its own. Without one, `up --wait`
+  returned 3 seconds before the app could serve (measured).
 - **The app starts when each store answers**: `depends_on` with `condition: service_healthy`, and a health check on
   each store that asks it something (ArcadeDB's ready address, `pg_isready`, `valkey-cli ping`).
 - **The image, least-changing first**: the base, `uv` at the version that wrote your lock, the lock and the

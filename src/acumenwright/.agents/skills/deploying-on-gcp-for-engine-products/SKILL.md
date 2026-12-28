@@ -9,10 +9,10 @@ Three shapes on one kind of host: **a virtual machine running Docker Compose**. 
 a disk and a private network, and one Compose file that holds the app and its stores also runs on any other cloud's
 machine or on a customer's own server.
 
-**Where each rule comes from.** Rules marked **(measured)** come from the engine's own bulk ingest on a Google Cloud
-machine. Rules marked **(any host)** are about containers and are told in full in
-[the Modal skill](../deploying-on-modal-for-engine-products/SKILL.md), sections 3 and 7; read them there. The rest
-follow Google's documentation and the `gcloud` tool's own help, and are yet to be confirmed by a deployment of ours.
+**Where each rule comes from.** Rules marked **(measured)** come from our own deployments on Google Cloud: a bulk
+ingest, and a minimal product with three stores (figures in [resources/web-app.md](resources/web-app.md)). Rules
+marked **(any host)** are about containers and are told in full in
+[the Modal skill](../deploying-on-modal-for-engine-products/SKILL.md), sections 3 and 7; read them there.
 
 ## 0. Pick the shape
 
@@ -54,6 +54,9 @@ So a script that shells out to `gcloud` and a Python call beside it can act as t
 - **Never write a project id, a zone or an account into a script.** Read them from settings and pass `--project` and
   `--zone` on every `gcloud` call, so the tool's stored default cannot decide.
 - **On the machine, use only the attached service account.** Copy no key file to it.
+- **Creating is not granting** **(measured)**. An account that can create a machine, a disk and a secret may still be
+  refused when it grants a role or opens the tunnel. Our first run was refused at both; the web-app recipe lists the
+  three permissions a person needs.
 - **Quota is per project and per region.** Before planning a GPU, read it:
   `gcloud compute regions describe <region>` lists each limit and its use. New GPU quota can take days to be granted.
 
@@ -104,6 +107,8 @@ So a script that shells out to `gcloud` and a Python call beside it can act as t
 
 ## 7. Build, start, stop
 
+- **Give the boot disk room and speed** **(measured)**. The image is written to it, and a cloud disk's speed grows
+  with its size: a 22 GB image took 25 minutes to write and unpack on a 50 GB standard disk.
 - **Build the image on the machine, from the lock file.** A developer's laptop may be ARM while the machine is x86;
   an image built on one does not run on the other. Dependencies install where the container's interpreter looks,
   from the lock **(any host)**.
