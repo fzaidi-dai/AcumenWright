@@ -1,6 +1,6 @@
 ---
 name: building-an-mcp-app
-description: How to give the tools a product serves over MCP an interactive view (MCP Apps, the `io.modelcontextprotocol/ui` extension that Claude, ChatGPT, VS Code and others host) on the RAG_Wright engine - when a view pays off and when text is enough, Prefab views versus the product's own HTML, the tool and view pair, the CSP and sandbox, theming from the host, the engine's run view for the agent, display modes, consent, and testing in a real host. Load before adding a view to an operation, a capability or the agent, or when a view does not render, cannot reach a domain, or a host shows only text.
+description: How to give the tools a product serves over MCP an interactive view (MCP Apps, the `io.modelcontextprotocol/ui` extension that Claude, ChatGPT, VS Code and others host) on the AcumenWright engine - when a view pays off and when text is enough, Prefab views versus the product's own HTML, the tool and view pair, the CSP and sandbox, theming from the host, the engine's run view for the agent, display modes, consent, and testing in a real host. Load before adding a view to an operation, a capability or the agent, or when a view does not render, cannot reach a domain, or a host shows only text.
 ---
 
 # Building an MCP App on the engine
@@ -30,7 +30,7 @@ A view does not replace the text answer: the model reads the text, the person se
 | | `PrefabView` | `HtmlView` |
 |---|---|---|
 | What you write | `render(output)` returning Prefab components (`DataTable`, `Form`, `Metric`, charts, `Tabs`, ...), and `text(output)` | Your own HTML page, with its CSP and permissions |
-| Install | `rag-wright[apps]` (Prefab, pinned) | Nothing |
+| Install | `acumenwright[apps]` (Prefab, pinned) | Nothing |
 | Looks like | Prefab's components, following the host's theme | Whatever you build; reuse your web front end's components |
 | Start with it when | You want a table, form or chart today | Prefab cannot draw it, or the product already has its components |
 

@@ -301,7 +301,7 @@ to your scope. `scope_for` turns the request's access token
 **Views, on hosts that support MCP Apps** (ADR-0164). `build_agent_mcp(..., view=True)` shows `ask`, `answer` and
 `status` in the engine's run view: where a run is, its question answered in place, and its answer with its links; a
 run started with `wait: false` is followed by the view itself. `build_operations_mcp(..., views={tool: view})` gives
-an operation a `PrefabView` (Prefab components, the `rag-wright[apps]` extra) or an `HtmlView` (your own page), and a
+an operation a `PrefabView` (Prefab components, the `acumenwright[apps]` extra) or an `HtmlView` (your own page), and a
 call from a view runs the same scope, metering and paywall as any call. The `building-an-mcp-app` skill covers both;
 `examples/mcp_app.py` serves the quickstart's workspace with one of each.
 
@@ -522,7 +522,7 @@ report = await arun_eval(gold, task, [my_scorer], repeats=3, concurrency=4)
 Then [compare the eval before and after a fix](evals.md#compare-before-and-after-a-change): which cases it fixed, which it
 broke, and which cannot be told. `checked_by` judges each case by the check its reviewer named.
 
-**In PostgreSQL**, for several servers, search and totals (the `rag-wright[postgres]` extra). Two roles: the one that
+**In PostgreSQL**, for several servers, search and totals (the `acumenwright[postgres]` extra). Two roles: the one that
 creates the tables, once, when you deploy, and the one the product connects as, which the database holds to one tenant at
 a time:
 
@@ -1040,8 +1040,8 @@ register_sandbox_profile(SandboxProfile(
   `prefix/<run>/<worker>/`), and the worker is given where each file now is; no secret enters the sandbox. Mounting a
   bucket instead (`BucketMount`) puts a key in the sandbox: scope it to one prefix.
 - **A provider's limits are checked when a profile is registered**: a GPU, a snapshot or a bucket mount it cannot give
-  is refused then. The providers are Modal (`pip install rag-wright[modal]`) and Daytona (`pip install
-  rag-wright[daytona]`, with `DAYTONA_API_KEY` set; GPU and snapshots, no bucket mounts). Switching is `provider=`
+  is refused then. The providers are Modal (`pip install acumenwright[modal]`) and Daytona (`pip install
+  acumenwright[daytona]`, with `DAYTONA_API_KEY` set; GPU and snapshots, no bucket mounts). Switching is `provider=`
   alone: the same Dockerfile builds on either. The image is built from the Dockerfile and cached by content, so a
   changed Dockerfile is a new image.
 - **The network is blocked** unless the profile names domains. Seconds in the sandbox are the run's

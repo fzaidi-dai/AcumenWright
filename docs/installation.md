@@ -14,7 +14,7 @@ self-hosted open-model endpoint). The engine holds no data of its own. Settings 
 ## Install the engine
 
 ```sh
-uv add rag-wright
+uv add acumenwright
 ```
 
 To use unreleased work on `main`, or to develop the engine and a product side by side, depend on it by path or git:
@@ -22,23 +22,23 @@ To use unreleased work on `main`, or to develop the engine and a product side by
 ```toml
 # the product's pyproject.toml
 [tool.uv.sources]
-rag-wright = { path = "../RAG_Wright", editable = true }   # or: { git = "https://github.com/fzaidi-dai/RAG_Wright" }
+acumenwright = { path = "../AcumenWright", editable = true }   # or: { git = "https://github.com/fzaidi-dai/AcumenWright" }
 ```
 
 ### Optional extras
 
-- `rag-wright[ner]`: spaCy named entity recognition (NER). The model is a separate download:
+- `acumenwright[ner]`: spaCy named entity recognition (NER). The model is a separate download:
   ```sh
-  uv add 'rag-wright[ner]'
+  uv add 'acumenwright[ner]'
   uv run python -m spacy download en_core_web_sm   # another model: set RAG_SPACY_MODEL
   ```
-- `rag-wright[daytona]`: Daytona, a sandbox provider for a worker's Python (`DAYTONA_API_KEY` in `.env`).
-- `rag-wright[modal]`: Modal, to deploy a self-hosted model server from the engine
+- `acumenwright[daytona]`: Daytona, a sandbox provider for a worker's Python (`DAYTONA_API_KEY` in `.env`).
+- `acumenwright[modal]`: Modal, to deploy a self-hosted model server from the engine
   ([Configuration](configuration.md#a-self-hosted-model-server-qwen-on-modal)). Log in once with
   `uv run modal token new`.
-- `rag-wright[postgres]`: psycopg 3, to read a live PostgreSQL database's schema into an ontology derivation
+- `acumenwright[postgres]`: psycopg 3, to read a live PostgreSQL database's schema into an ontology derivation
   (`postgres_ddl`, `infer_postgres`; [Ontology derivation](domain-adaptation/ontology-derivation.md)).
-- `rag-wright[ocr-bench]`: OCR (optical character recognition) benchmark libraries.
+- `acumenwright[ocr-bench]`: OCR (optical character recognition) benchmark libraries.
 
 ### Skills for coding agents
 

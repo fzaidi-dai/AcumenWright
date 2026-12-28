@@ -48,7 +48,7 @@ separate from production's.
   (`--no-emit-package`), so an engine change rebuilds only the cheap layers after the third-party install;
   TexWright carried the engine before the install, so each engine change reinstalled everything. Each editable
   install is `--no-deps --no-sources`, so a source path in `[tool.uv.sources]` that climbs more than one level
-  above your project (`../../RAG_Wright`) cannot fail the build.
+  above your project (`../../AcumenWright`) cannot fail the build.
 - **Settings**: `container_env()` holds what differs in the container (the stores on loopback, the model cache on
   the Volume) and is applied in process before anything reads a setting.
 

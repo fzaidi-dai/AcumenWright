@@ -1,11 +1,11 @@
 # Concepts
 
-The mental model behind RAG_Wright, in the order it helps to learn it. [`architecture.md`](architecture.md) shows how
+The mental model behind AcumenWright, in the order it helps to learn it. [`architecture.md`](architecture.md) shows how
 the pieces fit; [`docs/adr/README.md`](adr/README.md) indexes the decisions.
 
 ## The engine in one paragraph
 
-RAG_Wright turns an unstructured corpus into cited answers that abstain when the evidence is missing. It parses
+AcumenWright turns an unstructured corpus into cited answers that abstain when the evidence is missing. It parses
 documents, chunks and embeds them into a hybrid (dense plus sparse) index, extracts a knowledge graph (KG) with
 resolved entities, and answers questions by retrieving, reranking and reasoning over that index and graph, always
 with provenance and confidence. It is **domain-neutral**: what a document means (vocabulary, schema, constraints)

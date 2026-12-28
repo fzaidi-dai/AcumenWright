@@ -1,7 +1,7 @@
 # CLAUDE.md: {{PRODUCT_NAME}} (the product)
 
 Working rules for Claude Code in the **{{PRODUCT_NAME}}** repo. Read this in full at the start of every session.
-{{PRODUCT_NAME}} is the user-facing product for {{PRODUCT_DOMAIN}}, built on the RAG_Wright engine, a separate
+{{PRODUCT_NAME}} is the user-facing product for {{PRODUCT_DOMAIN}}, built on the AcumenWright engine, a separate
 open-core repo it depends on one way.
 
 > **FILL THESE FIRST** (then delete this block): every `{{...}}` placeholder, as listed in the product starter's
@@ -16,7 +16,7 @@ open-core repo it depends on one way.
 | Parameter | Value |
 |---|---|
 | Project name | {{PRODUCT_NAME}} |
-| What it is | The user-facing product for {{PRODUCT_DOMAIN}}, over the RAG_Wright engine |
+| What it is | The user-facing product for {{PRODUCT_DOMAIN}}, over the AcumenWright engine |
 | Spec | `{{SPEC}}`, the single source of truth (requirements `{{REQ_SCHEME}}`, acceptance `{{AC_SCHEME}}`) |
 | Plan / tasks | `{{PLAN}}` (build order), `{{TASKS}}` (the ledger) |
 | Engine dependency | `{{ENGINE_DEP}}`, floor `>={{ENGINE_FLOOR}}`; engine repo at `{{ENGINE_PATH}}` for reading its docs |
@@ -79,7 +79,7 @@ before that library is in a graph: declare and install, refresh the graph, then 
 | `engine-docs` | `{{ENGINE_DOCS_LANE_PATH}}` | the engine repo's `docs/` at the installed version's tag (not in the wheel) plus the linked engine skills |
 | `project` | `{{PROJECT_LANE_PATH}}` | this product's code and libraries |
 
-Rebuild both engine lanes whenever the installed engine changes. Load `using-the-rag-wright-engine` before engine
+Rebuild both engine lanes whenever the installed engine changes. Load `using-acumenwright` before engine
 work.
 
 ## Skills: check for one before every task
@@ -89,7 +89,7 @@ The order the phases come in, with their skills, is the engine's domain-adaptati
 
 | When | Skill |
 |---|---|
-| Calling the engine | `using-the-rag-wright-engine` |
+| Calling the engine | `using-acumenwright` |
 | Turning the high-level spec into `{{SPEC}}` | `specifying-a-product-on-the-engine` |
 | A `.ttl` pack, knowledge graph, entity resolution or capability | the domain-adaptation guide + `authoring-a-capability` |
 | The domain's ingestion | `building-an-ingestion-capability` |
@@ -131,7 +131,7 @@ repo's `.claude/skills/`, with any from `{{PRODUCT_DEV_SKILL_SOURCES}}`; never i
 
 1. This file, in full.
 2. The resume block at the top of `{{TASKS}}` (last task, next task, skills, open questions); read only what it names.
-3. Load the skills it names, and `library-grounding` + `using-the-rag-wright-engine` on engine work.
+3. Load the skills it names, and `library-grounding` + `using-acumenwright` on engine work.
 4. Only the ADRs it cites (engine decisions are cited from the engine repo's `docs/adr/`).
 5. `git log --oneline -5 && git status --short && uv run pytest -q`.
 6. Confirm the `engine` lane resolves and the services the task needs are up (`{{ARCADEDB_CONTAINER}}`, a model provider).

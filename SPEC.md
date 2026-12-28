@@ -1,7 +1,7 @@
-# Spec: RAG_Wright, the engine
+# Spec: AcumenWright, the engine
 
 Version 0.2 (rewritten 2026-12-06 against the code, engine-slimming GR-7). This is the requirement set of the
-RAG_Wright **engine**: what it holds, what it does and the identifiers it guarantees. Every requirement keeps its
+AcumenWright **engine**: what it holds, what it does and the identifiers it guarantees. Every requirement keeps its
 original number (FR-S, FR-C, FR-I, FR-Q) and states what the engine does today, with a status:
 
 - **Built**: the requirement holds as written.
@@ -44,8 +44,8 @@ that updates incrementally and resumes after a failure.
 **In scope:** the single ArcadeDB store (retrieval index plus knowledge graph); the identifiers and provenance; the
 capabilities (parsing, chunking, embedding, hybrid search, reranking, graph extraction scaffolding, entity
 disambiguation and resolution, generation, vision-to-text, RLM, the decision model); the generic ingestion builder
-with domain hooks; the evaluation toolkit; the three public tiers (`rag_wright.api` for a product,
-`rag_wright.pack_sdk` for a pack, `rag_wright.harness` for its agent, ADR-0128, ADR-0139); ARD registration of
+with domain hooks; the evaluation toolkit; the three public tiers (`acumenwright.api` for a product,
+`acumenwright.pack_sdk` for a pack, `acumenwright.harness` for its agent, ADR-0128, ADR-0139); ARD registration of
 capabilities (ADR-0003); and the skills shipped to product developers (ADR-0134).
 
 **Out of scope:** a domain (any pack, its data, its evaluation set); a product's UI, jobs, tenancy and orchestration;
@@ -88,7 +88,7 @@ Decisions API (ADR-0119, ADR-0147). Releases: release-please to PyPI (ADR-0123).
 A capability is a registered unit with a kind (ADR-0117). The engine's catalog (`capabilities/registry.py`) holds
 its canonical slugs; those with an ARD manifest are published with `engine_capabilities()`. The runtime
 catalog starts empty: a product registers what it uses (`register_capability`, `load_pack`, ADR-0118). Only subgraph,
-model and agent capabilities are invokable by name (ADR-0156, ADR-0161). URNs embed the slug (`urn:air:dreamai.io:rag_wright:<slug>`).
+model and agent capabilities are invokable by name (ADR-0156, ADR-0161). URNs embed the slug (`urn:air:dreamai.io:acumenwright:<slug>`).
 Core functions that every product calls directly (parsing, embedding, search, reranking, graph reads) are public API
 functions, not slugs (ADR-0118).
 
@@ -175,7 +175,7 @@ referenced by `entity_id`. The record and entity types are the pack's, declared 
 
 | Task | Command |
 |---|---|
-| Install in a product | `uv add rag-wright` (optional NER: `uv add 'rag-wright[ner]'`, then `uv run python -m spacy download en_core_web_sm`) |
+| Install in a product | `uv add acumenwright` (optional NER: `uv add 'acumenwright[ner]'`, then `uv run python -m spacy download en_core_web_sm`) |
 | Set up this repo | `uv sync` |
 | Tests (hermetic) | `uv run pytest` |
 | Live tests | `uv run pytest -m store` (also `model`, `parse`, `embed`, `rerank`, `ner`) |
@@ -187,7 +187,7 @@ referenced by `entity_id`. The record and entity types are the pack's, declared 
 
 ## 10. Project structure
 
-| Package under `src/rag_wright/` | Role |
+| Package under `src/acumenwright/` | Role |
 |---|---|
 | `api` | The product tier: workspaces, ingestion, KG calls, span search, answers, evals, model servers, the MCP adapter |
 | `pack_sdk` | The pack-author tier: store access, extractors, the registry, the reranker, model builders |

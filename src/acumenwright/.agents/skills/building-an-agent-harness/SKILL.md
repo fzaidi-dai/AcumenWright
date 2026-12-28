@@ -36,7 +36,7 @@ tier = importlib.import_module("acumenwright.harness")   # ModuleNotFoundError -
 print(sorted(tier.__all__))
 ```
 
-**From `rag-wright` 0.10.0 the engine ships it** as `acumenwright.harness`, its third public tier (ADR-0139): the separation was handed over and adopted, and the tier declares `__all__` (reference:
+**From version 0.10.0 the engine ships it** as `acumenwright.harness`, its third public tier (ADR-0139): the separation was handed over and adopted, and the tier declares `__all__` (reference:
 `docs/api/harness.md`). On an older engine the import raises `ModuleNotFoundError` and everything below applies
 as instructions. On 0.10.0 or later, **consume the tier**: most of this skill becomes background reading, and
 following it as instructions means hand-building several thousand lines the engine ships and maintains. A

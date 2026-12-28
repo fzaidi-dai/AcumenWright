@@ -61,7 +61,7 @@ bundle, frontmatter that does not parse.
 
 A schema's tables become classes, its columns attributes (typed as declared), its foreign keys relations and its
 closed lists (`CHECK ... IN`, `ENUM`) value sets; they join at Link. A `pg_dump --schema-only` script imports as
-written. For a live PostgreSQL database (`rag-wright[postgres]`), `postgres_ddl(conninfo)` reads its catalog as that
+written. For a live PostgreSQL database (`acumenwright[postgres]`), `postgres_ddl(conninfo)` reads its catalog as that
 script, and `infer_postgres(conninfo)` returns, as `ALTER TABLE` statements with their evidence, the foreign keys and
 closed lists its data shows but it does not declare (the decision model chooses only where a column's name does not
 say which table it points to: a few calls a database); review them, then pass both as `ddl`:

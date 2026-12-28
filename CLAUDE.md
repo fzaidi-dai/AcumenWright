@@ -1,4 +1,4 @@
-# CLAUDE.md: RAG_Wright
+# CLAUDE.md: AcumenWright
 
 Project memory and working rules for Claude Code. Read this in full at the start of every session. Fill in the Project parameters below once per engagement; the rest of the file then applies unchanged. These parameters are the same set used by the DreamAI Claude Code Build Playbook template, so fill them once and reuse across both.
 
@@ -10,7 +10,7 @@ Project memory and working rules for Claude Code. Read this in full at the start
 
 | Parameter | Value for this engagement | What it controls |
 |---|---|---|
-| Project name | RAG_Wright | The title |
+| Project name | AcumenWright | The title |
 | Spec | `SPEC.md` (the capability spec), v0.1 | The single source of truth for the ENGINE. This repo is the reusable **engine/platform** (the open-core candidate): the FR-C / FR-I / FR-Q capabilities, the ingestion and query pipelines, the MCP servers, ARD, the store and model-profile seams, and the ontology machinery, all as ordinary tested software. The user-facing **product** (contract management + compliance app) is a SEPARATE repo that depends on this engine; it is not built here (ADR-0052). GraphWright (the orchestration compiler) is PARKED (ADR-0052): there is no compiler step; the product hand-builds orchestration for now. |
 | Stack | Python with uv, pytest, and Pydantic | The environment rule, test runner, and contract tooling |
 | Index tool | Graphify | The code-and-docs index the agent must consult |
@@ -55,9 +55,10 @@ The failure mode to avoid, which has happened before: a command fails with "modu
 
 ## Start of every session
 
-> **CURRENT STATE (2026-12-27).** The active work is **renaming the engine AcumenWright**
+> **CURRENT STATE (2026-12-28).** The active work is **renaming the engine AcumenWright**
 > (`docs/specs/acumenwright-rename/plan.md`, approved, with `rehearsal.md` beside it). KW-0 (the name, and the master
-> positioning document `docs/specs/content-roadmap/positioning.md`) is done. KW-1 (`rag-wright` 0.27.0) is released. KW-2 (the code) and KW-3 (the packages) are done. **Next: KW-4, the words**, on the
+> positioning document `docs/specs/content-roadmap/positioning.md`) is done. KW-1 (`rag-wright` 0.27.0) is released. KW-2 (the code) and KW-3 (the packages) are done, and so is the Google Cloud deployment recipe
+> (`docs/specs/gcp-deployment/plan.md`, GD-1 to GD-6). KW-4 (the words) is done. **Next: KW-5, the migration guide.** All of it is on the
 > branch `acumenwright` in the worktree `/Users/farhan/work/RAG_Wright-acumenwright`; never switch the main checkout to it,
 > because TexWright runs from it. On `main` nothing has been renamed yet.
 >
@@ -186,7 +187,7 @@ Commits are how the memory above becomes durable. Git history is the parallel re
 - `building-an-ingestion-capability` (`.claude/skills/building-an-ingestion-capability/SKILL.md`), when a domain needs its documents ingested with `build_ingestion`: deciding the unit, the extractor and optional hooks, the pack record types, tuning with `evaluate_ingestion`, spreadsheets and embedded files (its example is executed by `tests/skills/test_ingestion_skill_example.py`).
 - `deriving-an-ontology` (`src/acumenwright/.agents/skills/deriving-an-ontology/SKILL.md`), before deriving or augmenting a pack with `ontology_registry_derivation`, importing a schema, evaluating the derivation or building its review loop: the request, what each stage decides and why, review, measuring on your domain, and the measured dead ends (ADR-0163).
 - `building-an-mcp-app` (`src/acumenwright/.agents/skills/building-an-mcp-app/SKILL.md`), before giving a tool served over MCP an interactive view (MCP Apps): Prefab views or the product's own HTML, the CSP and sandbox, the engine's run view for the agent, testing in a real host (ADR-0164).
-- `using-the-rag-wright-engine`, the CONSUMER-side playbook (for a product repo building on the engine) — kept here, version-matched to the engine; a product pulls it into its own `.claude/skills/`.
+- `using-acumenwright`, the CONSUMER-side playbook (for a product repo building on the engine) — kept here, version-matched to the engine; a product pulls it into its own `.claude/skills/`.
 - The engine-authored skills above live once in `src/acumenwright/.agents/skills/` and ship in the wheel (PS-10); this repo's `.claude/skills/` entries are symlinks to them, so edit the files there. A product links them from its installed engine (`docs/installation.md`). `tests/arch/test_shipped_skills.py` keeps them packaged, linked and readable from a product repo.
 - Skill placement (ADR-0134): a skill written for product developers goes in `src/acumenwright/.agents/skills/` and is linked into a repo's `.claude/skills/` only, never into the global `~/.claude/skills` (that is for the developer's own way-of-working skills); a skill only for working on this repo is a real folder in `.claude/skills/` and is not shipped.
 - `running-model-routing-benchmarks` (`.claude/skills/running-model-routing-benchmarks/SKILL.md`), before running, widening or reading a routing campaign on the public benchmarks (`eval/model_routing`); for this repo only, not shipped.
@@ -214,5 +215,5 @@ Commits are how the memory above becomes durable. Git history is the parallel re
 ## How to reuse
 
 1. Copy this file to `CLAUDE.md` in the new repo, fill in the Project parameters table, and delete the worked example if you like.
-2. This file is already filled for RAG_Wright; no placeholders remain.
+2. This file is already filled for AcumenWright; no placeholders remain.
 3. Adjust the Environment section and the stack slots only if the project is not the default Python with uv. Everything else, the human-in-the-loop gate, the session-start routine, the memory and commit rules, the code-quality rules, the skills, the phases, and the boundaries, stays as written.

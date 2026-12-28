@@ -1,7 +1,7 @@
 ---
 name: building-an-ingestion-capability
 description: >-
-  How to build a NEW domain's ingestion on the RAG_Wright engine with `build_ingestion`: decide what one extraction
+  How to build a NEW domain's ingestion on the AcumenWright engine with `build_ingestion`: decide what one extraction
   UNIT is in your documents, write the one required hook (the extractor) and only the optional hooks you need,
   declare the record types in your pack `.ttl`, tune the default hooks with `evaluate_ingestion` on your own sample
   documents, and handle spreadsheets, tables and embedded files. Use it when a product or domain pack needs to turn

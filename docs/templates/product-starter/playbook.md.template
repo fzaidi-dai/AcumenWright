@@ -1,6 +1,6 @@
 # Build playbook: {{PRODUCT_NAME}} (the product)
 
-How to build {{PRODUCT_NAME}} ({{PRODUCT_DOMAIN}}) with Claude Code on the RAG_Wright engine: spec-driven,
+How to build {{PRODUCT_NAME}} ({{PRODUCT_DOMAIN}}) with Claude Code on the AcumenWright engine: spec-driven,
 contracts first, test-driven, every library call grounded. Companion to this repo's `CLAUDE.md`, which holds the
 standing rules; this file holds the one-time setup and the dependency modes.
 
@@ -77,7 +77,7 @@ engine repo) gives the build phases inside Build, in order, with the skills, doc
 ## 4. Depending on the engine
 
 The engine releases in batches through release-please, and each release is on PyPI (the engine's
-`docs/releasing.md`). Both modes keep a floor `rag-wright>={{ENGINE_FLOOR}}` in `pyproject.toml`, never `==`; the
+`docs/releasing.md`). Both modes keep a floor `acumenwright>={{ENGINE_FLOOR}}` in `pyproject.toml`, never `==`; the
 floor moves only for a released symbol.
 
 | | Local co-development | Released product |

@@ -1,6 +1,6 @@
 ---
 name: specifying-a-product-on-the-engine
-description: Turn a product's high-level, technology-neutral spec into its low-level SPEC.md for a product built on the RAG_Wright engine - every requirement classified into the engine's shapes (pack, ingestion capability, query capability, operation, agent, screen, eval), mapped to the exact public API, skill and doc to ground against, with the stack the engine fixes separated from the choices still open, and the development process implied in the order of the requirements. Load at the start of a new product (after the high-level spec exists, before any plan or task) and whenever a new feature is added to the spec. Layered on spec-driven-development.
+description: Turn a product's high-level, technology-neutral spec into its low-level SPEC.md for a product built on the AcumenWright engine - every requirement classified into the engine's shapes (pack, ingestion capability, query capability, operation, agent, screen, eval), mapped to the exact public API, skill and doc to ground against, with the stack the engine fixes separated from the choices still open, and the development process implied in the order of the requirements. Load at the start of a new product (after the high-level spec exists, before any plan or task) and whenever a new feature is added to the spec. Layered on spec-driven-development.
 ---
 
 # Specifying a product on the engine
@@ -32,7 +32,7 @@ Not for engine work: the engine's own specs follow its own process.
    do yet, so the spec does not assume it.
 4. **The public surface:** `docs/api/README.md` (`acumenwright.api`, the product's seam), `docs/api/pack_sdk.md`
    (`acumenwright.pack_sdk`, your pack's capability code), `docs/api/harness.md` (`acumenwright.harness`, your agent).
-5. **The engine-shipped skills** linked in your `.claude/skills/`: `using-the-rag-wright-engine`,
+5. **The engine-shipped skills** linked in your `.claude/skills/`: `using-acumenwright`,
    `authoring-a-capability`, `building-an-ingestion-capability`, `creating-evals`, `building-an-agent-harness`,
    `building-a-product-backend`, `building-a-product-frontend`, `classifier-opportunity-analysis`, `decision-model`,
    `setfit`, `laya`, `deploying-on-modal-for-engine-products`, `qwen-vllm-modal`.
@@ -72,7 +72,7 @@ Every product item lands in one or more of these. The route column is where the 
 | **A success criterion** | "95% of fields correct", "top-3 useful", "20-question set" | an eval written FIRST: `aload_gold_set`, `arun_eval`, `EvalReport`; `aevaluate_ingestion` for extraction | `creating-evals` | `docs/evals.md`, evals from experts' files |
 | **Cost and usage** | "log cost per case and per query" | `measure_usage`, `traced_run`; every engine model call is metered | none | configuration (tracing) |
 | **The model boundary** | "managed or self-hosted, swappable" | model ids in `EngineConfig.models`; `register_model_profile` for your own endpoint; `adeploy_model_server` for a self-hosted model on Modal (for example Qwen on vLLM) | `deploying-on-modal-for-engine-products`, `qwen-vllm-modal` | configuration |
-| **The store, provenance and tenancy** | "one store", "provenance on every record", "single tenant" | the product's own ArcadeDB; `open_workspace` (`create=False` for a keeper), `temporary_workspace` for trials; every record carries `span_id` + a confidence tag; a `Document` node per source | `using-the-rag-wright-engine` | installation, workspaces |
+| **The store, provenance and tenancy** | "one store", "provenance on every record", "single tenant" | the product's own ArcadeDB; `open_workspace` (`create=False` for a keeper), `temporary_workspace` for trials; every record carries `span_id` + a confidence tag; a `Document` node per source | `using-acumenwright` | installation, workspaces |
 
 **Classify every operation's mode (D / A / N) in the spec**, not later: it decides whether a model may be in its
 path (never in an unambiguous button click) and whether it needs the harness.

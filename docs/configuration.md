@@ -129,7 +129,7 @@ model.
 ## A self-hosted model server (Qwen on Modal)
 
 A product can deploy its own Qwen server on Modal from the engine (FP8 weights on one A100-80GB, 16K context) and use
-it as an ordinary model id. Setup: `uv add 'rag-wright[modal]'`, `uv run modal token new`, and a long random
+it as an ordinary model id. Setup: `uv add 'acumenwright[modal]'`, `uv run modal token new`, and a long random
 `VLLM_API_KEY` in `.env` (required: the endpoint is public, and deploy and calls refuse to run without it).
 
 ```python

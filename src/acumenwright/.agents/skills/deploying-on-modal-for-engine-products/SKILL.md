@@ -1,6 +1,6 @@
 ---
 name: deploying-on-modal-for-engine-products
-description: Deploy what a product on the RAG_Wright engine runs on Modal, with an optional GPU of your choice - a model server (an LLM on vLLM), a web app (a FastAPI backend and its built front end, with or without its stores in the same container), or a job that runs to completion and exits (training, bulk labelling, a backfill, an eval). The rules all three share - which Modal account a command reaches, the base image, installing dependencies where the container's interpreter looks, image layering, settings and secrets, Volume semantics, processes you start and stop, grounding the modal SDK, and guarding a deploy script with AST tests. Load before writing or changing any Modal deploy or run script, or when a deployed container cannot import its own code, cannot see files on its Volume, reaches the wrong account, or loses data when it scales down.
+description: Deploy what a product on the AcumenWright engine runs on Modal, with an optional GPU of your choice - a model server (an LLM on vLLM), a web app (a FastAPI backend and its built front end, with or without its stores in the same container), or a job that runs to completion and exits (training, bulk labelling, a backfill, an eval). The rules all three share - which Modal account a command reaches, the base image, installing dependencies where the container's interpreter looks, image layering, settings and secrets, Volume semantics, processes you start and stop, grounding the modal SDK, and guarding a deploy script with AST tests. Load before writing or changing any Modal deploy or run script, or when a deployed container cannot import its own code, cannot see files on its Volume, reaches the wrong account, or loses data when it scales down.
 ---
 
 # Deploying on Modal
@@ -98,7 +98,7 @@ refuses a relative source path that climbs above `/` in the image (`cannot norma
 directory`; measured on the web-app template). Each package is installed on its own, so the sources are not needed.
 
 **(any host) A path dependency in the lock travels too.** A product that installs the engine editable from a
-checkout (`source = { editable = "../RAG_Wright" }`) fails the build with `Distribution not found`. Either:
+checkout (`source = { editable = "../AcumenWright" }`) fails the build with `Distribution not found`. Either:
 
 | | when it is right |
 |---|---|

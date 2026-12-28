@@ -1,14 +1,16 @@
-# tasks.md: RAG_Wright live ledger
+# tasks.md: AcumenWright live ledger
 
 Where the work is now, what comes next, and what waits. Each workstream keeps its own plan and ledger under
 `docs/specs/<name>/`, and `plan.md` lists them all. Finished work is not listed here: see "Where the history is".
 
-## Now (2026-12-27)
+## Now (2026-12-28)
 
-- **Last approved:** KW-3, the packages renamed (2026-12-28).
-- **Next: KW-4, renaming the words**, on the branch `acumenwright`, in a worktree of its own
+- **Last approved:** KW-4, the words renamed (2026-12-28).
+- **Next: KW-5, the migration guide and a message for each product.** On the branch `acumenwright`, in a worktree of its own
   (`/Users/farhan/work/RAG_Wright-acumenwright`), because TexWright runs from the files in the main checkout.
 - Nothing has been renamed on `main`: the code, the package and the repository all still say RAG_Wright.
+- **Also done on that branch (2026-12-28):** the Google Cloud deployment recipe, GD-1 to GD-6
+  (`docs/specs/gcp-deployment/plan.md`), built early because the Google Cloud credits end on 2026-12-31.
 - **Last release:** 0.27.0 (2026-12-27).
 
 ## The active workstream: renaming the engine AcumenWright
@@ -22,7 +24,7 @@ Plan, with decisions D1 to D9 approved: `docs/specs/acumenwright-rename/plan.md`
 | KW-1 | Release `rag-wright` 0.27.0: finish `docs/specs/public-surface/migration-0.27.0.md`, run the tests, push when told to; the user merges the release | done 2026-12-27 |
 | KW-2 | Rename the code, the old import name kept (on a branch) | done 2026-12-27 |
 | KW-3 | Rename the packages; a last small `rag-wright` that installs the new one (same branch) | done 2026-12-28 |
-| KW-4 | Rename the words: README, docs, skills, `SPEC.md`, `CLAUDE.md` (same branch) | todo |
+| KW-4 | Rename the words: README, docs, skills, `SPEC.md`, `CLAUDE.md` (same branch) | done 2026-12-28 |
 | KW-5 | The migration guide, and a message for each product | todo |
 | KW-6 | Switch over: GitHub, PyPI, the products' two-line edit, release 0.28.0 | todo |
 | KW-7 | Article A1 rewritten under the new name | todo |

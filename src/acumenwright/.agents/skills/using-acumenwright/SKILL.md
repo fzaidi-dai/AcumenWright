@@ -1,7 +1,7 @@
 ---
-name: using-the-rag-wright-engine
+name: using-acumenwright
 description: >-
-  How a coding agent in a NEW product repo adopts the RAG_Wright engine: install it as a package, build the
+  How a coding agent in a NEW product repo adopts the AcumenWright engine: install it as a package, build the
   graphify grounding lanes over the installed engine, ground every engine API call before writing it, then follow
   the engine's domain-adaptation guide to configure the engine, author + ingest a domain .ttl pack, run entity
   resolution, register domain capabilities, and build the product seam. Use it at the start of a new-domain build
@@ -10,9 +10,9 @@ description: >-
   `acumenwright.harness` (your agent).
 ---
 
-# Using the RAG_Wright engine (consumer-side playbook)
+# Using the AcumenWright engine (consumer-side playbook)
 
-You are building a **product** in its own repo on top of the RAG_Wright **engine** package. The engine is
+You are building a **product** in its own repo on top of the AcumenWright **engine** package. The engine is
 open-core and domain-neutral; your product brings the domain. Hard rules:
 
 - **You own your capabilities.** The engine's catalog starts empty; your seam registers everything you invoke, at
@@ -65,11 +65,11 @@ open-core and domain-neutral; your product brings the domain. Hard rules:
 ## 1. Install
 
 ```sh
-uv add 'rag-wright>=0.21.0'              # released-product mode (PyPI); see below for local co-development
+uv add 'acumenwright>=0.21.0'              # released-product mode (PyPI); see below for local co-development
 ```
 
 Stand up the runtime prerequisites you provide: ArcadeDB (the store), a model provider (OpenRouter or self-hosted
-vLLM), and — only for NER — `uv add 'rag-wright[ner]'` + `uv run python -m spacy download en_core_web_sm`.
+vLLM), and — only for NER — `uv add 'acumenwright[ner]'` + `uv run python -m spacy download en_core_web_sm`.
 Read the engine's **installation** + **configuration** docs for the exact `.env` and `EngineConfig` fields.
 
 **ArcadeDB is your product's, all of it.** Run your own instance (installation, "Run your product's ArcadeDB"): its
@@ -79,7 +79,7 @@ to your own port, so an unset variable cannot reach another instance and appear 
 ArcadeDB client: every read and write goes through `acumenwright.api`.
 
 **Local co-development** (engine and product developed together on one machine): keep the floor and add an editable
-source so engine changes are picked up immediately: `[tool.uv.sources] rag-wright = { path = "<engine checkout>",
+source so engine changes are picked up immediately: `[tool.uv.sources] acumenwright = { path = "<engine checkout>",
 editable = true }`. Check against the published release with `uv sync --no-sources` (never with `--locked`; never
 commit the `uv.lock` it rewrites). Switch to the PyPI mode above once the product has CI, deploys or other developers.
 The product-starter playbook (section 5) has both modes.
@@ -145,7 +145,7 @@ proof the installed version has it.
 
 ## 3. Read the engine docs
 
-The engine's `docs/` are NOT shipped in the wheel — read them in the engine repo (a path dep → `../RAG_Wright/docs/`)
+The engine's `docs/` are NOT shipped in the wheel — read them in the engine repo (a path dep → `../AcumenWright/docs/`)
 or on GitHub. Start with **Concepts** and **Architecture**, then the **domain-adaptation guide**
 (`docs/domain-adaptation/README.md`) — the 9-step sequence this skill operationalizes — and its companions
 (ontology authoring, KG construction, entity resolution, authoring capabilities, classification & decision models),
@@ -212,7 +212,7 @@ prompts, skills, guardrails, checkpointer and its own decision points.
 
 **Using a self-hosted model (Qwen on Modal).** Deploy it from the engine and use its model id like any model:
 `server = await adeploy_model_server(ModelServerSpec(name="<app>", max_num_seqs=<concurrency target>))` (the locked
-setup of the `qwen-vllm-modal` skill; needs `rag-wright[modal]`, a Modal login and `VLLM_API_KEY` in `.env`), then
+setup of the `qwen-vllm-modal` skill; needs `acumenwright[modal]`, a Modal login and `VLLM_API_KEY` in `.env`), then
 `EngineConfig(models={"general": server.model_id, ...})`. Other processes reconnect with `amodel_server(spec)`;
 call `await_model_server(server, timeout_s=<startup budget>)` before traffic (cold start is minutes; the default
 waits 25 min); `stop_model_server(name)` stops billing. `amodel_server_status(spec)` looks without waking it, or keeping it
@@ -261,7 +261,7 @@ Domain experts own the gold; your UI lets them upload it, run it and compare run
 The engine releases in batches (release-please; the engine's `docs/releasing.md`), so you never chase every
 engine PR:
 
-- Depend on a floor (`rag-wright>=X.Y.Z`, never `==`); `uv.lock` holds the exact version. Dependabot (uv ecosystem)
+- Depend on a floor (`acumenwright>=X.Y.Z`, never `==`); `uv.lock` holds the exact version. Dependabot (uv ecosystem)
   opens a PR per new release; your CI — with a LIVE engine-seam test — gates it.
 - Found an engine bug, or need something the engine does not have? Write an **engine request** in your repo,
   `docs/engine-requests/YYYY-MM-DD-<slug>.md`: what you found, the evidence (a reproduction, a measurement, the
@@ -274,7 +274,7 @@ engine PR:
   `acumenwright.harness`) and a test that compares them: a change to the
   surface you build on is then named the day it arrives, and any other engine change needs nothing from you.
 - Need that fix before the next release? Temporarily pin
-  `[tool.uv.sources] rag-wright = { git = "https://github.com/fzaidi-dai/RAG_Wright", rev = "<merged-sha>" }` and
+  `[tool.uv.sources] acumenwright = { git = "https://github.com/fzaidi-dai/AcumenWright", rev = "<merged-sha>" }` and
   `uv lock`; drop the override when the release containing it arrives.
 
 ## Engine skills to use

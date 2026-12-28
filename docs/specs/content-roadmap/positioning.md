@@ -165,8 +165,8 @@ architecture, and weight-space programming.
 | **Any model**: through OpenRouter by default, or on your own server | ADR-0100, 0130 |
 | **Seen as it runs, and kept afterwards**: Langfuse for the live view, a lasting record for later, known secrets taken out of both | ADR-0113, 0169 |
 | **Tested against your experts' answers**, with evals that keep errors apart from wrong answers | `docs/evals.md` |
-| **From a laptop to the cloud**: one machine to start, with recipes for running on Modal | ADR-0149 |
-| **Made for coding agents**: 16 skills ship inside the package, with a path from an idea to a deployed product | ADR-0134, `docs/domain-adaptation/README.md` |
+| **From a laptop to the cloud**: one machine to start, with recipes for running on Modal and on Google Cloud | ADR-0149, 0173 |
+| **Made for coding agents**: 17 skills ship inside the package, with a path from an idea to a deployed product | ADR-0134, `docs/domain-adaptation/README.md` |
 
 ## 7. What we may say, and what we may not
 

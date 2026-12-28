@@ -17,7 +17,7 @@ _PACKAGED = _ROOT / "src" / "acumenwright" / ".agents" / "skills"
 _LINKED = _ROOT / ".claude" / "skills"
 
 SHIPPED = (
-    "using-the-rag-wright-engine",
+    "using-acumenwright",
     "authoring-a-capability",
     "building-an-agent-harness",
     "building-a-product-backend",

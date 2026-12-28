@@ -17,7 +17,7 @@ The method is spec-driven: spec, plan, tasks, then one task at a time, each behi
 task the loop is the same in every phase:
 
 1. Name the task, its requirement and acceptance criterion.
-2. Ground every engine or library call (`library-grounding`, the `using-the-rag-wright-engine` skill's grounding
+2. Ground every engine or library call (`library-grounding`, the `using-acumenwright` skill's grounding
    lanes) before writing it.
 3. Define the contract, then write the failing test (`test-driven-development`); for a capability, its eval first
    (`creating-evals`).
@@ -60,7 +60,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 |---|---|
 | Goal | A product repo that builds on the engine and cannot drift from it |
 | Produces | The uv project with the engine dependency, its own ArcadeDB, the grounding lanes, the linked skills, the guard tests, the engine seam registering capabilities at startup |
-| Skills | `using-the-rag-wright-engine` |
+| Skills | `using-acumenwright` |
 | Docs | [Product starter](../templates/product-starter/README.md) (`CLAUDE.md`, the playbook), [Installation](../installation.md) |
 | Gate | The guard tests pass; `open_workspace` opens on the product's own store |
 
@@ -170,7 +170,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 |---|---|
 | Goal | The spec's success criteria met end to end, and the product current with each engine release |
 | Produces | The success-criteria evals and their findings; each engine release adopted deliberately |
-| Skills | `creating-evals`, `using-the-rag-wright-engine` |
+| Skills | `creating-evals`, `using-acumenwright` |
 | Docs | [Releasing](../releasing.md), the starter playbook's dependency modes |
 | Gate | The success evals pass; after each engine upgrade, the surface guard and the live seam tests pass |
 

@@ -58,7 +58,7 @@ reasoning-off structured pick (bulk closed-vocab labeling) has no `@<name>` vari
 or keeping it awake (`deployed`, `running` (a container bills), `weights_cached`; `healthy` is `None` for a running
 server unless `check_health=True`, which is a request that restarts its idle window); `astop_model_server(name)` is the async stop.
 The API key comes from the variable `ModelServerSpec.api_key_env` names (default `VLLM_API_KEY`); there is no default
-key, so set a real one. Needs `rag-wright[modal]` and a Modal login. One app per server name: different names give
+key, so set a real one. Needs `acumenwright[modal]` and a Modal login. One app per server name: different names give
 different servers (and URLs), for example one per tenant.
 
 **The engine developer's route: the raw deploy (this succeeded):**

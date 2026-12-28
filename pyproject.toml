@@ -1,7 +1,7 @@
 [project]
 name = "acumenwright"
 version = "0.27.0"
-description = "A domain-retargetable, open-core engine for hybrid retrieval + knowledge-graph RAG: parsing, chunking, embedding, hybrid search, reranking, graph extraction, entity resolution, ontology-driven knowledge, and a capability runtime."
+description = "An open-source engine for building AI-native products that know your field: knowledge from your documents, answers with their sources, an agent harness, and connection through ARD and MCP."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"

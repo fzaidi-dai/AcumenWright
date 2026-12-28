@@ -65,10 +65,10 @@ To force a specific version, add a commit with the footer `Release-As: X.Y.Z`.
 
 ## How products consume a release
 
-Products depend on `rag-wright>=<floor>` with the exact version pinned by their `uv.lock`. Dependabot (uv
+Products depend on `acumenwright>=<floor>` with the exact version pinned by their `uv.lock`. Dependabot (uv
 ecosystem) in the product repo opens a PR bumping the lock when a new release appears on PyPI; the product's CI,
 including its live engine-seam tests, gates the merge. To use an engine fix **before** it is released, a product
 temporarily points `[tool.uv.sources]` at the merged commit
-(`rag-wright = { git = "https://github.com/fzaidi-dai/RAG_Wright", rev = "<sha>" }`) and removes the override once
+(`acumenwright = { git = "https://github.com/fzaidi-dai/AcumenWright", rev = "<sha>" }`) and removes the override once
 the release lands. The product-starter templates (`docs/templates/product-starter/`) ship this setup. The engine
 never knows about its consumers (Product → Engine, one way).

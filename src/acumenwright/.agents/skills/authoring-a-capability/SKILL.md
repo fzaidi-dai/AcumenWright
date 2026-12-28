@@ -1,7 +1,7 @@
 ---
 name: authoring-a-capability
 description: >-
-  How to author a new capability on RAG_Wright, in your product's own pack or in the engine, of any kind
+  How to author a new capability on AcumenWright, in your product's own pack or in the engine, of any kind
   (subgraph, function, model, agent_skill, mcp_tool), so it is registered, ARD-discoverable, and invokable by name
   through the engine API. Use it whenever a product (or the engine) adds a capability: it gives the shared registration + ARD + invocation
   contract (the four surfaces + the definition of done), the per-kind implementation specifics, and the

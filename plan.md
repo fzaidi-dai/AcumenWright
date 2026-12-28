@@ -1,4 +1,4 @@
-# plan.md: how RAG_Wright's work is planned
+# plan.md: how AcumenWright's work is planned
 
 The original phased build plan (Phase 0 to 5, July 2026) is complete or retired, and is archived at
 `docs/archive/misc/plan-v0.1.md`. Work now runs as workstreams: each has its own plan and ledger under
