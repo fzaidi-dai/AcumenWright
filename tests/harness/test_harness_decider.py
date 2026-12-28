@@ -10,8 +10,8 @@ import asyncio
 
 import pytest
 
-from rag_wright.harness.decider import Decider, Routed
-from rag_wright.harness.decisions import DecisionLedger
+from acumenwright.harness.decider import Decider, Routed
+from acumenwright.harness.decisions import DecisionLedger
 
 
 class FakeDecisionModel:
@@ -37,11 +37,11 @@ def _routes_to(choice: str, p: float):
 @pytest.fixture
 def registered(monkeypatch: pytest.MonkeyPatch):
     """Patch the capability layer; `jev_decision` registered unless a test says otherwise."""
-    import rag_wright.api
+    import acumenwright.api
 
     def install(fake: FakeDecisionModel, *, catalog: tuple[str, ...] = ("jev_decision",)) -> FakeDecisionModel:
-        monkeypatch.setattr(rag_wright.api, "ainvoke_model", fake)
-        monkeypatch.setattr(rag_wright.api, "capability_index", lambda: {slug: {} for slug in catalog})
+        monkeypatch.setattr(acumenwright.api, "ainvoke_model", fake)
+        monkeypatch.setattr(acumenwright.api, "capability_index", lambda: {slug: {} for slug in catalog})
         return fake
     return install
 
@@ -89,11 +89,11 @@ def test_A_QUESTION_ASKED_AGAIN_IN_A_RUN_IS_ANSWERED_FROM_THE_RUN_AND_NOT_ACROSS
 def test_THE_DECIDER_REGISTERS_THE_ENGINES_DECISION_MODEL_ITSELF(registered, monkeypatch) -> None:
     """The decision model is the harness's own: a product registers nothing, and the call still goes through the
     capability layer by name."""
-    import rag_wright.api
+    import acumenwright.api
 
     fake = registered(FakeDecisionModel(_routes_to("delegate", 0.7)), catalog=())
     added: list[str] = []
-    monkeypatch.setattr(rag_wright.api, "register_capability", lambda manifest: added.append(manifest.slug))
+    monkeypatch.setattr(acumenwright.api, "register_capability", lambda manifest: added.append(manifest.slug))
 
     assert asyncio.run(Decider().choose("run-1", "x", "Do what?", OPTIONS)) == Routed("delegate", 0.7)
     assert added == ["jev_decision"]
@@ -104,7 +104,7 @@ def test_A_FAILED_CALL_IS_UNAVAILABLE_THE_RUN_STOPS_ASKING_AND_THE_PROCESS_WARNS
                                                                                       monkeypatch) -> None:
     """No credentials is the usual failure: each run finds out with one call that never reaches the network, and
     the deployment is told once rather than on every run."""
-    import rag_wright.harness.decider as decider_module
+    import acumenwright.harness.decider as decider_module
 
     monkeypatch.setattr(decider_module, "_warned", False)
     fake = registered(FakeDecisionModel(fails=True))
@@ -150,7 +150,7 @@ def test_LIVE_ONE_CALL_PER_QUESTION_SHAPE() -> None:
     """Two real decision-model calls (about $0.00004)."""
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
+    from acumenwright.api import engine_capabilities, register_capability
 
     load_dotenv()
     register_capability(next(m for m in engine_capabilities() if m.slug == "jev_decision"))
@@ -191,7 +191,7 @@ def test_A_RUN_ASKS_THE_MODEL_THAT_ANSWERED_IT_FIRST(registered) -> None:
 def test_EVERY_TIERS_DECIDER_IN_A_RUN_ASKS_THE_MODEL_THAT_ANSWERED_IT(registered) -> None:
     """**Measured live (PS-89)**: the chat-manager's router and the orchestrator's each tried the down model once, for
     each has its own decider. They share the run's ledger, which says what answered, and when nothing could."""
-    from rag_wright.harness.decisions import WhatTheRunDecided
+    from acumenwright.harness.decisions import WhatTheRunDecided
 
     fake = registered(FakeDecisionModel(_routes_to("delegate", 0.8)))
     answered = fake.__call__
@@ -209,7 +209,7 @@ def test_EVERY_TIERS_DECIDER_IN_A_RUN_ASKS_THE_MODEL_THAT_ANSWERED_IT(registered
 
 
 def test_A_RUN_WHOSE_DECISION_MODELS_ARE_ALL_DOWN_IS_NOT_ASKED_AGAIN_BY_ANOTHER_TIER(registered) -> None:
-    from rag_wright.harness.decisions import WhatTheRunDecided
+    from acumenwright.harness.decisions import WhatTheRunDecided
 
     fake = registered(FakeDecisionModel(fails=True))
     ledger = WhatTheRunDecided()
@@ -222,7 +222,7 @@ def test_A_RUN_WHOSE_DECISION_MODELS_ARE_ALL_DOWN_IS_NOT_ASKED_AGAIN_BY_ANOTHER_
 
 def test_AN_UNUSABLE_ANSWER_DOES_NOT_SAY_THE_DECISION_MODEL_IS_DOWN(registered) -> None:
     """A choice outside the options is no route for this decider, but the model answered: another tier still asks."""
-    from rag_wright.harness.decisions import WhatTheRunDecided
+    from acumenwright.harness.decisions import WhatTheRunDecided
 
     registered(FakeDecisionModel(_routes_to("not_an_option", 0.9)))
     ledger = WhatTheRunDecided()

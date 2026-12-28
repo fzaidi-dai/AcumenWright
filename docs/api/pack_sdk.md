@@ -1,6 +1,6 @@
-# Pack SDK reference — `rag_wright.pack_sdk`
+# Pack SDK reference — `acumenwright.pack_sdk`
 
-> **Generated** from the live `rag_wright.pack_sdk.__all__` by `scripts/build_api_docs.py` — do not edit by hand. The pack-author tier: what a domain pack's code needs beyond `rag_wright.api` (a pack imports only these two), with the same compatibility promise. See the module docstring for what belongs here.
+> **Generated** from the live `acumenwright.pack_sdk.__all__` by `scripts/build_api_docs.py` — do not edit by hand. The pack-author tier: what a domain pack's code needs beyond `acumenwright.api` (a pack imports only these two), with the same compatibility promise. See the module docstring for what belongs here.
 
 ## Types
 
@@ -24,19 +24,19 @@ The confidence a graph-derived fact carries (FR-S.4). A closed set, no other val
 
 Members: `EXTRACTED` (`'EXTRACTED'`), `INFERRED` (`'INFERRED'`), `AMBIGUOUS` (`'AMBIGUOUS'`)
 
-### `GraphFact(*, provenance: rag_wright.contracts.provenance.Provenance, confidence: rag_wright.contracts.provenance.ConfidenceTag) -> None`
+### `GraphFact(*, provenance: acumenwright.contracts.provenance.Provenance, confidence: acumenwright.contracts.provenance.ConfidenceTag) -> None`
 
 The base for a graph-derived fact: it carries provenance and a confidence tag (FR-S.4).
 
 Graph nodes and edges (FR-I.4) carry the originating `chunk_id` (through `provenance`) and a `confidence` tag. Graph extraction (T5) and graph storage (T24) extend this base with their own ontology-conforming fields.
 
-### `Provenance(*, source_doc_id: str, chunk_id: rag_wright.contracts.identifiers.ChunkId) -> None`
+### `Provenance(*, source_doc_id: str, chunk_id: acumenwright.contracts.identifiers.ChunkId) -> None`
 
 The source document and chunk a stored text unit came from (FR-S.4).
 
 The `chunk_id` (FR-S.2) already carries its source-document identifier; `source_doc_id` is kept as an explicit, denormalized field so a citation is self-describing, so records can be filtered and indexed by source document at the store level (metadata filters, FR-Q.1), and so downstream code never has to parse `chunk_id` to recover the document. The redundancy is safe only because the two fields cannot disagree: the `_source_matches_chunk` validator runs on every construction and deserialization path (raw constructor, `model_validate`, `model_validate_json`), and `Provenance.of(chunk_id)` derives `source_doc_id` from the chunk so callers cannot create an inconsistent one. Store deserialization must therefore use a validating path (`model_validate` / `model_validate_json`), not `model_construct`, which bypasses all validation.
 
-### `EntityMention(*, text: str, entity_type: str, confidence: rag_wright.contracts.provenance.ConfidenceTag) -> None`
+### `EntityMention(*, text: str, entity_type: str, confidence: acumenwright.contracts.provenance.ConfidenceTag) -> None`
 
 A pre-resolution entity mention: a surface form, its ontology type, and a confidence tag.
 
@@ -46,19 +46,19 @@ A mention IS an ontology-conforming graph fact (FR-S.4): it is read from the tex
 
 `text` here is the *same notion* as a `RelationshipFact`'s `source_ref` / `target_ref`: both are pre-resolution entity surface forms. Standalone mentions and relationship endpoints are two channels for the same entities, so entity resolution (T24) must resolve them as one mention stream; an entity appearing as both must resolve to a single node, not a duplicate.
 
-### `ExtractionResult(*, chunk_id: rag_wright.contracts.identifiers.ChunkId, entity_mentions: list[rag_wright.contracts.extraction.EntityMention] = [], relationship_facts: list[rag_wright.contracts.graph.RelationshipFact] = []) -> None`
+### `ExtractionResult(*, chunk_id: acumenwright.contracts.identifiers.ChunkId, entity_mentions: list[acumenwright.contracts.extraction.EntityMention] = [], relationship_facts: list[acumenwright.contracts.graph.RelationshipFact] = []) -> None`
 
 What one extractor produces for one chunk: ontology-conforming facts plus typed mentions.
 
 Every fact is anchored to `chunk_id`: its provenance must point at this chunk, so the extraction result carries the originating `chunk_id` end to end (FR-I.4). Facts already conform to the ontology (their type fields are the T4 enums), so a non-ontology fact cannot be built at all.
 
-### `EntityNode(*, entity_id: rag_wright.contracts.identifiers.EntityId, entity_type: str, name: str) -> None`
+### `EntityNode(*, entity_id: acumenwright.contracts.identifiers.EntityId, entity_type: str, name: str) -> None`
 
 A canonical entity node in the graph skeleton (SPEC.md section 8): identifier, name, type.
 
 No facts and no confidence: entity nodes are canonical (resolved against the registry, FR-C.7), not extracted facts. `entity_type` is an OPAQUE string the domain names (ADR-0066/0117) -- the engine does not constrain the taxonomy (e.g. "Organization"/"Person"); each domain names its own.
 
-### `RelationshipFact(*, provenance: rag_wright.contracts.provenance.Provenance, confidence: rag_wright.contracts.provenance.ConfidenceTag, source_ref: str, relationship_type: str, target_ref: str) -> None`
+### `RelationshipFact(*, provenance: acumenwright.contracts.provenance.Provenance, confidence: acumenwright.contracts.provenance.ConfidenceTag, source_ref: str, relationship_type: str, target_ref: str) -> None`
 
 A directed entity-to-entity relationship extracted from a chunk (extends `GraphFact`: provenance + confidence).
 
@@ -76,7 +76,7 @@ A logical model call exceeded the total wall-clock deadline (`model_deadline_s()
 
 A retryable extraction blip. Custom (not in LangGraph's default no-retry list) -> DEFAULT_RETRY retries. (Generic: any extraction node raises it.)
 
-### `ResolutionResult(*, entities: list[rag_wright.capabilities.entity_resolution.ResolvedEntity], relationships: list[rag_wright.capabilities.entity_resolution.ResolvedRelationship]) -> None`
+### `ResolutionResult(*, entities: list[acumenwright.capabilities.entity_resolution.ResolvedEntity], relationships: list[acumenwright.capabilities.entity_resolution.ResolvedRelationship]) -> None`
 
 The capability's output: resolved entities and relationships (self-loops removed).
 
@@ -100,7 +100,7 @@ _(no docstring)_
 
 The canonical `entity_id` for a known surface form, or `None` (closed-world).
 
-### `RegistryRecord(*, entity_id: rag_wright.contracts.identifiers.EntityId, canonical_name: str, ticker: Optional[str] = None, aliases: list[str] = []) -> None`
+### `RegistryRecord(*, entity_id: acumenwright.contracts.identifiers.EntityId, canonical_name: str, ticker: Optional[str] = None, aliases: list[str] = []) -> None`
 
 One registered entity: its canonical id, conformed name, an optional short identifier (`ticker`: a stock ticker, or any domain's code or symbol; indexed like an alias, ADR-0154), and known aliases.
 
@@ -112,7 +112,7 @@ Writes a document's resolved graph to the store, content-hash gated (FR-I.5). A 
 
 Write the document's nodes/edges (one transaction), unless an unchanged run already did.
 
-### `GraphAnswer(*, start_entity_id: str, relationship_type: str, evidence: list[rag_wright.capabilities.graph_query.GraphEvidence]) -> None`
+### `GraphAnswer(*, start_entity_id: str, relationship_type: str, evidence: list[acumenwright.capabilities.graph_query.GraphEvidence]) -> None`
 
 The graph query capability's output: candidate answers as evidence for fusion (FR-C.5, FR-Q.3).
 
@@ -126,7 +126,7 @@ THREAD-SAFE (engine issue 0016): a shared reranker is guarded by an instance loc
 
 _(no docstring)_
 
-### `SourceDocument(*, source_doc_id: str, text: str, metadata: dict = {}, parsed: Optional[rag_wright.capabilities.parsing.ParsedDocument] = None, ocr_unreadable_pages: list[int] = [], skipped_hidden_sheets: list[str] = [], embedded: list[rag_wright.capabilities.document_parse.EmbeddedChild] = [], embedded_skipped: list[str] = []) -> None`
+### `SourceDocument(*, source_doc_id: str, text: str, metadata: dict = {}, parsed: Optional[acumenwright.capabilities.parsing.ParsedDocument] = None, ocr_unreadable_pages: list[int] = [], skipped_hidden_sheets: list[str] = [], embedded: list[acumenwright.capabilities.document_parse.EmbeddedChild] = [], embedded_skipped: list[str] = []) -> None`
 
 One document to ingest: its canonical `source_doc_id` (HYG-1), its already-parsed text, and optional per-corpus metadata (e.g. annotations or pre-segmented spans a corpus ships with) the stages may consult.
 

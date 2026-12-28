@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from rag_wright.api import GoldItem, GoldSet, score_relational, score_retrieval
+from acumenwright.api import GoldItem, GoldSet, score_relational, score_retrieval
 
 
 def _gold(pairs, **meta) -> GoldSet:

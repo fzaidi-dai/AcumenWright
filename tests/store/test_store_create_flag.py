@@ -8,7 +8,7 @@ import logging
 
 import pytest
 
-from rag_wright.store import arcadedb as adb
+from acumenwright.store import arcadedb as adb
 
 
 class _FakeDao:
@@ -81,7 +81,7 @@ def test_from_env_and_open_workspace_pass_create_through(monkeypatch):
         monkeypatch.setenv(k, v)
     with pytest.raises(LookupError):
         adb.ArcadeDBStore.from_env(database="nope", create=False)
-    from rag_wright.api import EngineConfig, StoreConfig, open_workspace
+    from acumenwright.api import EngineConfig, StoreConfig, open_workspace
 
     config = EngineConfig(store=StoreConfig(host="localhost", port="2480", user="root", password="pw"))
     with pytest.raises(LookupError, match="'nope_ws' does not exist"):

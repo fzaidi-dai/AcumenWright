@@ -3,7 +3,7 @@
 `contract_id` -> `document_id`, `function` -> `primary_tag`, `functions` -> `tags` (values copied, old fields removed,
 old properties dropped). The legacy `parent_okf_path` locator is left in place. Idempotent: re-running on a migrated
 database moves nothing. After ING-8d, `ArcadeDBStore.ensure_schema` refuses an unmigrated database.
-A thin command over the public call `rag_wright.api.migrate_span_fields` (PS-35), which a product uses.
+A thin command over the public call `acumenwright.api.migrate_span_fields` (PS-35), which a product uses.
 
 Usage: uv run python -u scripts/migrate_span_fields.py <database> [--batch 5000]
 """
@@ -14,7 +14,7 @@ import time
 
 from dotenv import load_dotenv
 
-from rag_wright.api import EngineConfig, StoreConfig, migrate_span_fields
+from acumenwright.api import EngineConfig, StoreConfig, migrate_span_fields
 
 
 def main() -> None:

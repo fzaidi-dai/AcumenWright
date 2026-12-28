@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from rag_wright.harness.accounting import accounted_run
+from acumenwright.harness.accounting import accounted_run
 
 
 def settings() -> SimpleNamespace:

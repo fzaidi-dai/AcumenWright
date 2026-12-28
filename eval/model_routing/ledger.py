@@ -16,7 +16,7 @@ import openai
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import get_buffer_string
 
-from rag_wright.api import profile_for
+from acumenwright.api import profile_for
 
 #: Characters per token, low on purpose: a hold must not be smaller than the call.
 CHARS_PER_TOKEN = 2.5

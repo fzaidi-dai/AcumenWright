@@ -10,7 +10,7 @@ import types
 
 import pytest
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     ModelRole,
     ModelServerSpec,
@@ -20,10 +20,10 @@ from rag_wright.api import (
     stop_model_server,
     use_workspace_models,
 )
-from rag_wright.api.workspace import WorkspaceHandle
-from rag_wright.models import model_servers as ms
-from rag_wright.models.profiles import PROFILES, model_for
-from rag_wright.models.seam import resolve_connection
+from acumenwright.api.workspace import WorkspaceHandle
+from acumenwright.models import model_servers as ms
+from acumenwright.models.profiles import PROFILES, model_for
+from acumenwright.models.seam import resolve_connection
 
 URL = "https://acme--acme-qwen-serve.modal.run"
 
@@ -149,7 +149,7 @@ def test_stop_stops_the_modal_app(modal_fake):
 
 
 def test_a_profile_with_an_explicit_endpoint_needs_no_environment(monkeypatch):
-    from rag_wright.models.profiles import ModelProfile, register_model_profile
+    from acumenwright.models.profiles import ModelProfile, register_model_profile
 
     monkeypatch.delenv("VLLM_BASE_URL", raising=False)
     monkeypatch.setenv("VLLM_API_KEY", "vk")
@@ -201,7 +201,7 @@ async def test_reconnecting_to_an_undeployed_server_says_what_to_do(monkeypatch)
     import modal
     from modal.exception import NotFoundError
 
-    from rag_wright.api import ModelServerNotDeployed
+    from acumenwright.api import ModelServerNotDeployed
 
     class WebUrl:
         async def aio(self):
@@ -241,7 +241,7 @@ def volume_fake(monkeypatch):
 
 
 async def test_status_reports_deployed_running_healthy_and_cached(modal_fake, volume_fake):
-    from rag_wright.api import amodel_server_status
+    from acumenwright.api import amodel_server_status
 
     spec = ModelServerSpec(name="acme-qwen", max_num_seqs=32, api_key_env="ACME_VLLM_KEY")
     first, second = (await amodel_server_status(spec, check_health=True),
@@ -253,7 +253,7 @@ async def test_status_reports_deployed_running_healthy_and_cached(modal_fake, vo
 
 async def test_status_never_wakes_a_scaled_down_server(modal_fake, volume_fake):
     """A request to a scaled-to-zero server would start a cold start (and bill the GPU), so /health is not asked."""
-    from rag_wright.api import amodel_server_status
+    from acumenwright.api import amodel_server_status
 
     modal_fake["runners"] = 0
     status = await amodel_server_status(ModelServerSpec(name="acme-qwen", max_num_seqs=32, api_key_env="ACME_VLLM_KEY"))
@@ -262,7 +262,7 @@ async def test_status_never_wakes_a_scaled_down_server(modal_fake, volume_fake):
 
 
 async def test_status_of_an_undeployed_server_with_other_weights_cached(modal_fake, volume_fake, monkeypatch):
-    from rag_wright.api import amodel_server_status
+    from acumenwright.api import amodel_server_status
 
     async def not_deployed(name):
         raise ms.ModelServerNotDeployed(name)
@@ -274,7 +274,7 @@ async def test_status_of_an_undeployed_server_with_other_weights_cached(modal_fa
 
 
 async def test_astop_stops_the_modal_app(modal_fake):
-    from rag_wright.api import astop_model_server
+    from acumenwright.api import astop_model_server
 
     await astop_model_server("acme-qwen")
     assert modal_fake["cli"][0][0] == ["app", "stop", "acme-qwen", "--yes"]
@@ -359,7 +359,7 @@ def test_the_default_spec_registers_the_same_model_id_and_settings_as_before(mod
 
 
 async def test_a_server_of_another_model_is_called_with_that_models_profile(modal_fake):
-    from rag_wright.models.profiles import ModelProfile, register_model_profile
+    from acumenwright.models.profiles import ModelProfile, register_model_profile
 
     register_model_profile(ModelProfile(model_id="acme-small-vllm", backend="vllm", served_model_id="acme/small",
                                         structured_method="json_schema",
@@ -433,7 +433,7 @@ async def test_status_by_default_never_sends_the_server_a_request(modal_fake, vo
     """MD-7, found live: `/health` is a request, and each one restarts the server's idle window, so a status poll
     every minute kept an idle L4 up (and billing) past 1,100 s against its 600 s window. By default status reads only
     Modal's records; `check_health=True` asks once."""
-    from rag_wright.api import amodel_server_status
+    from acumenwright.api import amodel_server_status
 
     spec = ModelServerSpec(name="acme-qwen", max_num_seqs=32, api_key_env="ACME_VLLM_KEY")
     for _ in range(3):

@@ -49,7 +49,7 @@ def _squash(text: str) -> str:
 async def main() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import ainvoke_model, engine_capabilities, register_capability
+    from acumenwright.api import ainvoke_model, engine_capabilities, register_capability
 
     load_dotenv(ROOT / ".env")
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))
@@ -92,7 +92,7 @@ async def main() -> None:
 
     yes = await asyncio.gather(*(ask(term, index) for term, index, _ in asked))
 
-    from rag_wright.evals.ontology import build_ontology_gold, normalise
+    from acumenwright.evals.ontology import build_ontology_gold, normalise
 
     prose = [json.dumps({k: v for k, v in n.items() if k != "classification-cpv"}) for n in notices()]
     lexical = build_ontology_gold(g, prose, hold_out=0.0)

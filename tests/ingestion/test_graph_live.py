@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     IngestionTuning,
     IngestSource,
@@ -60,7 +60,7 @@ def test_a_live_ingest_that_crashed_resumes_and_lands_what_a_clean_run_lands(tmp
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
-    monkeypatch.setattr("rag_wright.capabilities.parsing._vlm_available", lambda: False)
+    monkeypatch.setattr("acumenwright.capabilities.parsing._vlm_available", lambda: False)
     config = EngineConfig(store=StoreConfig.from_env())
     one_at_a_time = IngestionTuning(document_concurrency=1)
 

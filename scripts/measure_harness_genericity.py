@@ -8,13 +8,13 @@ independent ad-hoc measurements of a fuzzy definition is how all of that happene
 
 So: one script, run from either repo, over any package.
 
-    uv run python scripts/measure_harness_genericity.py [--package src/rag_wright/harness]
+    uv run python scripts/measure_harness_genericity.py [--package src/acumenwright/harness]
 
 **In the engine (PS-32)** a "product import" is any import of a product package (`rulewright.*`) or of an engine
-module other than the harness itself and its one door, `rag_wright.api`; the import contracts in `pyproject.toml`
+module other than the harness itself and its one door, `acumenwright.api`; the import contracts in `pyproject.toml`
 enforce the same boundary. The engine carries no domain package (ADR-0150).
 
-**Axis 3 is the one the ENGINE runs** over `rag_wright.harness` in its own suite from adoption onward. It
+**Axis 3 is the one the ENGINE runs** over `acumenwright.harness` in its own suite from adoption onward. It
 is the axis both of our earlier tests were blind to: a module can name no domain word and import nothing
 from the product and still carry our deployment choice, a vendor's name, or our tenancy shape. Their review
 caught it; neither of our measurements could.
@@ -113,9 +113,9 @@ def _product_imports(tree: ast.AST, own_package: str) -> set[str]:
         elif isinstance(node, ast.ImportFrom) and node.module:
             names = [node.module]
         for name in names:
-            if name.startswith(own_package) or name == "rag_wright" or name.startswith("rag_wright.api"):
+            if name.startswith(own_package) or name == "acumenwright" or name.startswith("acumenwright.api"):
                 continue
-            if name.startswith(("rulewright.", "rag_wright.")):
+            if name.startswith(("rulewright.", "acumenwright.")):
                 hits.add(name)
     return hits
 
@@ -201,7 +201,7 @@ def report(result: dict) -> None:
 
 def main() -> int:
     arg = next((a for i, a in enumerate(sys.argv) if sys.argv[i - 1] == "--package"), None)
-    package = pathlib.Path(arg or "src/rag_wright/harness")
+    package = pathlib.Path(arg or "src/acumenwright/harness")
     if not package.is_dir():
         print(f"no such package: {package}", file=sys.stderr)
         return 2

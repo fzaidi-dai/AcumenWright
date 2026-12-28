@@ -5,11 +5,11 @@ Hermetic: the in-memory store of the OD-14 tests and the flagger tests' fake pro
 
 from __future__ import annotations
 
-from rag_wright.api import ainvoke_subgraph, engine_capabilities
-from rag_wright.contracts.ontology_derivation import ReviewDecision
-from rag_wright.ontology.coverage import question_coverage
-from rag_wright.ontology.flags import set_flag_status, term_flags
-from rag_wright.ontology.update import update_term
+from acumenwright.api import ainvoke_subgraph, engine_capabilities
+from acumenwright.contracts.ontology_derivation import ReviewDecision
+from acumenwright.ontology.coverage import question_coverage
+from acumenwright.ontology.flags import set_flag_status, term_flags
+from acumenwright.ontology.update import update_term
 from tests.ontology_derivation.test_flags import _decide, _judge, _structured
 from tests.ontology_derivation.test_update import NS, SITE, SPANS, _seed, _Ws
 

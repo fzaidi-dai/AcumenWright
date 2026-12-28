@@ -7,7 +7,7 @@ from __future__ import annotations
 import pytest
 from langchain_core.runnables import RunnableLambda
 
-from rag_wright.models import seam
+from acumenwright.models import seam
 
 
 def test_transient_is_retried_up_to_the_bounded_attempt_count(monkeypatch):

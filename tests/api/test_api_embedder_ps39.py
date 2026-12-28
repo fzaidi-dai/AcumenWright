@@ -1,12 +1,12 @@
-"""PS-39: a product's seam embeds queries through `rag_wright.api` alone (it may not import `rag_wright.pack_sdk`):
+"""PS-39: a product's seam embeds queries through `acumenwright.api` alone (it may not import `acumenwright.pack_sdk`):
 the read-only `WorkspaceHandle.embedder`, and `query_embedder()` for code that holds no workspace."""
 import pytest
 
-from rag_wright import api, pack_sdk
+from acumenwright import api, pack_sdk
 
 
 def _handle(monkeypatch, sentinel):
-    from rag_wright.api import workspace as w
+    from acumenwright.api import workspace as w
     monkeypatch.setattr(w, "_build_embedder", lambda cfg: sentinel)
     config = api.EngineConfig(store=api.StoreConfig(host="h", port="1", user="u", password="p"))
     return w.WorkspaceHandle(store=object(), config=config, corpus="c")
@@ -38,7 +38,7 @@ def test_concurrent_first_use_builds_one_embedder(monkeypatch):
     import threading
     import time
 
-    from rag_wright.api import workspace as w
+    from acumenwright.api import workspace as w
 
     builds = []
 

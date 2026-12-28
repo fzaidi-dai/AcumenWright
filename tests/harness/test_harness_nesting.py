@@ -19,14 +19,14 @@ from langchain_core.messages import AIMessage
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel
 
-from rag_wright.api import MAX_AGENT_DEPTH, AgentLimits, AgentTurn, ainvoke_agent
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.harness import (NESTED_AGENT, AgentCapability, AgentDoor, RunBudget, WhatTheRunSpent, agent_tool,
+from acumenwright.api import MAX_AGENT_DEPTH, AgentLimits, AgentTurn, ainvoke_agent
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.harness import (NESTED_AGENT, AgentCapability, AgentDoor, RunBudget, WhatTheRunSpent, agent_tool,
                                 build_chat_agent, start_run, thread_for, worker_spec)
-from rag_wright.harness.budget import SpendTheRunBudget
-from rag_wright.harness.nesting import running_within
-from rag_wright.pack_sdk import AgentBoundary
+from acumenwright.harness.budget import SpendTheRunBudget
+from acumenwright.harness.nesting import running_within
+from acumenwright.pack_sdk import AgentBoundary
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import recording
 
@@ -327,7 +327,7 @@ def test_A_CALL_THREE_LEVELS_DOWN_IS_EVERY_CALLERS_AND_A_FAILED_ONE_NOBODYS() ->
 
 def test_AN_AGENT_TWO_MEMBERS_SHARE_IS_CHARGED_TO_THE_ONE_THAT_USED_IT() -> None:
     """The members of a pattern share the worker's tools. Bound to a share in place, the last member built had it."""
-    from rag_wright.harness import Route
+    from acumenwright.harness import Route
 
     def planner(context: Any, resources: Any, ledger: Any = None) -> dict:
         return worker_spec("season_planner", "Plans a season's swatches.", "You plan.",

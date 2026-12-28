@@ -1,9 +1,9 @@
 """PS-1 (G17): `ModelRole` is public. The public API needs it (`WorkspaceHandle.model_id(role)`, `EngineConfig.models`
-keyed by its values), so a product names a role through `rag_wright.api`, never `rag_wright.models.profiles`."""
+keyed by its values), so a product names a role through `acumenwright.api`, never `acumenwright.models.profiles`."""
 from __future__ import annotations
 
-import rag_wright.models.profiles as profiles
-from rag_wright import api
+import acumenwright.models.profiles as profiles
+from acumenwright import api
 
 
 def test_model_role_is_exported_and_is_the_engine_enum():
@@ -12,7 +12,7 @@ def test_model_role_is_exported_and_is_the_engine_enum():
 
 
 def test_a_product_overrides_and_reads_a_role_through_the_public_api():
-    from rag_wright.api import EngineConfig, ModelRole, StoreConfig, WorkspaceHandle
+    from acumenwright.api import EngineConfig, ModelRole, StoreConfig, WorkspaceHandle
 
     cfg = EngineConfig(store=StoreConfig(host="h", port="1", user="u", password="p"),
                        models={ModelRole.SUMMARIZATION.value: "my-small-model"})

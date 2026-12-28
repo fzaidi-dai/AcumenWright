@@ -7,7 +7,7 @@ setting applies to, and how to add, change and remove workspaces. The settings t
 ## A workspace
 
 ```python
-from rag_wright.api import EngineConfig, StoreConfig, open_workspace
+from acumenwright.api import EngineConfig, StoreConfig, open_workspace
 
 ws = open_workspace(EngineConfig(store=StoreConfig.from_env(), models={"general": "qwen3.8-27b-modal-or"}),
                     corpus="acme_contracts")
@@ -83,7 +83,7 @@ For a probe, a measurement or a test, `temporary_workspace` opens a uniquely nam
 exits, whether it succeeds or raises:
 
 ```python
-from rag_wright.api import temporary_workspace
+from acumenwright.api import temporary_workspace
 
 with temporary_workspace(config, prefix="probe") as ws:
     ...  # ingest, query, measure; the corpus is named probe_<12 hex>

@@ -72,7 +72,7 @@ The hook. The capability's contract is yours to define; here it takes `{"texts":
 `{"tags": [...], "scores": {label: probability}}` per text, tags strongest first:
 
 ```python
-from rag_wright.api import TaggedSpan, ainvoke_model
+from acumenwright.api import TaggedSpan, ainvoke_model
 
 
 def make_span_tagger(ws, slug="span_labelling"):
@@ -89,7 +89,7 @@ option so it can abstain. The labels and their one-line definitions belong in yo
 inline here only to keep the example short.
 
 ```python
-from rag_wright.api import ainvoke_model
+from acumenwright.api import ainvoke_model
 
 LABELS = {
     "batch_id": "states the identifier of a production batch",
@@ -124,7 +124,7 @@ The swap. Both functions live in a module of yours (`my_product.caps.labelling` 
 use. `jev_decision` is an engine capability, registered from `engine_capabilities()`:
 
 ```python
-from rag_wright.api import CapabilityManifest, engine_capabilities, register_capability
+from acumenwright.api import CapabilityManifest, engine_capabilities, register_capability
 
 
 def register_span_labelling(impl):
@@ -152,7 +152,7 @@ vote with. A `choice` answer carries a probability for every option, so the deci
 A voting rule (the contract domain chose its own by measurement, ADR-0126):
 
 ```python
-from rag_wright.api import build_ingestion
+from acumenwright.api import build_ingestion
 
 
 def vote(members):

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.contracts.identifiers import ChunkId, canonical_source_doc_id
+from acumenwright.contracts.identifiers import ChunkId, canonical_source_doc_id
 
 
 def test_space_becomes_underscore_not_hyphen():

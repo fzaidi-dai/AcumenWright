@@ -20,8 +20,8 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import AgentDoor, build_agent_mcp
-from rag_wright.harness.oauth import McpAuth, mcp_auth
+from acumenwright.harness import AgentDoor, build_agent_mcp
+from acumenwright.harness.oauth import McpAuth, mcp_auth
 from tests.harness.fabric import FabricContext, _fabric, _resources, _settings, scripted
 from tests.harness.keycloak import realm, signed_in
 

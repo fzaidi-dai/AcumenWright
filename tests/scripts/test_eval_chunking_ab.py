@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from docling_core.types.doc.labels import DocItemLabel
 
-from rag_wright.capabilities.rlm_chunking import BoundarySpan
+from acumenwright.capabilities.rlm_chunking import BoundarySpan
 from scripts.eval_chunking_ab import boundary_agreement, heading_alignment, size_stats
 
 

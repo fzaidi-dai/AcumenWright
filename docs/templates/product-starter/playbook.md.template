@@ -1,6 +1,6 @@
 # Build playbook: {{PRODUCT_NAME}} (the product)
 
-How to build {{PRODUCT_NAME}} ({{PRODUCT_DOMAIN}}) with Claude Code on the RAG_Wright engine: spec-driven,
+How to build {{PRODUCT_NAME}} ({{PRODUCT_DOMAIN}}) with Claude Code on the AcumenWright engine: spec-driven,
 contracts first, test-driven, every library call grounded. Companion to this repo's `CLAUDE.md`, which holds the
 standing rules; this file holds the one-time setup and the dependency modes.
 
@@ -13,7 +13,7 @@ standing rules; this file holds the one-time setup and the dependency modes.
 
 ## 1. Skills
 
-The engine-authored skills ship in the installed engine at `rag_wright/.agents/skills/`; step 6 links them. They
+The engine-authored skills ship in the installed engine at `acumenwright/.agents/skills/`; step 6 links them. They
 cover using the engine, specifying the product, capabilities, ingestion, evals, classifiers and decision models,
 Modal deploys, the agent harness, the backend and the front end; `CLAUDE.md` says when to load each. The generic
 set (`interview-me`, `spec-driven-development`, `planning-and-task-breakdown`, `test-driven-development`,
@@ -26,7 +26,7 @@ graphs and `{{PROJECT_FRONTEND_SKILL}}` if you have a front end.
 2. Create the uv project, pin Python `>=3.12,<3.13`, and depend on the engine: `{{ENGINE_DEP}}` (section 4 picks
    the mode). Add `{{ENGINE_PATH}}` as a read-only additional directory so its docs are reachable. Commit `uv.lock`.
 3. `.gitignore`: `.env`, the environment, caches, `graphify-out/`, `.claude/skills/`, `data/`.
-4. **Grounding lanes:** index the installed `rag_wright` package (`engine`), the engine repo's `docs/` at the
+4. **Grounding lanes:** index the installed `acumenwright` package (`engine`), the engine repo's `docs/` at the
    installed version's tag plus the linked engine skills (`engine-docs`), and this repo (`project`). Rebuild the
    engine lanes whenever the installed engine changes. Ground against both the graph and the installed
    `inspect.signature`.
@@ -38,7 +38,7 @@ graphs and `{{PROJECT_FRONTEND_SKILL}}` if you have a front end.
    re-run after every engine upgrade:
 
    ```bash
-   SKILLS=$(uv run python -c "import pathlib, rag_wright; print(pathlib.Path(rag_wright.__file__).parent / '.agents' / 'skills')")
+   SKILLS=$(uv run python -c "import pathlib, acumenwright; print(pathlib.Path(acumenwright.__file__).parent / '.agents' / 'skills')")
    mkdir -p .claude/skills && for d in "$SKILLS"/*/; do ln -sfn "${d%/}" ".claude/skills/$(basename "$d")"; done
    ```
 
@@ -48,8 +48,8 @@ graphs and `{{PROJECT_FRONTEND_SKILL}}` if you have a front end.
    module>")`, then the engine capabilities you use from `engine_capabilities()` with `register_capability`, failing
    loudly when one you use is no longer offered.
 8. **Guard tests**, each a few lines:
-   - the boundary: an AST walk of `src/` and `scripts/` fails on any `rag_wright` import outside `rag_wright.api`,
-     `rag_wright.pack_sdk` and `rag_wright.harness`;
+   - the boundary: an AST walk of `src/` and `scripts/` fails on any `acumenwright` import outside `acumenwright.api`,
+     `acumenwright.pack_sdk` and `acumenwright.harness`;
    - the store is ours: the configured ArcadeDB port and container are this product's;
    - the environment: the running interpreter is this repo's `.venv`;
    - the skills are linked: every skill in the installed engine's `.agents/skills/` has its link in `.claude/skills/`;
@@ -77,7 +77,7 @@ engine repo) gives the build phases inside Build, in order, with the skills, doc
 ## 4. Depending on the engine
 
 The engine releases in batches through release-please, and each release is on PyPI (the engine's
-`docs/releasing.md`). Both modes keep a floor `rag-wright>={{ENGINE_FLOOR}}` in `pyproject.toml`, never `==`; the
+`docs/releasing.md`). Both modes keep a floor `acumenwright>={{ENGINE_FLOOR}}` in `pyproject.toml`, never `==`; the
 floor moves only for a released symbol.
 
 | | Local co-development | Released product |

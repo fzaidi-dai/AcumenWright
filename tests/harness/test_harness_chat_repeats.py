@@ -17,7 +17,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import WorkerReport, build_worker, worker_spec
+from acumenwright.harness import WorkerReport, build_worker, worker_spec
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings, scripted
 
 

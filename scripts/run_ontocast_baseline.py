@@ -65,7 +65,7 @@ def _graph() -> rdflib.Graph:
 def _gold(hold_out: float = 1 / 3):
     """The gold; `hold_out=1.0` for `derive`, which is given no seed: every supported term is then one to find, and
     no match is a duplicate."""
-    from rag_wright.evals.ontology import build_ontology_gold
+    from acumenwright.evals.ontology import build_ontology_gold
 
     notices = _notices()
     prose = [json.dumps({k: v for k, v in n.items() if k != "classification-cpv"}) for n in notices]
@@ -85,7 +85,7 @@ def _text(notice: dict) -> str:
 
 
 def prepare(work: Path) -> None:
-    from rag_wright.evals.ontology import seed_graph
+    from acumenwright.evals.ontology import seed_graph
 
     (work / "notices").mkdir(parents=True, exist_ok=True)
     for notice in _notices():
@@ -234,7 +234,7 @@ def _proposal(work: Path, experiment: str):
     range and scheme as OntoCast wrote them; relations to the seed by IRI). OntoCast states domains and ranges as
     `schema:domainIncludes` / `schema:rangeIncludes`, read like `rdfs:domain` / `rdfs:range`; a datatype range
     (`xsd:`) is not a class and is left out."""
-    from rag_wright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
+    from acumenwright.contracts.ontology_derivation import OntologyProposal, ProposedTerm
 
     seed_iris = {str(s) for s in _graph().subjects()} - set(json.loads((work / "held_out.json").read_text()))
     graph = rdflib.Graph()
@@ -265,10 +265,10 @@ def _proposal(work: Path, experiment: str):
 async def score(work: Path, experiment: str) -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
-    from rag_wright.capabilities.embedding import BGEM3Embedder
-    from rag_wright.evals.ontology import gold_terms, match_proposal, score_ontology_proposal
-    from rag_wright.ontology.matching import TermMatcher, jev_judge
+    from acumenwright.api import engine_capabilities, register_capability
+    from acumenwright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.evals.ontology import gold_terms, match_proposal, score_ontology_proposal
+    from acumenwright.ontology.matching import TermMatcher, jev_judge
 
     load_dotenv(ROOT / ".env")
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

@@ -22,7 +22,7 @@ from eval.model_routing import run as campaigns
 from eval.model_routing.ledger import Ledger, LimitReached, PayFirst
 from eval.model_routing.terminal import scripted_model as _model
 from eval.model_routing.worker import Row, Scope, Worker
-from rag_wright.harness import FileTrajectories, register_trajectory_store, verdicts_on
+from acumenwright.harness import FileTrajectories, register_trajectory_store, verdicts_on
 from tests.harness.precedents import _call
 
 CHEAP = "qwen4-35b"

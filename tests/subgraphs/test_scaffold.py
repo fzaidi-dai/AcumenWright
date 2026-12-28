@@ -1,6 +1,6 @@
 """LG-0: the hardened-subgraph pattern compiles and works, hermetically (no live LLM/DB).
 
-These three tiny StateGraphs demonstrate + verify the primitives every RAG_Wright subgraph uses:
+These three tiny StateGraphs demonstrate + verify the primitives every AcumenWright subgraph uses:
 a RetryPolicy that recovers a transient failure, a conditional escalation edge, and a dead-letter terminal
 that drops a bad item without raising. Node functions are injected fakes -- the pattern LG-1 follows.
 """
@@ -11,7 +11,7 @@ from typing import Optional, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
-from rag_wright.subgraphs.scaffold import DEFAULT_RETRY, dead_letter
+from acumenwright.subgraphs.scaffold import DEFAULT_RETRY, dead_letter
 
 
 class _State(TypedDict, total=False):

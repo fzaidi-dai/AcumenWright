@@ -1,6 +1,6 @@
 # Quickstart
 
-Open a workspace, ingest two documents and get an answer with citations, all through `rag_wright.api`. The runnable
+Open a workspace, ingest two documents and get an answer with citations, all through `acumenwright.api`. The runnable
 source is [`examples/quickstart.py`](../examples/quickstart.py); its pack and documents are in
 [`examples/quickstart_data/`](../examples/quickstart_data/). The example domain is a textile mill's quality reports,
 which say which production batches passed a tensile test.
@@ -22,7 +22,7 @@ documents.
 The record types of the domain, in Turtle:
 
 ```turtle
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix qa:  <https://example.org/quality-reports#> .
 
 qa:ReportSectionNode a eng:KgVertexType ; eng:vertexName "ReportSection" ;
@@ -36,7 +36,7 @@ The engine groups each document into units (a section here) and calls the extrac
 carries the `span_id` of its source text, so every fact in the graph is cited.
 
 ```python
-from rag_wright.api import KgNode, UnitExtraction
+from acumenwright.api import KgNode, UnitExtraction
 
 async def extract(unit, *, source_doc_id):
     title = unit.text.strip().splitlines()[0].lstrip("#").strip()[:200]
@@ -46,7 +46,7 @@ async def extract(unit, *, source_doc_id):
 ```
 
 A real extractor uses a rule, a classifier or a model
-([building an ingestion capability](../src/rag_wright/.agents/skills/building-an-ingestion-capability/SKILL.md)).
+([building an ingestion capability](../src/acumenwright/.agents/skills/building-an-ingestion-capability/SKILL.md)).
 
 ## The run
 
@@ -55,7 +55,7 @@ A real extractor uses a rule, a classifier or a model
 `corpus` names the database; `reset=True` starts it fresh. The pack's types are created next to the engine's own.
 
 ```python
-from rag_wright.api import EngineConfig, StoreConfig, open_workspace
+from acumenwright.api import EngineConfig, StoreConfig, open_workspace
 
 config = EngineConfig(
     store=StoreConfig(host="localhost", port="2480", user="root", password="<DEV_PASSWORD>"),
@@ -66,7 +66,7 @@ ws = open_workspace(config, corpus="quickstart_demo", reset=True)
 ### 4. Ingest and read the records
 
 ```python
-from rag_wright.api import IngestSource, build_ingestion, kg_read
+from acumenwright.api import IngestSource, build_ingestion, kg_read
 
 REPORTS = ["examples/quickstart_data/spring_quality_report.md", "examples/quickstart_data/summer_quality_report.md"]
 
@@ -84,7 +84,7 @@ records = kg_read(ws, "ReportSection", fields=["section_id", "title", "span_id"]
 the spans it used, or abstains when the evidence does not support an answer.
 
 ```python
-from rag_wright.api import EvidenceItem, agenerate_answer, aspan_search
+from acumenwright.api import EvidenceItem, agenerate_answer, aspan_search
 
 question = "Which batch failed its tensile test, and what happens to it now?"
 hits = await aspan_search(ws, question, k=6)
@@ -100,7 +100,7 @@ The answer names batch B-2002, says it is held and retested, and cites the summe
 `measure_usage()` counts model calls and their cost, with no tracing backend:
 
 ```python
-from rag_wright.api import measure_usage
+from acumenwright.api import measure_usage
 with measure_usage() as usage:
     ...  # ingest and ask
 print(usage.calls, usage.cost_usd)

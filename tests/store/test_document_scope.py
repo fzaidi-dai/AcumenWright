@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from rag_wright.store.arcadedb import ArcadeDBStore, _doc_id_of
-from rag_wright.store.seam import GraphEdge, GraphNode
+from acumenwright.store.arcadedb import ArcadeDBStore, _doc_id_of
+from acumenwright.store.seam import GraphEdge, GraphNode
 
 
 def _capturing_store(rows_for=lambda sql: []):
@@ -104,7 +104,7 @@ def test_write_graph_stamps_source_doc_id_on_relationship_edge():
 def test_edge_chunk_id_and_source_doc_id_are_a_consistent_pair():
     # issue 0031 ask #2: chunk_id + source_doc_id are written from ONE source, so they can never drift
     # (a drifted pair is an invisible cross-matter leak). A tricky doc prefix (dots/dashes) stays consistent.
-    from rag_wright.store.arcadedb import _doc_id_of, _edge_provenance_assignments
+    from acumenwright.store.arcadedb import _doc_id_of, _edge_provenance_assignments
 
     frag = _edge_provenance_assignments("weird.doc-1:2:abcdef")
     assert "chunk_id = 'weird.doc-1:2:abcdef'" in frag

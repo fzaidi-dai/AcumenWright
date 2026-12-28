@@ -14,8 +14,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from rag_wright.api import GoldItem, GoldSet, arun_eval, score_classification
-from rag_wright.models import tracing
+from acumenwright.api import GoldItem, GoldSet, arun_eval, score_classification
+from acumenwright.models import tracing
 
 GOLD = GoldSet(name="parity", version="v2", local_only=False,
                items=[GoldItem(id=f"i{n}", input=n, expected="even" if n % 2 == 0 else "odd") for n in range(4)])

@@ -2,19 +2,19 @@
 
 A product publishes its own capabilities' ARD manifests, fills a manifest's typed-interface and skill-runtime fields,
 registers its own decision-model and chat-model profiles, and its pack reaches the workspace's embedder and config,
-all through `rag_wright.api` / `rag_wright.pack_sdk`."""
+all through `acumenwright.api` / `acumenwright.pack_sdk`."""
 from __future__ import annotations
 
 import json
 
 import pytest
 
-from rag_wright import api, pack_sdk
-from rag_wright.models import profiles
+from acumenwright import api, pack_sdk
+from acumenwright.models import profiles
 
 
 def test_a_product_publishes_its_own_capability_to_an_ard_root(tmp_path, monkeypatch):
-    from rag_wright.capabilities import manifests, registry
+    from acumenwright.capabilities import manifests, registry
     monkeypatch.setattr(manifests, "MANIFEST_SPECS", {})  # this test's catalog only; the process catalog is untouched
     monkeypatch.setattr(registry, "_canonical_slugs", set(registry._canonical_slugs))
     api.register_canonical_slugs(["ps38_probe"])
@@ -29,7 +29,7 @@ def test_a_product_publishes_its_own_capability_to_an_ard_root(tmp_path, monkeyp
 
 def test_a_manifest_can_declare_its_interface_and_skill_runtime_from_the_pack_sdk():
     assert {"CapabilityInterface", "SkillRuntime"} <= set(pack_sdk.__all__)
-    from rag_wright.capabilities.ard import CapabilityInterface, SkillRuntime
+    from acumenwright.capabilities.ard import CapabilityInterface, SkillRuntime
     assert pack_sdk.CapabilityInterface is CapabilityInterface and pack_sdk.SkillRuntime is SkillRuntime
 
 
@@ -52,7 +52,7 @@ def test_a_product_registers_its_own_chat_model_profile(monkeypatch):
 
 
 def test_a_pack_reaches_the_workspace_embedder_and_config(monkeypatch):
-    from rag_wright.api import workspace as w
+    from acumenwright.api import workspace as w
     config = api.EngineConfig(store=api.StoreConfig(host="h", port="1", user="u", password="p"))
     sentinel = object()
     monkeypatch.setattr(w, "_build_embedder", lambda cfg: sentinel)

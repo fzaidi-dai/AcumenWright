@@ -6,8 +6,8 @@ so a hard-wrapped sentence became two spans and "A **bold** word" became three. 
 """
 from __future__ import annotations
 
-from rag_wright.corpus.document_parser import content_items
-from rag_wright.pack_sdk import parse_docling_bytes
+from acumenwright.corpus.document_parser import content_items
+from acumenwright.pack_sdk import parse_docling_bytes
 
 _MD = b"""# Summer quality report
 

@@ -11,7 +11,7 @@ import hashlib
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.contracts.identifiers import ChunkId, EntityId
+from acumenwright.contracts.identifiers import ChunkId, EntityId
 
 
 # --- ChunkId: determinism (RAC-1, FR-S.2) ---------------------------------------------------

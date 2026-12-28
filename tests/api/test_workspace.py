@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, WorkspaceHandle, open_workspace
-from rag_wright.models.profiles import ModelRole, model_for
+from acumenwright.api import EngineConfig, StoreConfig, WorkspaceHandle, open_workspace
+from acumenwright.models.profiles import ModelRole, model_for
 
 _PACK = str(Path(__file__).parents[1] / "journey" / "incidents_pack.ttl")
 
@@ -46,7 +46,7 @@ def test_handle_is_opaque_no_public_store_accessor():
 # --- EP-API-4b: the query embedder is selected by the config embedding profile ---
 
 def test_workspace_query_embedder_uses_the_config_profile(monkeypatch):
-    from rag_wright.capabilities import embedding_profiles as ep
+    from acumenwright.capabilities import embedding_profiles as ep
 
     sentinel = object()
     monkeypatch.setitem(ep._QUERY_BUILDERS, "stub", lambda: sentinel)
@@ -67,7 +67,7 @@ _TEST_CORPUS = "ragwright_ws_live"
 
 @pytest.mark.store
 def test_open_workspace_resolves_live_store_roundtrips_and_caches():
-    from rag_wright.store.seam import KgNode
+    from acumenwright.store.seam import KgNode
 
     cfg = EngineConfig(store=StoreConfig(
         host=os.environ["ARCADEDB_HOST"], port=os.environ["ARCADEDB_PORT"],

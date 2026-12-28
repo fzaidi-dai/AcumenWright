@@ -5,12 +5,12 @@ import os
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, drop_workspace, open_workspace, temporary_workspace
+from acumenwright.api import EngineConfig, StoreConfig, drop_workspace, open_workspace, temporary_workspace
 
 
 @pytest.mark.store
 def test_live_temporary_workspace_is_created_then_dropped():
-    from rag_wright.store.seam import KgNode
+    from acumenwright.store.seam import KgNode
 
     cfg = EngineConfig(store=StoreConfig(
         host=os.environ["ARCADEDB_HOST"], port=os.environ["ARCADEDB_PORT"],

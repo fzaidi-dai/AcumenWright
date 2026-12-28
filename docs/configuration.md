@@ -7,7 +7,7 @@ exist, the config wins. What applies per workspace, per call and per process is 
 ## `EngineConfig`
 
 ```python
-from rag_wright.api import EngineConfig, EngineOptions, StoreConfig, open_workspace
+from acumenwright.api import EngineConfig, EngineOptions, StoreConfig, open_workspace
 
 config = EngineConfig(
     store=StoreConfig(host="localhost", port="2480", user="root", password="<DEV_PASSWORD>"),
@@ -61,7 +61,7 @@ untouched:
 ```python
 from dataclasses import dataclass
 
-from rag_wright.api import EngineConfig, EngineOptions
+from acumenwright.api import EngineConfig, EngineOptions
 
 
 @dataclass(frozen=True)
@@ -108,7 +108,7 @@ provider flag.
 A product's agents get their chat model from the engine by model id, so the product names no vendor in code:
 
 ```python
-from rag_wright.api import agent_chat_model
+from acumenwright.api import agent_chat_model
 
 model = agent_chat_model("qwen3.8-27b-modal-or", max_retries=0)  # None: the GENERAL role's model
 ```
@@ -121,7 +121,7 @@ active `measure_usage()` scopes and traced to Langfuse when tracing is on; pass 
 its own generations. Other keyword arguments go to the chat model (`timeout`, `max_retries`, `max_tokens`,
 `callbacks`).
 
-The agent harness (`rag_wright.harness`) uses the same model and tracing settings. Its design and every field a
+The agent harness (`acumenwright.harness`) uses the same model and tracing settings. Its design and every field a
 product declares are in [the agent harness](harness.md). Its one switch: `RAG_QUESTION_ENCODER=off` stops it
 embedding tool questions to recognise repeats. An agent whose tools declare no `question_argument` never loads that
 model.
@@ -129,11 +129,11 @@ model.
 ## A self-hosted model server (Qwen on Modal)
 
 A product can deploy its own Qwen server on Modal from the engine (FP8 weights on one A100-80GB, 16K context) and use
-it as an ordinary model id. Setup: `uv add 'rag-wright[modal]'`, `uv run modal token new`, and a long random
+it as an ordinary model id. Setup: `uv add 'acumenwright[modal]'`, `uv run modal token new`, and a long random
 `VLLM_API_KEY` in `.env` (required: the endpoint is public, and deploy and calls refuse to run without it).
 
 ```python
-from rag_wright.api import (EngineConfig, ModelServerSpec, StoreConfig, adeploy_model_server, open_workspace,
+from acumenwright.api import (EngineConfig, ModelServerSpec, StoreConfig, adeploy_model_server, open_workspace,
                             stop_model_server)
 
 spec = ModelServerSpec(name="acme-qwen", max_num_seqs=32)   # the Modal app name, and its concurrency target
@@ -147,7 +147,7 @@ ws = open_workspace(EngineConfig(store=StoreConfig.from_env(),
 `server.model_id` (here `qwen3.8-27b-modal@acme-qwen`) carries its own endpoint, so `VLLM_BASE_URL` is not needed.
 Another model: register a `ModelProfile` with `register_model_profile`, then name it and the weights, GPU and parsers
 in the `ModelServerSpec`; see the
-[model-server recipe](../src/rag_wright/.agents/skills/deploying-on-modal-for-engine-products/resources/model-server.md).
+[model-server recipe](../src/acumenwright/.agents/skills/deploying-on-modal-for-engine-products/resources/model-server.md).
 
 - **Reconnect from other processes, and after every restart** (a registered server id lives only in the process that
   registered it), without redeploying: `server = await amodel_server(spec)` (raises
@@ -168,6 +168,26 @@ in the `ModelServerSpec`; see the
 
 [`examples/model_server.py`](../examples/model_server.py) runs all of this; the `qwen-vllm-modal` skill has the
 operational detail.
+
+## A model server you run yourself (Google Cloud, or any vLLM server)
+
+Any OpenAI-compatible vLLM server is used the same way: register a model profile that carries its address and the
+name of the variable holding its key, then use the profile's id like any model id. Copy the profile of a model
+already called on vLLM, so its call settings come with it:
+
+```python
+from acumenwright.api import profile_for, register_model_profile
+
+register_model_profile(profile_for("qwen3.8-27b-modal").model_copy(update={
+    "model_id": "qwen3.8-27b-gcp", "base_url": "http://localhost:8000/v1",
+    "api_key_env": "VLLM_API_KEY", "max_concurrency": 8}))
+```
+
+The engine does not deploy this server for you. The `deploying-on-gcp-for-engine-products` skill has a template
+that runs one on a Google Cloud machine with a GPU, with the weights on a disk that outlives the machine and an idle
+stop, in its
+[model-server recipe](../src/acumenwright/.agents/skills/deploying-on-gcp-for-engine-products/resources/model-server.md).
+The same skill covers a product's web app with its stores and a job that runs to completion.
 
 ## Environment variables
 

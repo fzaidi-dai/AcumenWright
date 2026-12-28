@@ -7,7 +7,7 @@ each is an engine follow-up. Owner of every open gap: the engine.
 
 ### G1: Entity resolution is not a capability
 `disambiguate`, `resolve_entities`, `GraphWriter`, `EntityRules` and the registry are public on
-`rag_wright.pack_sdk`, and a domain runs them in a `document_hook` ([Entity resolution](entity-resolution.md)). But
+`acumenwright.pack_sdk`, and a domain runs them in a `document_hook` ([Entity resolution](entity-resolution.md)). But
 entity disambiguation and resolution are not invokable by name, and `EngineConfig` has no resolver or registry field.
 **Action:** register them as `subgraph` capabilities taking a resolver, when a product needs to invoke them by name.
 
@@ -37,25 +37,25 @@ clustering.
   `EngineOptions.packs` (ADR-0124, ADR-0150).
 - **G3/G4**: ingestion is the public `build_ingestion` with hooks (ADR-0124).
 - **G5, G14**: `CapabilityManifest`, `load_pack`, `engine_capabilities`, `register_canonical_slugs`,
-  `canonical_capability_slugs`, `publish` and `publish_all` are on `rag_wright.api`.
+  `canonical_capability_slugs`, `publish` and `publish_all` are on `acumenwright.api`.
 - **G8**: the default writer keeps one edge per type and endpoints; `kg_write(..., ensure_edges=True)` (ADR-0142).
 - **G10**: ingestion checks every record against the pack's SHACL rules before writing it, and `check_records` does the
   same for a tool's records (ADR-0170, [Ontology authoring](ontology-authoring.md)).
 - **G11**: the dead contract-pipeline knobs are gone.
 - **G12**: `register_decision_profile` / `DecisionModelProfile` and `register_model_profile` / `ModelProfile` are on
-  `rag_wright.api`.
+  `acumenwright.api`.
 - **G13 (part)**: role words and company forms are injectable as `EntityRules`; `RegistryRecord.ticker` is a
   generic optional identifier (ADR-0154).
 - **G15**: `pack_store(ws, cls, ...)` builds a store extension without the private store.
 - **G16**: `parse_document_bytes`, `aparse_document_bytes` and `IngestSource(data=..., name=...)`.
-- **G17**: `ModelRole` is on `rag_wright.api`.
+- **G17**: `ModelRole` is on `acumenwright.api`.
 - **G18**: `record_usage`, `traced_run`, `traced_step`.
 - **G19**: `agenerate_answer`, `ajudge_spans` and their types.
 - **G20**: trained weights load from `RAG_MODELS_DIR`.
-- **G21**: `rag_wright.pack_sdk` is the pack-author tier (ADR-0128).
+- **G21**: `acumenwright.pack_sdk` is the pack-author tier (ADR-0128).
 - **G22**: `WorkspaceHandle.embedder`, `query_embedder()`, and `workspace_embedder(ws)` on the pack tier.
-- **G23**: `CapabilityInterface` and `SkillRuntime` are on `rag_wright.pack_sdk`.
-- **G24**: `span_search` / `aspan_search` on `rag_wright.api` (ADR-0104).
+- **G23**: `CapabilityInterface` and `SkillRuntime` are on `acumenwright.pack_sdk`.
+- **G24**: `span_search` / `aspan_search` on `acumenwright.api` (ADR-0104).
 
 ## Not engine gaps
 

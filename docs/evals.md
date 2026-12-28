@@ -1,6 +1,6 @@
 # Evals
 
-The engine's eval toolkit, on `rag_wright.api`. The method (what a good gold set is, which metric gates which kind
+The engine's eval toolkit, on `acumenwright.api`. The method (what a good gold set is, which metric gates which kind
 of capability, gate versus diagnostic) is the `creating-evals` skill; this page is the reference for the pieces. A product's guide to building its evals from its experts' files is
 [Evals from your experts' files](domain-adaptation/evals-from-expert-files.md).
 
@@ -23,7 +23,7 @@ of capability, gate versus diagnostic) is the `creating-evals` skill; this page 
 ```python
 import functools
 
-from rag_wright.api import GoldMapping, arun_eval, load_gold_set, score_judgment
+from acumenwright.api import GoldMapping, arun_eval, load_gold_set, score_judgment
 
 gold = load_gold_set("gold/labels.xlsx", GoldMapping(id="ID", input="Text", expected="Verdict", group="Document"),
                      name="verdicts", version="2026-10-12")
@@ -63,7 +63,7 @@ Each is described in [the harness guide](harness.md), under "Collect the answers
 ```python
 import functools
 
-from rag_wright.api import arun_eval, checked_by, compare_evals, hold_back, lenient_match, score_answers
+from acumenwright.api import arun_eval, checked_by, compare_evals, hold_back, lenient_match, score_answers
 
 right = checked_by({"names_the_weight": lambda case, answer: "gsm" in answer},
                    otherwise=lambda case, answer: lenient_match(case.expected, answer))

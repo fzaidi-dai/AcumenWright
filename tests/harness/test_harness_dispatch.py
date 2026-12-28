@@ -1,6 +1,6 @@
 """How many times one tier may hand the same work down.
 
-Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `rag_wright.harness.dispatch`, driven
+Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `acumenwright.harness.dispatch`, driven
 through real agents and the fabric product's chat-manager. RuleWright's tests of its own prompt wording and of its
 routing eval's variants stay in RuleWright.
 
@@ -23,8 +23,8 @@ from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import agent as agent_module
-from rag_wright.harness.dispatch import DISPATCHES_PER_RUN, OnlySoManyDispatches, _asked, _Budget
+from acumenwright.harness import agent as agent_module
+from acumenwright.harness.dispatch import DISPATCHES_PER_RUN, OnlySoManyDispatches, _asked, _Budget
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings, scripted
 
 

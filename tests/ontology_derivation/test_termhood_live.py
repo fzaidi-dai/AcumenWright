@@ -12,9 +12,9 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm, Evidence
-from rag_wright.evals.ontology import gold_terms
-from rag_wright.ontology import derivation
+from acumenwright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm, Evidence
+from acumenwright.evals.ontology import gold_terms
+from acumenwright.ontology import derivation
 from tests.ontology_derivation.procurement import procurement_gold
 
 pytestmark = [pytest.mark.model]
@@ -35,7 +35,7 @@ def sample() -> list[tuple[ConsolidatedTerm, str]]:
 async def test_TERMHOOD_ON_THE_REVIEWED_SAMPLE() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
+    from acumenwright.api import engine_capabilities, register_capability
 
     load_dotenv()
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

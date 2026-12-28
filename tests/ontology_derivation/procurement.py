@@ -9,7 +9,7 @@ from pathlib import Path
 
 import rdflib
 
-from rag_wright.contracts.ingestion import Span, Unit
+from acumenwright.contracts.ingestion import Span, Unit
 
 GOLD = Path(__file__).parent / "gold"
 FIELDS = [("BT-21-Procedure", "Title"), ("BT-24-Procedure", "Description"), ("BT-21-Lot", "Lot title"),
@@ -63,7 +63,7 @@ def text_supported_codes() -> set[str]:
 
 def procurement_gold(hold_out: float = 1 / 3, salt: str = "od-2"):
     """The gold over the 60 notices: terms the prose names in their sense, plus the cited codes the text names."""
-    from rag_wright.evals.ontology import build_ontology_gold
+    from acumenwright.evals.ontology import build_ontology_gold
 
     prose = [json.dumps({k: v for k, v in n.items() if k != "classification-cpv"}) for n in notices()]
     cited, other_sense = text_support()

@@ -52,7 +52,7 @@ class ShopSurface:
 
 
 def _server(*, only=("shop.whose_swatches",), auth=None, scope_for=None):
-    from rag_wright.harness.mcp import build_operations_mcp
+    from acumenwright.harness.mcp import build_operations_mcp
 
     return build_operations_mcp(ShopSurface(), only=only, resources_for=lambda context: _resources(),
                                 scope_for=scope_for or (lambda token: _context()), auth=auth)
@@ -117,7 +117,7 @@ async def test_THE_OPERATIONS_MOUNT_BESIDE_THE_AGENT_ON_ONE_SERVER() -> None:
     from fastmcp import Client
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness import AgentDoor, build_agent_mcp
+    from acumenwright.harness import AgentDoor, build_agent_mcp
 
     door = AgentDoor(definition=_fabric(), resources_for=lambda context: _resources(), settings=_settings(),
                      model=scripted(AIMessage(content="Three jerseys.")))
@@ -137,8 +137,8 @@ async def test_AN_OPERATION_WITH_A_PREFAB_VIEW_IS_RENDERED_AND_STILL_METERED() -
     from fastmcp import Client
     from prefab_ui.components import Metric
 
-    from rag_wright.api import USAGE_META, PrefabView
-    from rag_wright.harness.mcp import build_operations_mcp
+    from acumenwright.api import USAGE_META, PrefabView
+    from acumenwright.harness.mcp import build_operations_mcp
 
     view = PrefabView(render=lambda out: Metric(label=out["colour"], value=out["limit"]),
                       text=lambda out: f"{out['limit']} {out['colour']} swatches")

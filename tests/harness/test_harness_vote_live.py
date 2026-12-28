@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.harness import Judge, RunOutcome, Same, Vote, WorkerReport, worker_spec
+from acumenwright.harness import Judge, RunOutcome, Same, Vote, WorkerReport, worker_spec
 from tests.harness.fabric import FabricToolSurface, _a_context, _fabric, _resources
 from tests.harness.test_harness_cascade_live import _ask
 

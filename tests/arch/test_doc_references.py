@@ -1,4 +1,4 @@
-"""ING-5: every engine-facing doc names only things that exist. A `rag_wright.<dotted>` symbol must import (module +
+"""ING-5: every engine-facing doc names only things that exist. A `acumenwright.<dotted>` symbol must import (module +
 attributes), a repo file path must exist, a relative markdown link must resolve, and every Python snippet's engine
 imports must resolve with every keyword argument it passes to an engine callable accepted by that callable's
 signature. Historical records (ADRs, the archive, specs, proposals, eval write-ups, product hand-offs) are exempt:
@@ -20,10 +20,10 @@ _DOCS = sorted({
     *(_ROOT / "docs" / "templates" / "product-starter").glob("*"),
     *(_ROOT / ".claude" / "skills").glob("*/SKILL.md"),
 })
-_DOTTED = re.compile(r"`[^`]*?\b(rag_wright(?:\.[A-Za-z_]\w*)+)")
+_DOTTED = re.compile(r"`[^`]*?\b(?<!//)(acumenwright(?:\.[A-Za-z_]\w*)+)")
 _PATH = re.compile(r"`((?:[\w.-]+/)+[\w.-]+\.(?:py|ttl|md|json|sh|toml|template))(?::[\w.]+)?`")
 _LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
-_PATH_ROOTS = ("", "src/rag_wright", "src")
+_PATH_ROOTS = ("", "src/acumenwright", "src")
 _CODE = re.compile(r"```python\n(.*?)```", re.S)
 # paths that live in another repository, named as such in the doc
 _EXTERNAL = {("laya", "research/scripts/finetune_single_device.py"), ("laya", "docs/finetune.md")}
@@ -52,7 +52,7 @@ def _snippet_problems(code: str) -> list[str]:
         return []  # an illustrative fragment (placeholders like `<...>`), not runnable code
     out, imported = [], {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("rag_wright"):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("acumenwright"):
             for alias in node.names:
                 if not _resolves(f"{node.module}.{alias.name}"):
                     out.append(f"import of `{node.module}.{alias.name}`")
@@ -111,11 +111,11 @@ def test_engine_docs_name_only_things_that_exist():
 
 def test_the_checker_catches_each_kind_of_stale_reference():
     # RED proof, so the green above is not vacuous
-    assert not _resolves("rag_wright.api.id_source")  # a removed symbol
-    assert _resolves("rag_wright.api.build_ingestion")
-    bad = ("from rag_wright.api import build_ingestion, no_such_thing\n"
+    assert not _resolves("acumenwright.api.id_source")  # a removed symbol
+    assert _resolves("acumenwright.api.build_ingestion")
+    bad = ("from acumenwright.api import build_ingestion, no_such_thing\n"
            "build_ingestion(lambda u: None, no_such_kwarg=1)\n")
     problems = _snippet_problems(bad)
     assert any("no_such_thing" in p for p in problems)
     assert any("no_such_kwarg" in p for p in problems)
-    assert not _path_exists(_ROOT / "README.md", "src/rag_wright/spans/boundary.py")  # moved in ING-8c
+    assert not _path_exists(_ROOT / "README.md", "src/acumenwright/spans/boundary.py")  # moved in ING-8c

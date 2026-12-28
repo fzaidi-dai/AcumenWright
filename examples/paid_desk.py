@@ -28,8 +28,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from rag_wright.api import CreditLedger, Paywall, SqliteLedger, StripePurchases, build_capability_mcp, stripe_webhook
-from rag_wright.pack_sdk import Pricing
+from acumenwright.api import CreditLedger, Paywall, SqliteLedger, StripePurchases, build_capability_mcp, stripe_webhook
+from acumenwright.pack_sdk import Pricing
 
 from examples import agent_quickstart as desk
 

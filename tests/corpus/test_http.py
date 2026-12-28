@@ -6,7 +6,7 @@ the fetcher must be a real aggregate rate limiter (not a per-call sleep) and a d
 no network.
 """
 
-from rag_wright.corpus.http import DiskCache, RateLimiter, ThrottledCachingFetcher
+from acumenwright.corpus.http import DiskCache, RateLimiter, ThrottledCachingFetcher
 
 
 class _FakeClock:
@@ -77,7 +77,7 @@ def test_disk_cache_is_durable_across_instances(tmp_path):
 def _fetcher(tmp_path, transport, *, max_per_sec=10):
     clock = _FakeClock()
     return ThrottledCachingFetcher(
-        user_agent="RAG_Wright research contact@example.com",
+        user_agent="AcumenWright research contact@example.com",
         cache=DiskCache(tmp_path),
         limiter=RateLimiter(max_per_sec=max_per_sec, clock=clock.now, sleep=clock.sleep),
         transport=transport,
@@ -95,7 +95,7 @@ def test_fetch_miss_calls_transport_with_user_agent_then_caches(tmp_path):
     fetcher = _fetcher(tmp_path, transport)
     assert fetcher.get("http://x/c") == b"body"
     assert seen["url"] == "http://x/c"
-    assert "RAG_Wright" in seen["ua"]
+    assert "AcumenWright" in seen["ua"]
     assert DiskCache(tmp_path).get("http://x/c") == b"body"  # cached
 
 

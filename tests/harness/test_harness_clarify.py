@@ -1,6 +1,6 @@
 """Asking the user mid-run.
 
-Ported from RuleWright under ADR-0139's handover (PS-48a); the substrate is `rag_wright.harness.clarify`
+Ported from RuleWright under ADR-0139's handover (PS-48a); the substrate is `acumenwright.harness.clarify`
 and `runs.start_run` / `resume_run`. RuleWright's test of where the tool sits in its own manifest stays in
 RuleWright.
 
@@ -21,7 +21,7 @@ import inspect
 import pytest
 from langgraph.prebuilt.tool_node import ToolRuntime
 
-from rag_wright.harness.clarify import clarification_tool
+from acumenwright.harness.clarify import clarification_tool
 from tests.harness.fabric import FabricContext, scripted
 
 
@@ -54,7 +54,7 @@ def test_NOTHING_HAPPENS_BEFORE_THE_INTERRUPT() -> None:
     Resume replays the node, so a statement here runs twice. The tool spends nothing, writes nothing and
     sends nothing -- there is no "afterwards" to get wrong.
     """
-    import rag_wright.harness.clarify as module
+    import acumenwright.harness.clarify as module
 
     before = _statements_before_interrupt(_body_of(inspect.getsource(module)))
 
@@ -127,7 +127,7 @@ async def test_a_question_SUSPENDS_the_run_and_the_answer_RESUMES_it() -> None:
     from langchain_core.messages import AIMessage
     from langgraph.checkpoint.memory import InMemorySaver
 
-    from rag_wright.harness.runs import resume_run, start_run
+    from acumenwright.harness.runs import resume_run, start_run
 
     agent = create_deep_agent(
         model=scripted(
@@ -168,8 +168,8 @@ async def test_the_RESUMED_run_still_knows_its_SCOPE() -> None:
     from langchain_core.tools import tool as make_tool
     from langgraph.checkpoint.memory import InMemorySaver
 
-    from rag_wright.harness.clarify import interrupt
-    from rag_wright.harness.runs import resume_run, start_run
+    from acumenwright.harness.clarify import interrupt
+    from acumenwright.harness.runs import resume_run, start_run
 
     seen: list = []
 

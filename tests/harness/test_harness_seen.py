@@ -1,6 +1,6 @@
 """What the run has already asked, and whether remembering it is safe.
 
-Ported from RuleWright under ADR-0139's handover (PS-48f); the substrate is `rag_wright.harness.seen`
+Ported from RuleWright under ADR-0139's handover (PS-48f); the substrate is `acumenwright.harness.seen`
 (`RememberWhatWasCalled`, `WhatTheRunHasSeen`, `RunRecord`, `answered_nothing`, `run_key`, `OneAnswerPerTurn`), driven
 with the fabric product's own declarations of which tools are repeatable and which argument carries the question.
 RuleWright's tests of its own declarations (which of its tools are cacheable, which carry a question) stay in
@@ -22,7 +22,7 @@ from langchain.agents.middleware.types import AgentMiddleware
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool as make_tool
 
-from rag_wright.harness.seen import RememberWhatWasCalled, RunRecord, WhatTheRunHasSeen, answered_nothing
+from acumenwright.harness.seen import RememberWhatWasCalled, RunRecord, WhatTheRunHasSeen, answered_nothing
 from tests.harness.fabric import scripted
 
 #: **The fabric product's declarations.** Reading a swatch and matching compositions answer the same within a run;
@@ -195,7 +195,7 @@ def test_THE_KEY_IS_THE_RUN_AND_SURVIVES_A_RE_DISPATCH() -> None:
     reach another, or another scope."""
     from types import SimpleNamespace as NS
 
-    from rag_wright.harness.seen import run_key
+    from acumenwright.harness.seen import run_key
 
     def asked(**configurable: str) -> str:
         return run_key(NS(runtime=NS(config={"configurable": configurable})))
@@ -213,7 +213,7 @@ def test_WITHOUT_A_THREAD_THE_NAMESPACE_PREFIX_IS_USED() -> None:
     the raw value nothing would ever match."""
     from types import SimpleNamespace as NS
 
-    from rag_wright.harness.seen import run_key
+    from acumenwright.harness.seen import run_key
 
     def asked(namespace: str) -> str:
         return run_key(NS(runtime=NS(config={"configurable": {"checkpoint_ns": namespace}})))
@@ -227,7 +227,7 @@ def test_A_MISSING_NAMESPACE_FALLS_BACK_RATHER_THAN_CRASHING() -> None:
     """Bookkeeping degrades to silence; it never fails the run it is measuring."""
     from types import SimpleNamespace as NS
 
-    from rag_wright.harness.seen import run_key
+    from acumenwright.harness.seen import run_key
 
     assert run_key(NS(runtime=None)) == ""
     assert run_key(NS(runtime=NS(config=None))) == ""
@@ -238,7 +238,7 @@ def test_ONE_RUN_IS_ONE_KEY_AT_BOTH_SEAMS() -> None:
     """**`runtime.config` exists on a `ToolCallRequest` and NOT on a `ModelRequest`**, so every model-seam caller once
     got `""` -- one record for every run in the process, reported as an answer. This asks a real agent, at both
     seams, and asserts they agree."""
-    from rag_wright.harness.seen import run_key
+    from acumenwright.harness.seen import run_key
 
     keys: dict[str, str] = {}
 
@@ -485,7 +485,7 @@ async def test_ENCODING_DOES_NOT_BLOCK_THE_EVENT_LOOP() -> None:
 def test_A_RESPONSE_THAT_REPEATS_ONE_CALL_IS_COLLAPSED() -> None:
     """**Live, one turn emitted the structured response 726 times**, each rejected separately into the context: 25,393
     output tokens in one turn. Identity is `(name, args)`, so this is repetition rather than breadth."""
-    from rag_wright.harness.seen import OneAnswerPerTurn
+    from acumenwright.harness.seen import OneAnswerPerTurn
 
     said = AIMessage(content="", tool_calls=[{"name": "FabricFindings", "args": {"status": "done"}, "id": f"c{i}",
                                               "type": "tool_call"} for i in range(726)])
@@ -499,7 +499,7 @@ def test_A_RESPONSE_THAT_REPEATS_ONE_CALL_IS_COLLAPSED() -> None:
 def test_PARALLEL_CALLS_TO_ONE_TOOL_ARE_NOT_REPETITION() -> None:
     """**The failure that would matter more than the saving.** Reading five swatches in one turn is wanted behaviour --
     same tool, different arguments. Collapsing on NAME would destroy it."""
-    from rag_wright.harness.seen import OneAnswerPerTurn
+    from acumenwright.harness.seen import OneAnswerPerTurn
 
     said = AIMessage(content="", tool_calls=[{"name": "read_swatch", "args": {"swatch": s, "question": "weight?"},
                                               "id": s, "type": "tool_call"} for s in ("s1", "s2", "s3", "s4", "s5")])
@@ -509,7 +509,7 @@ def test_PARALLEL_CALLS_TO_ONE_TOOL_ARE_NOT_REPETITION() -> None:
 
 def test_A_HEALTHY_RESPONSE_IS_RETURNED_UNTOUCHED() -> None:
     """A guard that rebuilds every message is a guard that can corrupt one."""
-    from rag_wright.harness.seen import OneAnswerPerTurn
+    from acumenwright.harness.seen import OneAnswerPerTurn
 
     said = AIMessage(content="here you go", tool_calls=[{"name": "match_compositions",
                                                          "args": {"requirements": "outerwear"}, "id": "a",
@@ -521,7 +521,7 @@ def test_A_HEALTHY_RESPONSE_IS_RETURNED_UNTOUCHED() -> None:
 def test_THE_COLLAPSE_HAPPENS_BEFORE_THE_FRAMEWORK_SEES_IT() -> None:
     """**End to end**, because the value is entirely in where it sits: the framework emits one error per call, so a
     response caught after it has already cost the context."""
-    from rag_wright.harness.seen import OneAnswerPerTurn
+    from acumenwright.harness.seen import OneAnswerPerTurn
 
     ran: list[str] = []
 

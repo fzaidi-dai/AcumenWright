@@ -6,7 +6,7 @@ from __future__ import annotations
 import concurrent.futures
 import contextvars
 
-from rag_wright.models.usage import record_usage, usage_capturing, usage_scope
+from acumenwright.models.usage import record_usage, usage_capturing, usage_scope
 
 
 def test_records_calls_tokens_cost_latency_per_model_and_total():

@@ -15,8 +15,8 @@ import pytest
 from langchain_core.messages import AIMessage
 from pydantic import BaseModel
 
-from rag_wright.harness import RunBudget, WhatTheRunSpent, build_chat_agent, start_run, thread_for, worker_spec
-from rag_wright.models.profiles import ModelRole, model_for
+from acumenwright.harness import RunBudget, WhatTheRunSpent, build_chat_agent, start_run, thread_for, worker_spec
+from acumenwright.models.profiles import ModelRole, model_for
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings, scripted
 from tests.harness.precedents import _delegate
 
@@ -62,9 +62,9 @@ def test_TWO_REAL_NESTED_AGENTS_TOGETHER_STAY_WITHIN_THEIR_CALLERS_SHARE(
         model_calls: int, nested_calls: int, monkeypatch: pytest.MonkeyPatch) -> None:
     """WP-1b: the calling worker is scripted, each agent it invokes is a whole harness on the real model. Each needs two
     calls; in the second case the caller's share leaves the two of them three."""
-    from rag_wright.capabilities import manifests, registry
-    from rag_wright.harness import AgentDoor, agent_tool
-    from rag_wright.pack_sdk import AgentBoundary
+    from acumenwright.capabilities import manifests, registry
+    from acumenwright.harness import AgentDoor, agent_tool
+    from acumenwright.pack_sdk import AgentBoundary
 
     here = "tests.harness.test_harness_run_budget_live"
     monkeypatch.setattr(manifests, "MANIFEST_SPECS", {})
@@ -110,7 +110,7 @@ class Found(BaseModel):
 
 
 def swatch_finder(resources: Any) -> Any:
-    from rag_wright.harness import AgentCapability, AgentDoor
+    from acumenwright.harness import AgentCapability, AgentDoor
 
     definition = dataclasses.replace(_fabric(), workers=(_named("worker_1"),), routing=None,
                                      budget=RunBudget(model_calls=20, reserve=1))
@@ -120,7 +120,7 @@ def swatch_finder(resources: Any) -> Any:
 
 def test_A_REAL_WORKER_CUT_OFF_BY_ITS_CAP_READS_BACK_AS_PARTIAL() -> None:
     """WP-1c: capped at one model call, the worker has its tool's result and no call left to report it with."""
-    from rag_wright.harness import AgentDoor, RunOutcome
+    from acumenwright.harness import AgentDoor, RunOutcome
 
     def capped(context: Any, resources: Any, ledger: Any = None) -> dict:
         return worker_spec("capped", "Finds fabric compositions matching a requirement set.",

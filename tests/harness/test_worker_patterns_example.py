@@ -27,7 +27,7 @@ def example(monkeypatch: pytest.MonkeyPatch) -> Any:
         """The decision model, which finds every ticket alike but the door's."""
         return dict.fromkeys(questions, 0.0 if "door" in str(state["report"]) else 1.0)
 
-    monkeypatch.setattr("rag_wright.harness.decider.Decider.yes_no", alike)
+    monkeypatch.setattr("acumenwright.harness.decider.Decider.yes_no", alike)
     spec = importlib.util.spec_from_file_location("worker_patterns_example", EXAMPLE)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module

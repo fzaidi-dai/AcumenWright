@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from docling_core.types.doc.document import DoclingDocument
 
-from rag_wright.capabilities.parsing import (
+from acumenwright.capabilities.parsing import (
     ParsedDocument,
     load_document,
     parse,
@@ -169,7 +169,7 @@ def _image_only_pdf(path: Path, lines: list[str]) -> Path:
 
 @pytest.mark.parse
 def test_real_pdf_parses_into_structured_representation(tmp_path):
-    from rag_wright.capabilities.parsing import DoclingParser
+    from acumenwright.capabilities.parsing import DoclingParser
 
     pdf = _text_layer_pdf(tmp_path / "maintenance-report.pdf", _REPORT)
 
@@ -183,7 +183,7 @@ def test_real_pdf_parses_into_structured_representation(tmp_path):
 
 @pytest.mark.parse
 def test_real_scanned_filing_ocrs_to_text(tmp_path):
-    from rag_wright.capabilities.parsing import DoclingParser
+    from acumenwright.capabilities.parsing import DoclingParser
 
     scan = _image_only_pdf(tmp_path / "maintenance-report-scan.pdf", _REPORT)
 
@@ -202,7 +202,7 @@ def test_docling_models_load_once_per_thread_not_once_per_document(monkeypatch):
 
     import docling.document_converter as dc
 
-    from rag_wright.capabilities import parsing
+    from acumenwright.capabilities import parsing
 
     built = []
 

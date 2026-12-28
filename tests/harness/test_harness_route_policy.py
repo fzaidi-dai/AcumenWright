@@ -9,8 +9,8 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.api import ModelProfile, register_model_profile
-from rag_wright.harness import Cascade, Refused, Route, RoutePolicy, RunOutcome, TaskKind
+from acumenwright.api import ModelProfile, register_model_profile
+from acumenwright.harness import Cascade, Refused, Route, RoutePolicy, RunOutcome, TaskKind
 from tests.harness.fabric import _a_context
 from tests.harness.test_harness_cascade import _around, _blocked
 from tests.harness.test_harness_patterns import DISPATCH, _ask, _call, _door, _reports, _told
@@ -21,7 +21,7 @@ MEMBERS = {"plain": "t-plain", "reader": "t-reader", "eyes": "t-eyes"}
 
 @pytest.fixture(autouse=True)
 def profiles(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.models import profiles as registered
+    from acumenwright.models import profiles as registered
 
     monkeypatch.setattr(registered, "PROFILES", dict(registered.PROFILES))
     for name, kinds, context in (("t-plain", TEXT, 8_000), ("t-reader", TEXT, 1_000_000), ("t-eyes", SEES, 200_000),
@@ -76,7 +76,7 @@ def test_A_KIND_THAT_CANNOT_BE_TOLD_RUNS_THE_DEFAULT() -> None:
 @pytest.mark.parametrize(("answer", "member"), [(("photo", 0.9), "eyes"), (("photo", 0.3), "plain"), (None, "plain")],
                          ids=["sure", "unsure", "unavailable"])
 def test_WITH_NO_FUNCTION_THE_DECISION_MODEL_TELLS_THE_KIND(answer: Any, member: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.harness.decider import Decider, Routed
+    from acumenwright.harness.decider import Decider, Routed
 
     asked: list = []
 
@@ -91,7 +91,7 @@ def test_WITH_NO_FUNCTION_THE_DECISION_MODEL_TELLS_THE_KIND(answer: Any, member:
 
 def test_WHAT_THE_TASK_ITSELF_CARRIES_IS_CHECKED_WHATEVER_ITS_KIND_SAYS() -> None:
     photo = [HumanMessage([{"type": "text", "text": "What is this?"}, {"type": "image", "url": "http://x/a.png"}])]
-    from rag_wright.harness.policy import carried_by
+    from acumenwright.harness.policy import carried_by
 
     assert carried_by(photo).input_kinds == {"text", "image"}
     assert carried_by([HumanMessage("word " * 40_000)]).context_tokens > 40_000
@@ -220,8 +220,8 @@ def test_A_TASK_ANSWERED_BY_A_PERSON_IS_STILL_CHECKED_BEFORE_IT_MOVES_UP() -> No
 
 def test_THE_CHOICES_MADE_WHEN_A_MEMBER_IS_BUILT_FOLLOW_ITS_OWN_MODEL(monkeypatch: pytest.MonkeyPatch) -> None:
     """A member is compiled on its own profile, so one whose model may not act by code is not given the interpreter."""
-    from rag_wright.harness import CodeActing, build_worker, worker_spec
-    from rag_wright.harness.patterns import members_of
+    from acumenwright.harness import CodeActing, build_worker, worker_spec
+    from acumenwright.harness.patterns import members_of
     from tests.harness.fabric import FabricFindings, _settings
 
     monkeypatch.setenv("OPENROUTER_API_KEY", "or-test")

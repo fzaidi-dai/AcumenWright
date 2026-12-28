@@ -17,7 +17,7 @@ from langchain_core.messages import ToolMessage
 from langchain_core.tools import tool
 from pydantic import BaseModel
 
-from rag_wright.harness import AgentDoor, CodeActing, worker_spec
+from acumenwright.harness import AgentDoor, CodeActing, worker_spec
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.test_harness_code_acting import _call
 from tests.harness.test_harness_patterns import _metered

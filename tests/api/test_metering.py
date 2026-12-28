@@ -14,8 +14,8 @@ import asyncio
 import pytest
 from fastmcp import Client
 
-from rag_wright.api.metering import USAGE_META, UsageRecord, collected, metered
-from rag_wright.models.usage import record_sandbox_seconds, record_usage
+from acumenwright.api.metering import USAGE_META, UsageRecord, collected, metered
+from acumenwright.models.usage import record_sandbox_seconds, record_usage
 from tests.harness.test_harness_agent_capability import SCRIPT, _call, _register, catalog  # noqa: F401 (isolates the catalogue)
 
 
@@ -85,8 +85,8 @@ def _priced_tagger(resources, inputs):
 
 
 async def test_A_DIRECT_CAPABILITY_CALL_IS_METERED_TO_THE_SINK_AND_IN_ITS_META(monkeypatch) -> None:
-    from rag_wright.api import build_capability_mcp
-    from rag_wright.capabilities import manifests as m
+    from acumenwright.api import build_capability_mcp
+    from acumenwright.capabilities import manifests as m
     from tests.api.test_mcp import _handle
 
     monkeypatch.setattr(m, "MANIFEST_SPECS", dict(m.MANIFEST_SPECS))
@@ -107,7 +107,7 @@ async def test_A_DIRECT_CAPABILITY_CALL_IS_METERED_TO_THE_SINK_AND_IN_ITS_META(m
 
 def _metered_model(*messages):
     """A scripted model metered as a real one is (`_AgentCallMeter`), so its calls reach the usage scope."""
-    from rag_wright.models.seam import _AgentCallMeter
+    from acumenwright.models.seam import _AgentCallMeter
     from tests.harness.fabric import scripted
 
     model = scripted(*messages)
@@ -116,7 +116,7 @@ def _metered_model(*messages):
 
 
 def _door(model, sink):
-    from rag_wright.harness.door import AgentDoor
+    from acumenwright.harness.door import AgentDoor
     from tests.harness.fabric import _fabric, _resources, _settings
 
     return AgentDoor(definition=_fabric(), resources_for=lambda context: _resources(), settings=_settings(),
@@ -132,7 +132,7 @@ def _context():
 async def test_AN_AGENT_RUN_ASKED_OVER_MCP_IS_METERED_AND_ITS_RECORD_RETURNED() -> None:
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness.mcp import build_agent_mcp
+    from acumenwright.harness.mcp import build_agent_mcp
 
     sink = Sink()
     door = _door(_metered_model(AIMessage(content="Three jerseys.")), sink)
@@ -161,7 +161,7 @@ async def test_A_RUN_IN_THE_BACKGROUND_IS_METERED_WHEN_IT_FINISHES() -> None:
 
 
 async def test_AN_OPERATION_CALL_IS_METERED_UNDER_THE_CALLERS_SCOPE() -> None:
-    from rag_wright.harness.mcp import build_operations_mcp
+    from acumenwright.harness.mcp import build_operations_mcp
     from tests.harness.fabric import _resources
     from tests.harness.test_harness_operations_mcp import ShopSurface
 
@@ -176,7 +176,7 @@ async def test_AN_OPERATION_CALL_IS_METERED_UNDER_THE_CALLERS_SCOPE() -> None:
 
 
 async def test_AN_AGENT_CAPABILITYS_FIRST_CALL_IS_RECORDED_UNDER_THE_RUN_IT_STARTED() -> None:
-    from rag_wright.api import build_capability_mcp
+    from acumenwright.api import build_capability_mcp
 
     _register("swatch_finder", "worker_agent")
     SCRIPT[:] = [_call("match_compositions", {"requirements": "poplin"}, "w1"),

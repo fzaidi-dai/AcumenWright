@@ -13,9 +13,9 @@ from pathlib import Path
 from docling_core.types.doc import DoclingDocument
 from langgraph.types import RetryPolicy
 
-from rag_wright.capabilities.parsing import ParsedDocument, parse
-from rag_wright.capabilities.rlm_chunking import BoundarySpan
-from rag_wright.subgraphs.semantic_chunking import build_semantic_chunking
+from acumenwright.capabilities.parsing import ParsedDocument, parse
+from acumenwright.capabilities.rlm_chunking import BoundarySpan
+from acumenwright.subgraphs.semantic_chunking import build_semantic_chunking
 
 _FAST_RETRY = RetryPolicy(max_attempts=3, initial_interval=0.0)  # no backoff sleeps in tests
 

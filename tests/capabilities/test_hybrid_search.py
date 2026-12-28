@@ -11,14 +11,14 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.capabilities.hybrid_search import (
+from acumenwright.capabilities.hybrid_search import (
     Candidate,
     HybridSearchResult,
     hybrid_search,
 )
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 
 class _FakeEmbedder:

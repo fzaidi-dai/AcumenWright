@@ -1,12 +1,12 @@
 """PS-4 (G19): a product composing its own question answering over engine retrieval generates a grounded, cited
-answer and judges span relevance from `rag_wright.api`, the model resolved from the workspace's roles."""
+answer and judges span relevance from `acumenwright.api`, the model resolved from the workspace's roles."""
 from __future__ import annotations
 
 import asyncio
 
-from rag_wright.api import (AnswerKind, Condition, EngineConfig, EvidenceItem, GeneratedAnswer, ModelRole,
+from acumenwright.api import (AnswerKind, Condition, EngineConfig, EvidenceItem, GeneratedAnswer, ModelRole,
                             Relevance, RelevanceVerdict, StoreConfig, agenerate_answer, ajudge_spans)
-from rag_wright.api.workspace import WorkspaceHandle
+from acumenwright.api.workspace import WorkspaceHandle
 
 _CID = "doc_md:0:0123456789abcdef"
 
@@ -32,7 +32,7 @@ def _patch_answer_model(monkeypatch, answer):
         built["model"] = _StubAnswerModel(answer)
         return built["model"]
 
-    monkeypatch.setattr("rag_wright.capabilities.answer_generator.answer_model_for", _for)
+    monkeypatch.setattr("acumenwright.capabilities.answer_generator.answer_model_for", _for)
     return built
 
 
@@ -71,7 +71,7 @@ def test_judge_uses_the_workspace_structured_model_and_returns_final_verdicts(mo
 
         return judge
 
-    monkeypatch.setattr("rag_wright.capabilities.span_relevance_judgment.build_arelevance_judge_fn", _build)
+    monkeypatch.setattr("acumenwright.capabilities.span_relevance_judgment.build_arelevance_judge_fn", _build)
     ws = _ws(**{ModelRole.STRUCTURED_REASONING.value: "my/judge-model"})
     out = asyncio.run(ajudge_spans([("a", [("term", "30 days")]), ("b", [])], Condition(category="payment"),
                                    ws=ws))
@@ -82,7 +82,7 @@ def test_judge_uses_the_workspace_structured_model_and_returns_final_verdicts(mo
 
 
 def test_the_exports_are_public():
-    from rag_wright import api
+    from acumenwright import api
 
     assert {"agenerate_answer", "ajudge_spans", "EvidenceItem", "GeneratedAnswer", "AnswerKind", "RelevanceVerdict",
             "Relevance", "Condition"} <= set(api.__all__)
@@ -96,7 +96,7 @@ def test_generation_guidance_reaches_the_prompt(monkeypatch):
 
 
 def test_the_generation_method_is_domain_neutral():
-    from rag_wright.capabilities.answer_generator import generation_method
+    from acumenwright.capabilities.answer_generator import generation_method
 
     text = generation_method().lower()
     assert "contract" not in text and "liability" not in text and "clause" not in text

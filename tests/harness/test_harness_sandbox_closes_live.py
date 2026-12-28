@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from rag_wright.harness import (CodeActing, RunOutcome, SandboxProfile, SnapshotGone, register_sandbox_backend,
+from acumenwright.harness import (CodeActing, RunOutcome, SandboxProfile, SnapshotGone, register_sandbox_backend,
                                 register_sandbox_profile)
-from rag_wright.sandboxes import sandbox_profile
+from acumenwright.sandboxes import sandbox_profile
 from tests.harness.fabric import _a_context
 from tests.harness.modal_account import require_the_env_account
 from tests.harness.sandboxes import FakeSandboxes
@@ -110,7 +110,7 @@ def test_ON_THE_STAND_IN() -> None:
 @pytest.mark.sandbox
 def test_ON_MODAL() -> None:
     require_the_env_account()
-    from rag_wright.sandboxes.modal import ModalSandboxes
+    from acumenwright.sandboxes.modal import ModalSandboxes
 
     asyncio.run(_check("modal", ModalSandboxes(max_concurrent=1), no_such_snapshot="im-0000000000000000000000"))
 
@@ -119,7 +119,7 @@ def test_ON_MODAL() -> None:
 def test_ON_MODAL_A_SANDBOX_THAT_COULD_NOT_BE_SET_UP_IS_ENDED(monkeypatch: pytest.MonkeyPatch) -> None:
     """One sandbox: Modal makes it and tags it, and making its folders fails here."""
     require_the_env_account()
-    from rag_wright.sandboxes.modal import ModalSandboxes, ModalSession
+    from acumenwright.sandboxes.modal import ModalSandboxes, ModalSession
 
     made: list[ModalSession] = []
 

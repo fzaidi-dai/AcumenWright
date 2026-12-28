@@ -1,0 +1,12 @@
+# Added by machine.py on a machine created with an accelerator (GPU=... in provision.py). compose.yaml itself asks for
+# none, so it runs unchanged on a laptop and on a machine without one.
+services:
+  app: &accelerator
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  job: *accelerator

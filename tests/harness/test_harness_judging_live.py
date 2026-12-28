@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from rag_wright.api import measure_usage
-from rag_wright.harness import Called, Checked, Judge, RunOutcome, Same, WorkerReport
+from acumenwright.api import measure_usage
+from acumenwright.harness import Called, Checked, Judge, RunOutcome, Same, WorkerReport
 from tests.harness.test_harness_cascade_live import _ask
 
 pytestmark = pytest.mark.model

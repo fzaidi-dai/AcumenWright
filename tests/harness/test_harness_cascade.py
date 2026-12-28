@@ -13,8 +13,8 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.harness import Cascade, Checked, Route, RunBudget, RunOutcome
-from rag_wright.harness.patterns import _called, brief_after
+from acumenwright.harness import Cascade, Checked, Route, RunBudget, RunOutcome
+from acumenwright.harness.patterns import _called, brief_after
 from tests.harness.fabric import FabricFindings, _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import (DISPATCH, MODELS, NoOperations, _ask, _door, _reports, _told,
@@ -243,7 +243,7 @@ def test_THE_DECISION_RECORD_HOLDS_ONE_DISPATCH_AND_ITS_LAST_REPORT() -> None:
     door = _door(Cascade(MODELS), DISPATCH, _blocked(), _reports("poplin", ident="r2"), AIMessage(content="Matched."),
                  entry="orchestrator")
     door._agent(_a_context(), "r")
-    from rag_wright.harness import thread_for
+    from acumenwright.harness import thread_for
 
     thread = thread_for(_a_context(), "r")
     ledger = door._carried[thread]["ledger"].of(thread)
@@ -267,7 +267,7 @@ def test_A_CASCADE_HAS_SOMEBODY_TO_MOVE_UP_TO() -> None:
 ], ids=["undeclared", "declared", "no tools", "a route"])
 def test_A_WORKER_NOT_DECLARED_SAFE_TO_REPEAT_IS_WARNED_OF_ONCE(pattern: Any, tools: Any, warned: int,
                                                                 caplog: pytest.LogCaptureFixture) -> None:
-    from rag_wright.harness.patterns import _warn_it_may_repeat
+    from acumenwright.harness.patterns import _warn_it_may_repeat
 
     _warn_it_may_repeat.cache_clear()
     with caplog.at_level(logging.WARNING):

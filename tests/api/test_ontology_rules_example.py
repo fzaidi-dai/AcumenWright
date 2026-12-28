@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 import examples.ontology_rules as example
-from rag_wright.api import Span, TableRow, Unit
-from rag_wright.ontology.rules import load_pack_rules
+from acumenwright.api import Span, TableRow, Unit
+from acumenwright.ontology.rules import load_pack_rules
 
 COLUMNS = ["Test", "Batch", "Strength", "Unit", "Operator"]
 
@@ -40,8 +40,8 @@ def test_each_rule_of_the_pack_does_what_its_comment_says(row, breach, written):
 
 def test_it_reaches_the_engine_only_through_the_api():
     tree = ast.parse(Path(example.__file__).read_text(encoding="utf-8"))
-    names = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and "rag_wright" in (n.module or "")}
-    assert names == {"rag_wright.api"}
+    names = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and "acumenwright" in (n.module or "")}
+    assert names == {"acumenwright.api"}
 
 
 @pytest.mark.store

@@ -10,12 +10,12 @@ regenerable from the committed specs, so it is safe to re-run. A live RegistrySt
 
 from __future__ import annotations
 
-from rag_wright.capabilities.ard import registry_root
-from rag_wright.capabilities.manifests import MANIFEST_SPECS, publish_all
+from acumenwright.capabilities.ard import registry_root
+from acumenwright.capabilities.manifests import MANIFEST_SPECS, publish_all
 
 
 def main() -> None:
-    from rag_wright.capabilities.manifests import engine_capabilities, register_capability
+    from acumenwright.capabilities.manifests import engine_capabilities, register_capability
 
     for manifest in engine_capabilities():  # EP-CORE-3: the catalog ships empty; this publishes the engine's own
         register_capability(manifest)

@@ -26,7 +26,7 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import (FileTrajectories, PostgresTrajectories, RunVerdict, check_trajectory_store,
+from acumenwright.harness import (FileTrajectories, PostgresTrajectories, RunVerdict, check_trajectory_store,
                                 export_trajectory, record_verdict, register_trajectory_store, trajectories, verdicts_on)
 from tests.harness.fabric import FabricContext, _a_context
 from tests.harness.precedents import _call
@@ -171,7 +171,7 @@ def _talk(server: Any) -> None:
     """A cascade that asks a person, on one server; the answer comes to another."""
     from langgraph.checkpoint.memory import InMemorySaver
 
-    from rag_wright.harness import Route
+    from acumenwright.harness import Route
     from tests.harness.test_harness_patterns import MODELS, NoOperations, _always, _door, _reports, ask_the_mill
 
     saver = InMemorySaver()
@@ -312,7 +312,7 @@ def test_A_DROPPED_CONNECTION_LOSES_NOTHING_AND_WRITES_NOTHING_TWICE(database: D
 
 
 def test_WITH_THE_DATABASE_DOWN_THE_RUN_GOES_ON_AND_SOON_STOPS_ASKING() -> None:
-    from rag_wright.harness import Route
+    from acumenwright.harness import Route
     from tests.harness.test_harness_patterns import MODELS, _always, _ask, _door, _reports
 
     register_trajectory_store(PostgresTrajectories(NOWHERE))
@@ -387,9 +387,9 @@ def test_A_SEARCH_OVER_MANY_RUNS_USES_ITS_INDEXES(database: Database) -> None:
 @pytest.mark.postgres
 def test_A_LIVE_RUNS_ROW_IS_WHAT_THE_METER_COUNTED(database: Database, tmp_path: Path) -> None:
     """A two-member cascade on the engine's default model (about 6 calls)."""
-    from rag_wright.api import measure_usage
-    from rag_wright.harness import AgentDoor, Cascade
-    from rag_wright.models.profiles import ModelRole, model_for
+    from acumenwright.api import measure_usage
+    from acumenwright.harness import AgentDoor, Cascade
+    from acumenwright.models.profiles import ModelRole, model_for
     from tests.harness.fabric import _fabric, _resources, _settings
     from tests.harness.test_harness_patterns import NoOperations, _matcher
 

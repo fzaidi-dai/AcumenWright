@@ -16,9 +16,9 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 from pydantic import BaseModel
 
-from rag_wright.api import InMemoryLedger, Paywall, build_capability_mcp
-from rag_wright.capabilities import manifests as m
-from rag_wright.pack_sdk import Pricing
+from acumenwright.api import InMemoryLedger, Paywall, build_capability_mcp
+from acumenwright.capabilities import manifests as m
+from acumenwright.pack_sdk import Pricing
 from tests.harness.test_harness_agent_capability import SCRIPT, _call, _register, catalog  # noqa: F401
 
 SEEN: list = []

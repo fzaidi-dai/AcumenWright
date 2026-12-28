@@ -5,7 +5,7 @@ ArcadeDB database. The engine owns the pipeline, `build_ingestion` (ADR-0124); y
 and any hook it wants to replace. The step-by-step playbook is the `building-an-ingestion-capability` skill.
 
 ```python
-from rag_wright.api import IngestSource, build_ingestion
+from acumenwright.api import IngestSource, build_ingestion
 
 pipeline = build_ingestion(
     extractor,                 # required: Unit -> UnitExtraction (your typed records)
@@ -24,7 +24,7 @@ report = await pipeline.aingest(ws, ["a.pdf", IngestSource(path="b.xlsx", table_
 ```
 
 A hook replaces the default for every document. To change the default in a few places, call it and adjust: the
-default segmenter is `rag_wright.pack_sdk.segment_layout(chunk_id, text, layout)`.
+default segmenter is `acumenwright.pack_sdk.segment_layout(chunk_id, text, layout)`.
 
 ## The stages
 
@@ -73,7 +73,7 @@ optional `unit_representative` and `unit_labels` (per file, snippets each found 
 `""` for none) it measures labelling: `labels.accuracy`, per-label results and confusions.
 
 ```python
-from rag_wright.api import evaluate_ingestion
+from acumenwright.api import evaluate_ingestion
 
 gold = {"spec_sheet.pdf": [{"text": "knitted on a 30-inch machine", "label": "construction"},
                            {"text": "Customer: Northwind Apparel", "label": ""}]}
@@ -132,7 +132,7 @@ the other again to bring it back.
 **To take a whole document out**, with the files embedded in it, call `remove_document` (or `aremove_document`):
 
 ```python
-from rag_wright.api import remove_document
+from acumenwright.api import remove_document
 
 report = remove_document(ws, "report_pdf")   # report.removed, report.kept
 ```
@@ -144,7 +144,7 @@ types your ingestion writes, and touches nothing until you give them. The parsed
 writing it with `kg_update`; the engine cannot tell a plain write from an old value.
 
 ```python
-from rag_wright.api import KgNode, correct_record, corrections, undo_correction
+from acumenwright.api import KgNode, correct_record, corrections, undo_correction
 
 record = KgNode("Reading", "reading_id", {"reading_id": "r1", "value": 412.0})   # the key, and only what to set
 correct_record(ws, record, by="lab lead", note="read off the gauge")
@@ -162,7 +162,7 @@ with your own `writer` too.
 `reject_record` instead of `kg_delete`; after a plain delete the next ingest writes it again.
 
 ```python
-from rag_wright.api import KgEdge, KgNode, kg_write, reject_record, rejections, undo_rejection
+from acumenwright.api import KgEdge, KgNode, kg_write, reject_record, rejections, undo_rejection
 
 reject_record(ws, KgNode("Reading", "reading_id", {"reading_id": "r7"}), by="lab lead", note="a page number")
 rejections(ws, "Reading")   # who, when, what it held, and which documents still give it

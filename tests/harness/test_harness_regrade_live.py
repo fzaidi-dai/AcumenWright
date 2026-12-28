@@ -8,8 +8,8 @@ import json
 
 import pytest
 
-from rag_wright.harness import Grading, Rule, build_chat_agent, regrade, start_run
-from rag_wright.models.profiles import ModelRole, model_for
+from acumenwright.harness import Grading, Rule, build_chat_agent, regrade, start_run
+from acumenwright.models.profiles import ModelRole, model_for
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 
 pytestmark = pytest.mark.model
@@ -23,7 +23,7 @@ LISTS_THE_MILLS = Rule(id="names-the-mills", applies_to=("chat-manager",), instr
 def test_a_live_graded_turn_is_stored_and_regraded_offline():
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
+    from acumenwright.api import engine_capabilities, register_capability
 
     load_dotenv(".env")
     register_capability(next(m for m in engine_capabilities() if m.slug == "jev_decision"))
@@ -57,8 +57,8 @@ def test_a_stored_run_regraded_one_rule_per_call_settles_each_rule_on_its_own(mo
     each criterion settled by the decision model; then both in one call, as the default asks."""
     from dotenv import load_dotenv
 
-    import rag_wright.api
-    from rag_wright.api import engine_capabilities, register_capability
+    import acumenwright.api
+    from acumenwright.api import engine_capabilities, register_capability
 
     load_dotenv(".env")
     register_capability(next(m for m in engine_capabilities() if m.slug == "jev_decision"))
@@ -72,13 +72,13 @@ def test_a_stored_run_regraded_one_rule_per_call_settles_each_rule_on_its_own(mo
     stored = json.loads(json.dumps(saved[0]))
 
     calls: list = []
-    real = rag_wright.api.ainvoke_model
+    real = acumenwright.api.ainvoke_model
 
     async def counted(name, inputs, **kwargs):
         calls.append(sorted(q["instructions"]["rule"] for q in inputs["questions"].values()))
         return await real(name, inputs, **kwargs)
 
-    monkeypatch.setattr(rag_wright.api, "ainvoke_model", counted)
+    monkeypatch.setattr(acumenwright.api, "ainvoke_model", counted)
     per_rule = asyncio.run(regrade(stored, rules=rules, rules_per_call=1))
     asked_per_rule, calls[:] = list(calls), []
     together = asyncio.run(regrade(stored, rules=rules))

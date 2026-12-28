@@ -11,7 +11,7 @@ import pytest
 
 from types import SimpleNamespace
 
-from rag_wright.capabilities.rlm_chunking import (
+from acumenwright.capabilities.rlm_chunking import (
     BoundarySpan,
     SingleCallBoundaryDiscoverer,
     _BoundaryList,

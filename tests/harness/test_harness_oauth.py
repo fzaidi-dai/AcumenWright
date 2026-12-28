@@ -14,8 +14,8 @@ import pytest
 from langchain_core.messages import AIMessage
 from starlette.testclient import TestClient
 
-from rag_wright.harness import AgentDoor, build_agent_mcp
-from rag_wright.harness.oauth import DEFAULT_CLIENT_REDIRECTS, McpAuth, mcp_auth
+from acumenwright.harness import AgentDoor, build_agent_mcp
+from acumenwright.harness.oauth import DEFAULT_CLIENT_REDIRECTS, McpAuth, mcp_auth
 from tests.harness.fabric import FabricContext, _fabric, _resources, _settings, scripted
 
 RESOURCE = "https://mcp.example.com/mcp"
@@ -203,7 +203,7 @@ def test_EVERY_AUTHORIZATION_RESPONSE_CARRIES_THE_ISSUER(proxy) -> None:
 
 
 def test_A_REQUEST_ONWARD_TO_THE_PROVIDER_IS_NOT_GIVEN_AN_ISSUER() -> None:
-    from rag_wright.harness.oauth import _issued
+    from acumenwright.harness.oauth import _issued
 
     onward = f"{ISSUER}/auth?response_type=code&client_id=c&state=s&redirect_uri=x".encode()
     assert _issued(b"location", onward, "https://mcp.example.com/") == (b"location", onward)

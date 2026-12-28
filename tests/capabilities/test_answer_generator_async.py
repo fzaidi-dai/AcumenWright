@@ -3,8 +3,8 @@ monkeypatched, no network.
 """
 from __future__ import annotations
 
-import rag_wright.capabilities.answer_generator as ag
-from rag_wright.capabilities.answer_generator import (
+import acumenwright.capabilities.answer_generator as ag
+from acumenwright.capabilities.answer_generator import (
     EvidenceItem,
     GeneratedAnswer,
     SeamReasonModel,

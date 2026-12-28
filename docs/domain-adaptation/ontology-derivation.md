@@ -13,7 +13,7 @@ agent, the `deriving-an-ontology` skill holds the how-to, how to measure it on y
 Register the capability and the decision model it uses, then invoke it by name over a workspace:
 
 ```python
-from rag_wright.api import (OntologyProposal, ainvoke_subgraph, engine_capabilities, open_workspace,
+from acumenwright.api import (OntologyProposal, ainvoke_subgraph, engine_capabilities, open_workspace,
                             register_capability)
 
 for slug in ("jev_decision", "ontology_registry_derivation"):
@@ -61,13 +61,13 @@ bundle, frontmatter that does not parse.
 
 A schema's tables become classes, its columns attributes (typed as declared), its foreign keys relations and its
 closed lists (`CHECK ... IN`, `ENUM`) value sets; they join at Link. A `pg_dump --schema-only` script imports as
-written. For a live PostgreSQL database (`rag-wright[postgres]`), `postgres_ddl(conninfo)` reads its catalog as that
+written. For a live PostgreSQL database (`acumenwright[postgres]`), `postgres_ddl(conninfo)` reads its catalog as that
 script, and `infer_postgres(conninfo)` returns, as `ALTER TABLE` statements with their evidence, the foreign keys and
 closed lists its data shows but it does not declare (the decision model chooses only where a column's name does not
 say which table it points to: a few calls a database); review them, then pass both as `ddl`:
 
 ```python
-from rag_wright.api import infer_postgres, postgres_ddl
+from acumenwright.api import infer_postgres, postgres_ddl
 
 inferred = await infer_postgres(conninfo)  # read-only, 1,000 rows a column; review each statement and its evidence
 schema_sql = postgres_ddl(conninfo) + "\n" + "\n".join(inferred)
@@ -85,7 +85,7 @@ decision as a `ReviewDecision` (accept, optionally with a new parent, kind, or s
 synonym of a seed term, with free-text directions) and apply them:
 
 ```python
-from rag_wright.api import ReviewDecision, apply_decisions, emit_additions
+from acumenwright.api import ReviewDecision, apply_decisions, emit_additions
 
 reviewed = apply_decisions(proposal, decisions)   # a copy; the decisions are kept on it as labelled data
 Path("additions.ttl").write_text(emit_additions(reviewed))
@@ -98,7 +98,7 @@ The review screen is yours; the engine gives the items and applies the decisions
 The additions file holds OWL classes and properties and SKOS values under your namespace, each with its evidence
 and confidence (`eng:evidence`, `eng:confidence`); each covered wording as a `skos:altLabel` on its seed term; and a
 store vertex type (`eng:KgVertexType`) for each new class, with a key, its attributes and its edges. It loads as a
-pack (`rag_wright.pack_sdk.load_kg_schema`). `EngineConfig(pack=...)` takes one file, so merge the additions you accept
+pack (`acumenwright.pack_sdk.load_kg_schema`). `EngineConfig(pack=...)` takes one file, so merge the additions you accept
 into your pack (a Turtle merge: both files' triples in one graph), then open the workspace with it. Store property types are `STRING` until a reviewer sets them.
 
 Measured quality, on a procurement ontology with a third of it held out, is in the workstream's plan
@@ -111,7 +111,7 @@ units are checked against your pack as they are ingested; every new or uncertain
 workspace's store, with its quotes and the chunks they are in:
 
 ```python
-from rag_wright.api import build_ingestion, ontology_flagger, set_flag_status, term_flags
+from acumenwright.api import build_ingestion, ontology_flagger, set_flag_status, term_flags
 
 pipeline = build_ingestion(extract_unit, units_hook=ontology_flagger(["my_pack.ttl"]))
 await pipeline.aingest(ws, paths)
@@ -130,7 +130,7 @@ the workspace, checked to load with your pack first; the spans citing the term a
 `term_additions(ws, seed=...)` gives every delta as one `.ttl` to merge into your pack:
 
 ```python
-from rag_wright.api import ReviewDecision, term_additions, update_term
+from acumenwright.api import ReviewDecision, term_additions, update_term
 
 await update_term(ws, ReviewDecision(id=queue[0].key, action="accept", direction="a kind of cable work"),
                   seed=["my_pack.ttl"], namespace="https://example.org/my-domain/derived#")
@@ -152,7 +152,7 @@ them against the pack and the decisions applied so far, flags each the pack lack
 as its quote) and returns the share covered; the capability `ontology_question_coverage` does the same by name.
 
 ```python
-from rag_wright.api import question_coverage
+from acumenwright.api import question_coverage
 
 out = await question_coverage(ws, "Which lots include culverts?", seed=["my_pack.ttl"])
 out.coverage, out.uncovered   # e.g. 0.5, ['Culvert construction work']

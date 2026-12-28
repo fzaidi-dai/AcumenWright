@@ -20,10 +20,10 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 import fastmcp.server.dependencies as deps
-from rag_wright.api import InMemoryLedger, Paywall, build_capability_mcp
-from rag_wright.capabilities import manifests as m
-from rag_wright.models.usage import record_usage
-from rag_wright.pack_sdk import Pricing
+from acumenwright.api import InMemoryLedger, Paywall, build_capability_mcp
+from acumenwright.capabilities import manifests as m
+from acumenwright.models.usage import record_usage
+from acumenwright.pack_sdk import Pricing
 from tests.harness.test_harness_agent_capability import catalog  # noqa: F401 (isolates the catalogue)
 
 TOP_UP = "https://portal.example.com/credits"
@@ -145,7 +145,7 @@ async def test_THE_CALLER_CAN_READ_ITS_CREDITS(monkeypatch) -> None:
 def _door(ledger, *messages):
     from tests.api.test_metering import _metered_model
     from tests.harness.fabric import _fabric, _resources, _settings
-    from rag_wright.harness import AgentDoor
+    from acumenwright.harness import AgentDoor
 
     return AgentDoor(definition=_fabric(), resources_for=lambda context: _resources(), settings=_settings(),
                      model=_metered_model(*messages), name="fabric-desk",
@@ -179,7 +179,7 @@ async def test_A_PAUSED_RUN_PAYS_ITS_PER_CALL_PRICE_ONCE_AND_HOLDS_NOTHING_WHILE
 async def test_A_RUN_THE_ACCOUNT_CANNOT_COVER_IS_REFUSED_OVER_MCP_WITH_THE_TOP_UP_LINK() -> None:
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness.mcp import build_agent_mcp
+    from acumenwright.harness.mcp import build_agent_mcp
 
     door = _door(await _funded(5, "acme-mills"), AIMessage(content="Three jerseys."))
     async with Client(build_agent_mcp(door, scope_for=lambda token: _context())) as client:
@@ -188,7 +188,7 @@ async def test_A_RUN_THE_ACCOUNT_CANNOT_COVER_IS_REFUSED_OVER_MCP_WITH_THE_TOP_U
 
 
 async def test_A_RUN_NESTED_IN_A_CHARGED_CALL_IS_NOT_CHARGED_AGAIN() -> None:
-    from rag_wright.api import metered
+    from acumenwright.api import metered
 
     ledger = await _funded(100, "acme-mills")
     paywall = Paywall(ledger=ledger, credits_per_usd=1000, top_up_url=TOP_UP)
@@ -203,7 +203,7 @@ async def test_A_RUN_NESTED_IN_A_CHARGED_CALL_IS_NOT_CHARGED_AGAIN() -> None:
 async def test_A_PRICED_OPERATION_IS_CHARGED_AND_THE_AGENT_SERVER_READS_CREDITS() -> None:
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness.mcp import build_agent_mcp, build_operations_mcp
+    from acumenwright.harness.mcp import build_agent_mcp, build_operations_mcp
     from tests.harness.fabric import _resources
     from tests.harness.test_harness_operations_mcp import ShopSurface
 
@@ -236,8 +236,8 @@ async def test_A_MODEL_THAT_REPORTS_NO_COST_IS_CHARGED_BY_ITS_TOKENS(monkeypatch
 async def test_A_RUN_FOR_THE_BACKGROUND_THAT_CANNOT_BE_PAID_FOR_IS_REFUSED_AT_ONCE() -> None:
     from langchain_core.messages import AIMessage
 
-    from rag_wright.api import PaymentRequired
-    from rag_wright.harness.mcp import build_agent_mcp
+    from acumenwright.api import PaymentRequired
+    from acumenwright.harness.mcp import build_agent_mcp
 
     door = _door(await _funded(5, "acme-mills"), AIMessage(content="Three jerseys."))
     with pytest.raises(PaymentRequired):
@@ -272,8 +272,8 @@ async def test_A_CALL_FROM_A_VIEW_IS_CHARGED_ONCE_AND_A_VIEW_ONLY_TOOL_IS_STILL_
     """MA-2 (ADR-0164): the server cannot tell a view's call from the model's, so both pay the same, once."""
     from prefab_ui.components import Metric
 
-    from rag_wright.api import HtmlView, PrefabView
-    from rag_wright.harness.mcp import build_operations_mcp
+    from acumenwright.api import HtmlView, PrefabView
+    from acumenwright.harness.mcp import build_operations_mcp
     from tests.harness.fabric import _resources
     from tests.harness.test_harness_operations_mcp import ShopSurface
 

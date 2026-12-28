@@ -1,4 +1,4 @@
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix inc: <https://example.test/incidents#> .
 
 # AC-journey / DD-8 smoke domain: a tiny NON-CONTRACT pack ("incidents") declaring its OWN KG vertex + edge types

@@ -6,13 +6,13 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.pack_sdk import SourceDocument
+from acumenwright.pack_sdk import SourceDocument
 
 
 # --- aparsed_source_document: the async-bounded twin of parsed_source_document (for a hand-built ingest) --------
 
 async def test_aparsed_source_document_is_the_async_bounded_twin(monkeypatch):
-    import rag_wright.capabilities.document_parse as cip
+    import acumenwright.capabilities.document_parse as cip
 
     seen = {}
 
@@ -31,7 +31,7 @@ async def test_aparsed_source_document_is_the_async_bounded_twin(monkeypatch):
 async def test_aparsed_source_document_is_wall_clock_bounded(monkeypatch):
     import time
 
-    import rag_wright.capabilities.document_parse as cip
+    import acumenwright.capabilities.document_parse as cip
 
     def _slow(sid, name, data, *, cache_dir, metadata=None, include_hidden_sheets=True, tuning=None):
         time.sleep(0.5)  # a hung OCR/VLM escalation

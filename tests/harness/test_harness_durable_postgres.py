@@ -21,7 +21,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import SandboxProfile, register_sandbox_backend, register_sandbox_profile
+from acumenwright.harness import SandboxProfile, register_sandbox_backend, register_sandbox_profile
 from tests.harness.fabric import _a_context
 from tests.harness.sandboxes import FakeSandboxes
 from tests.harness.test_harness_across_a_pause import ASK, KEEPS, READ, WRITE, ReadsWhatItWasShown

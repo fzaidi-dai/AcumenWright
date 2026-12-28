@@ -1,6 +1,6 @@
-# Dependabot for a product built on the RAG_Wright engine. Copy to `.github/dependabot.yml` at Phase 0.
+# Dependabot for a product built on the AcumenWright engine. Copy to `.github/dependabot.yml` at Phase 0.
 #
-# When a `rag-wright` release lands on PyPI, this opens a PR bumping uv.lock (the engine in its own group, other
+# When an `acumenwright` release lands on PyPI, this opens a PR bumping uv.lock (the engine in its own group, other
 # dependencies in a second). Your CI, including the live engine-seam tests, gates each PR; merge on green.
 # pyproject keeps a `>=` floor; uv.lock holds the exact version, so the engine moves only through these PRs.
 #
@@ -14,9 +14,9 @@ updates:
       interval: "daily"
     groups:
       engine:
-        patterns: ["rag-wright"]
+        patterns: ["acumenwright"]
       other-dependencies:
         patterns: ["*"]
-        exclude-patterns: ["rag-wright"]
+        exclude-patterns: ["acumenwright"]
     commit-message:
       prefix: "deps"

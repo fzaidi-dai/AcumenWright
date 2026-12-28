@@ -20,11 +20,11 @@ from typing import Any
 
 import pytest
 
-from rag_wright.models.profiles import ModelRole, model_for
+from acumenwright.models.profiles import ModelRole, model_for
 from langchain_core.tools import StructuredTool
 from pydantic import Field
 
-from rag_wright.harness import (CodeActing, RunBudget, WhatTheRunSpent, WorkerReport, agent_chat_model,
+from acumenwright.harness import (CodeActing, RunBudget, WhatTheRunSpent, WorkerReport, agent_chat_model,
                                 build_chat_agent, start_run, worker_spec)
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 

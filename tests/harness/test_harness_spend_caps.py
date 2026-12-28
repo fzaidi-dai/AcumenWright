@@ -9,16 +9,16 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.api import InMemorySpend, ModelPrice, ModelProfile, SpendCap, SpendLimits, register_model_profile
-from rag_wright.harness import Cascade, Route, RoutePolicy, RunOutcome, TaskKind
-from rag_wright.models.spend import CapGuard, hold, spend_scope
+from acumenwright.api import InMemorySpend, ModelPrice, ModelProfile, SpendCap, SpendLimits, register_model_profile
+from acumenwright.harness import Cascade, Route, RoutePolicy, RunOutcome, TaskKind
+from acumenwright.models.spend import CapGuard, hold, spend_scope
 from tests.harness.test_harness_cascade import _around, _blocked
 from tests.harness.test_harness_patterns import _ask, _door, _reports
 
 
 @pytest.fixture(autouse=True)
 def profiles(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.models import profiles as registered
+    from acumenwright.models import profiles as registered
 
     monkeypatch.setattr(registered, "PROFILES", dict(registered.PROFILES))
     for name, dollars in (("t-cheap", 0.01), ("t-other", 0.01), ("t-strong", 1.0)):  # for 1,000 tokens
@@ -134,7 +134,7 @@ def test_A_POLICY_PASSES_OVER_A_MODEL_WITH_NO_MONEY_LEFT_AND_REFUSES_WHEN_NONE_H
 
 
 def test_A_VIEWS_CALL_KEEPS_TO_THE_CAPS_TOO(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.models import spend
+    from acumenwright.models import spend
     from tests.harness.fabric import _a_context
 
     seen: list = []

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import KgEdge, KgNode
+from acumenwright.api import KgEdge, KgNode
 from tests.ontology.test_rules import MUST_NAME_A_BATCH, TYPES, _batch, _result, _rules
 
 LINK = """

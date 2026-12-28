@@ -9,10 +9,10 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.api import (GoldItem, GoldSet, InMemorySpend, ModelPrice, ModelProfile, ScorerResult, SpendCap, SpendLimits,
+from acumenwright.api import (GoldItem, GoldSet, InMemorySpend, ModelPrice, ModelProfile, ScorerResult, SpendCap, SpendLimits,
                             arun_eval, register_model_profile)
-from rag_wright.harness import Cascade, Route, RunBudget, RunOutcome, agent_task, worker_spec
-from rag_wright.models.spend import CapGuard, hold
+from acumenwright.harness import Cascade, Route, RunBudget, RunOutcome, agent_task, worker_spec
+from acumenwright.models.spend import CapGuard, hold
 from tests.harness.fabric import FabricFindings, _a_context, _fabric
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import (DISPATCH, MODELS, NoOperations, _always, _door, _reports,
@@ -121,7 +121,7 @@ def test_A_REFUSED_TOOL_IS_REPORTED_EVEN_WHEN_THE_PRODUCT_TELLS_ITS_MODEL_OF_EVE
 
 
 def test_A_PROGRAM_CANNOT_CALL_A_REFUSED_TOOL(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.harness import CodeActing
+    from acumenwright.harness import CodeActing
 
     product = _Tools()
     program = _call("eval", {"code": "await tools.placeOrder({cloth: 'twill'})"}, "e1")
@@ -163,7 +163,7 @@ def test_A_QUESTION_THE_PERSON_ANSWERED_BEFORE_IS_ANSWERED_AND_ANOTHER_PAUSES_TH
 
 @pytest.fixture
 def priced(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.models import profiles as registered
+    from acumenwright.models import profiles as registered
 
     monkeypatch.setattr(registered, "PROFILES", dict(registered.PROFILES))
     register_model_profile(ModelProfile(model_id="t-ten-cents", context_tokens=100_000, input_kinds=frozenset({"text"}),
@@ -212,7 +212,7 @@ def test_A_CASE_LEAVES_NOTHING_TO_ANOTHER_OR_TO_THE_PRODUCT() -> None:
     door.store, door.paywall, door.pricing = memory, Charges(), object()
     definition = door.definition
     saver = door.checkpointer
-    from rag_wright.harness import door as doors
+    from acumenwright.harness import door as doors
 
     real = doors.AgentDoor._agent
 
@@ -242,7 +242,7 @@ def test_EACH_CASE_RUNS_IN_THE_SCOPE_THE_PRODUCT_GIVES_IT() -> None:
 
 
 def test_WHAT_IS_DERIVED_FROM_THE_WORKERS_IS_DERIVED_ONCE_FOR_ALL_CASES() -> None:
-    from rag_wright.harness import tiers
+    from acumenwright.harness import tiers
 
     door = _door(None, *[AIMessage(content="Twill.")] * 4, entry="orchestrator")
     before = len(tiers._WORKER_OPERATIONS)
@@ -257,7 +257,7 @@ def test_REPEATS_OF_A_CASE_ARE_RUNS_OF_THEIR_OWN() -> None:
 
 
 def test_A_FIXED_AGENT_IS_SHOWN_TO_FIX_WHAT_THE_OLD_ONE_GOT_WRONG() -> None:
-    from rag_wright.api import checked_by, compare_evals
+    from acumenwright.api import checked_by, compare_evals
 
     cases = [GoldItem(id=ident, input={"request": ident, "earlier": [], "questions": []}, expected=None,
                       metadata={"check": "matches_twill"}) for ident in ("one", "two")]

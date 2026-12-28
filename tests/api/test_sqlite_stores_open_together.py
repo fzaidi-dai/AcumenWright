@@ -13,7 +13,7 @@ import pytest
 
 _OPEN = """
 import sys
-from rag_wright.api import SqliteLedger, SqliteSpend
+from acumenwright.api import SqliteLedger, SqliteSpend
 make = {"ledger": SqliteLedger, "spend": SqliteSpend}[sys.argv[1]]
 print("ready", flush=True)
 sys.stdin.readline()

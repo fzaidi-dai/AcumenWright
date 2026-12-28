@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from rag_wright.harness import ProviderCapabilities, SandboxRun, SnapshotGone
+from acumenwright.harness import ProviderCapabilities, SandboxRun, SnapshotGone
 
 
 class FakeSession:

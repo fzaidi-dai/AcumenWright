@@ -15,12 +15,12 @@ import time
 
 import pytest
 
-from rag_wright.capabilities.embedding import (
+from acumenwright.capabilities.embedding import (
     ChunkEmbedding,
     embed_chunks_sync,
 )
-from rag_wright.capabilities.rlm_chunking import Chunk
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.capabilities.rlm_chunking import Chunk
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
 
 
 def _chunk(index: int) -> Chunk:
@@ -122,7 +122,7 @@ def test_concurrent_is_faster_than_serial():
 
 @pytest.mark.embed
 def test_real_bge_m3_produces_dense_and_sparse():
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     embedder = BGEM3Embedder()
     [embedding] = embed_chunks_sync([_chunk(0)], embedder=embedder)
@@ -147,7 +147,7 @@ class _ConcurrencyProbeModel:
     def encode(self, texts, **_kw):
         import numpy as np
 
-        from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
+        from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
         with self._counter_lock:
             self.in_flight += 1
             self.max_in_flight = max(self.max_in_flight, self.in_flight)
@@ -164,7 +164,7 @@ def test_bge_m3_encode_is_serialized_across_threads():
     # `encode` calls overlap -- the instance lock serializes them (an unguarded model would segfault the process).
     import concurrent.futures
 
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     probe = _ConcurrencyProbeModel()
     emb = BGEM3Embedder(model=probe)  # injected fake -> no real model load

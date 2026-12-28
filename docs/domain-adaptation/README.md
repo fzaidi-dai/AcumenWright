@@ -7,8 +7,8 @@ never an engine edit (ADR-0052, ADR-0066). Read [Concepts](../concepts.md) and [
 first.
 
 The dependency is one-way: the product depends on the engine package and never forks or edits it. It builds only on
-the three public tiers: `rag_wright.api` (the product's seam), `rag_wright.pack_sdk` (the pack's code) and
-`rag_wright.harness` (its agents), documented in [the API reference](../api/README.md). A need none of them covers is
+the three public tiers: `acumenwright.api` (the product's seam), `acumenwright.pack_sdk` (the pack's code) and
+`acumenwright.harness` (its agents), documented in [the API reference](../api/README.md). A need none of them covers is
 an engine request, never a workaround.
 
 ## How every phase is worked
@@ -17,7 +17,7 @@ The method is spec-driven: spec, plan, tasks, then one task at a time, each behi
 task the loop is the same in every phase:
 
 1. Name the task, its requirement and acceptance criterion.
-2. Ground every engine or library call (`library-grounding`, the `using-the-rag-wright-engine` skill's grounding
+2. Ground every engine or library call (`library-grounding`, the `using-acumenwright` skill's grounding
    lanes) before writing it.
 3. Define the contract, then write the failing test (`test-driven-development`); for a capability, its eval first
    (`creating-evals`).
@@ -60,7 +60,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 |---|---|
 | Goal | A product repo that builds on the engine and cannot drift from it |
 | Produces | The uv project with the engine dependency, its own ArcadeDB, the grounding lanes, the linked skills, the guard tests, the engine seam registering capabilities at startup |
-| Skills | `using-the-rag-wright-engine` |
+| Skills | `using-acumenwright` |
 | Docs | [Product starter](../templates/product-starter/README.md) (`CLAUDE.md`, the playbook), [Installation](../installation.md) |
 | Gate | The guard tests pass; `open_workspace` opens on the product's own store |
 
@@ -138,7 +138,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 
 | | |
 |---|---|
-| Goal | The product's agent on `rag_wright.harness`, its tools being the operations of phase 9 |
+| Goal | The product's agent on `acumenwright.harness`, its tools being the operations of phase 9 |
 | Produces | An `AgentDefinition` (tool surface, workers, prompts, rules), run with your checkpointer and memory store; optionally registered as an `agent` capability, served over MCP and sold by the call from prepaid credits |
 | Skills | `building-an-agent-harness`; `building-an-mcp-app` for views on the tools it serves over MCP |
 | Docs | [The harness](../harness.md), `examples/harness_quickstart.py`, `examples/agent_quickstart.py`, `examples/paid_desk.py`, `examples/mcp_app.py` |
@@ -160,7 +160,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 |---|---|
 | Goal | The product running where its users reach it, its spend and traces visible |
 | Produces | Deploy scripts (model server, web app, jobs) with their guard tests; tracing on |
-| Skills | `deploying-on-modal-for-engine-products` |
+| Skills | `deploying-on-modal-for-engine-products` (Modal), `deploying-on-gcp-for-engine-products` (a Google Cloud machine running Docker Compose) |
 | Docs | [Observability](../observability.md), [Configuration](../configuration.md) |
 | Gate | A live run on the deployed product, traced and metered |
 
@@ -170,7 +170,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 |---|---|
 | Goal | The spec's success criteria met end to end, and the product current with each engine release |
 | Produces | The success-criteria evals and their findings; each engine release adopted deliberately |
-| Skills | `creating-evals`, `using-the-rag-wright-engine` |
+| Skills | `creating-evals`, `using-acumenwright` |
 | Docs | [Releasing](../releasing.md), the starter playbook's dependency modes |
 | Gate | The success evals pass; after each engine upgrade, the surface guard and the live seam tests pass |
 

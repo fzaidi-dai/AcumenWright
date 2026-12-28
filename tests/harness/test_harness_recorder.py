@@ -13,7 +13,7 @@ import pytest
 from langchain_core.outputs import ChatGeneration, LLMResult
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import models
+from acumenwright.harness import models
 
 
 class Span:
@@ -111,7 +111,7 @@ async def test_through_the_real_middleware_a_retried_turn_beside_a_parallel_agen
     from langchain.agents.middleware import ModelRetryMiddleware
     from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 
-    from rag_wright.harness.errors import ADeadlineForOneModelTurn, ModelAttemptTooSlow
+    from acumenwright.harness.errors import ADeadlineForOneModelTurn, ModelAttemptTooSlow
 
     class Model(GenericFakeChatModel):
         slow_first: bool = False
@@ -146,8 +146,8 @@ def test_a_run_started_without_settings_is_still_traced():
     """PS-99: the recorder was attached only when the caller passed `settings`, so a run started as
     `start_run(agent, context, message=...)` emitted no generation at all (measured: a chat-manager run and an `rlm`
     worker's calls absent from Langfuse). Whether a run is traced is the engine's switch, not the caller's argument."""
-    from rag_wright.harness.models import GenerationRecorder
-    from rag_wright.harness.runs import _config
+    from acumenwright.harness.models import GenerationRecorder
+    from acumenwright.harness.runs import _config
     from tests.harness.test_greenfield_conformance import _a_context
 
     config = _config(None, "run-1", _a_context())
@@ -180,7 +180,7 @@ async def test_A_CALL_CANCELLED_AS_THE_RUN_ENDS_IS_CLOSED_AT_EVERY_DOOR(monkeypa
     """`stream_run` alone left it open: nothing follows the last call to close it, and no callback says it ended."""
     import asyncio
 
-    from rag_wright.harness import AgentDoor
+    from acumenwright.harness import AgentDoor
     from tests.harness.fabric import _a_context, _fabric, _resources, _settings, never_answers
 
     opened = []

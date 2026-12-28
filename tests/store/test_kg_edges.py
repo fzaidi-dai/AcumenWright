@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import KgEdge, KgNode
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import KgEdge, KgNode
 
 _TEST_DB = "ragwright_test_kg_edges"
 RECORD_TYPE = "Record"
@@ -20,7 +20,7 @@ VALUE_TYPE = "Value"
 
 # a neutral pack: records carrying typed property edges to shared value nodes (one value node per dimension=value)
 _PACK_TTL = """\
-@prefix eng: <https://ragwright.local/ontology/engine#> .
+@prefix eng: <https://acumenwright.local/ontology/engine#> .
 @prefix t: <https://example.test/kg-edges#> .
 t:Record a eng:KgVertexType ; eng:vertexName "Record" ;
     eng:kgProperty "record_id:STRING", "function:STRING" ; eng:uniqueIndexOn "record_id" .

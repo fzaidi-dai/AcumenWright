@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import asyncio
 
-from rag_wright.api import IdentifierRule, IngestionTuning, RecordTableRule, TaggedSpan, check_units
-from rag_wright.ingestion import group_units, segment_layout
+from acumenwright.api import IdentifierRule, IngestionTuning, RecordTableRule, TaggedSpan, check_units
+from acumenwright.ingestion import group_units, segment_layout
 
 
 def _units(text: str, **kw):
@@ -47,7 +47,7 @@ def test_the_fragment_floor_comes_from_tuning():
 
 
 def test_the_identifier_rule_comes_from_tuning(tmp_path):
-    from rag_wright.api import parse_document
+    from acumenwright.api import parse_document
 
     from tests.corpus._ooxml_fixtures import fake_pdf, make_xlsx, packager
 

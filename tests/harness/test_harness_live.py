@@ -13,11 +13,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from rag_wright.models.profiles import ModelRole, model_for
+from acumenwright.models.profiles import ModelRole, model_for
 from pydantic import BaseModel
 
-from rag_wright.api import measure_usage
-from rag_wright.harness import RunOutcome, build_chat_agent, read_run, resume_run, start_run
+from acumenwright.api import measure_usage
+from acumenwright.harness import RunOutcome, build_chat_agent, read_run, resume_run, start_run
 from tests.harness.test_greenfield_conformance import _a_context, _fabric, _resources
 
 pytestmark = pytest.mark.model
@@ -89,7 +89,7 @@ async def test_A_WORKER_ACTING_BY_CODE_ANSWERS_FROM_CALLS_ITS_PROGRAM_MADE(mode)
     call it either way, and the call is on the run's record whichever it chose."""
     from langgraph.checkpoint.memory import InMemorySaver
 
-    from rag_wright.harness import CodeActing, WhatTheRunCalled, agent_chat_model, worker_spec
+    from acumenwright.harness import CodeActing, WhatTheRunCalled, agent_chat_model, worker_spec
     from tests.harness.fabric import FabricFindings, FabricToolSurface
 
     def coder(context, resources, ledger=None):
@@ -119,8 +119,8 @@ async def test_OPENROUTER_reports_a_REAL_cost_and_the_recorder_finds_it():
     cost on the streaming path, so the recorder reads it back itself -- but only if `usage: {include: true}` reached
     the provider and the field is where `real_cost_of` looks. If this fails, agent runs silently price from
     Langfuse's table instead. One call, one word."""
-    from rag_wright.harness.models import GenerationRecorder, agent_chat_model
-    from rag_wright.api import profile_for
+    from acumenwright.harness.models import GenerationRecorder, agent_chat_model
+    from acumenwright.api import profile_for
 
     if profile_for(MODEL).backend != "openrouter":
         pytest.skip("not OpenRouter: a per-second-billed deployment reports no per-call cost, by design")
@@ -143,7 +143,7 @@ async def test_AN_AGENT_OVER_MCP_IS_ASKED_BACK_AND_ANSWERS_ON_A_REAL_MODEL(entry
     finishes on the caller's answer."""
     from fastmcp import Client
 
-    from rag_wright.harness import AgentDoor, build_agent_mcp
+    from acumenwright.harness import AgentDoor, build_agent_mcp
 
     door = AgentDoor(definition=dataclasses.replace(_fabric(), model_id_for=lambda settings: MODEL),
                      resources_for=lambda context: _resources(), settings=SimpleNamespace(), entry=entry)
@@ -166,7 +166,7 @@ async def test_A_CLIENT_THAT_CAN_BE_ASKED_IS_ASKED_INLINE_ON_A_REAL_MODEL():
     """MCP-2 live: the orchestrator's question goes to the client inside the one `ask` call, and the call finishes."""
     from fastmcp import Client
 
-    from rag_wright.harness import AgentDoor, build_agent_mcp
+    from acumenwright.harness import AgentDoor, build_agent_mcp
 
     door = AgentDoor(definition=dataclasses.replace(_fabric(), model_id_for=lambda settings: MODEL),
                      resources_for=lambda context: _resources(), settings=SimpleNamespace(), entry="orchestrator")
@@ -196,7 +196,7 @@ async def test_LONG_RUNS_OVER_MCP_ON_A_REAL_MODEL_WITH_VALKEY(monkeypatch):
     import fastmcp
     from fastmcp import Client
 
-    from rag_wright.harness import AgentDoor, ValkeyRuns, build_agent_mcp
+    from acumenwright.harness import AgentDoor, ValkeyRuns, build_agent_mcp
 
     url = os.environ.get("RAG_TEST_VALKEY_URL", "redis://127.0.0.1:6380/0")
     monkeypatch.setattr(fastmcp.settings.docket, "url", url)
@@ -241,8 +241,8 @@ async def test_OPERATIONS_OVER_MCP_REACH_EACH_CALLERS_OWN_WORKSPACE_BESIDE_A_LIV
     from fastmcp.utilities.tests import run_server_async
     from langchain_core.tools import tool
 
-    from rag_wright.api import EngineConfig, KgNode, StoreConfig, kg_count, kg_write, temporary_workspace
-    from rag_wright.harness import AgentDoor, build_agent_mcp, build_operations_mcp
+    from acumenwright.api import EngineConfig, KgNode, StoreConfig, kg_count, kg_write, temporary_workspace
+    from acumenwright.harness import AgentDoor, build_agent_mcp, build_operations_mcp
     from tests.harness.fabric import FabricContext
 
     config = EngineConfig(store=StoreConfig(
@@ -306,7 +306,7 @@ class SeasonConfirmed(BaseModel):
 
 def live_swatch_finder(resources):
     """AG-2 live: a `worker`-entry agent capability's factory."""
-    from rag_wright.harness import AgentCapability, AgentDoor
+    from acumenwright.harness import AgentCapability, AgentDoor
 
     door = AgentDoor(definition=dataclasses.replace(_fabric(), model_id_for=lambda settings: MODEL),
                      resources_for=lambda context: _resources(), settings=SimpleNamespace(), entry="worker",
@@ -319,7 +319,7 @@ _PLANNER_DOOR: dict = {}
 
 def live_season_planner(resources):
     """AG-2 live: an `orchestrator`-entry agent capability that pauses; one door, so its resume finds the run."""
-    from rag_wright.harness import AgentCapability, AgentDoor
+    from acumenwright.harness import AgentCapability, AgentDoor
 
     door = _PLANNER_DOOR.setdefault("door", AgentDoor(
         definition=dataclasses.replace(_fabric(), model_id_for=lambda settings: MODEL),
@@ -328,12 +328,12 @@ def live_season_planner(resources):
 
 
 async def test_AN_AGENT_CAPABILITY_IS_INVOKED_BY_NAME_AND_PAUSES_AND_RESUMES(monkeypatch):
-    """AG-2 live (ADR-0161): two agent capabilities invoked by name through `rag_wright.api.ainvoke_agent`. A worker
+    """AG-2 live (ADR-0161): two agent capabilities invoked by name through `acumenwright.api.ainvoke_agent`. A worker
     entry returns its report as the typed output; an orchestrator entry pauses on a question, is resumed with the
     answer, and its last answer is put into the output contract by one structured call."""
-    from rag_wright.api import CapabilityManifest, ainvoke_agent, register_canonical_slugs, register_capability
-    from rag_wright.capabilities import manifests, registry
-    from rag_wright.pack_sdk import AgentBoundary
+    from acumenwright.api import CapabilityManifest, ainvoke_agent, register_canonical_slugs, register_capability
+    from acumenwright.capabilities import manifests, registry
+    from acumenwright.pack_sdk import AgentBoundary
 
     monkeypatch.setattr(manifests, "MANIFEST_SPECS", {})
     monkeypatch.setattr(registry, "_canonical_slugs", set(registry.ENGINE_CAPABILITY_SLUGS))
@@ -370,7 +370,7 @@ _INNER_DOOR: dict = {}
 
 def live_inner_finder(resources):
     """AG-3 live: the inner agent, a whole harness (its own orchestrator and workers), one door per process."""
-    from rag_wright.harness import AgentCapability, AgentDoor
+    from acumenwright.harness import AgentCapability, AgentDoor
 
     door = _INNER_DOOR.setdefault("door", AgentDoor(
         definition=dataclasses.replace(_fabric(), model_id_for=lambda settings: MODEL),
@@ -391,10 +391,10 @@ async def test_TWO_LEVELS_OF_HARNESS_THE_INNER_ONE_INVOKED_BY_NAME_FROM_A_WORKER
     """AG-3 live (ADR-0161): an outer harness whose worker invokes, by name, an inner agent capability that is itself
     a whole harness. The inner run is under the outer scope and thread, within the worker's share, and its spend is
     the worker's."""
-    from rag_wright.api import CapabilityManifest, register_canonical_slugs, register_capability
-    from rag_wright.capabilities import manifests, registry
-    from rag_wright.harness import AgentDoor, WhatTheRunSpent, agent_tool, worker_spec
-    from rag_wright.pack_sdk import AgentBoundary
+    from acumenwright.api import CapabilityManifest, register_canonical_slugs, register_capability
+    from acumenwright.capabilities import manifests, registry
+    from acumenwright.harness import AgentDoor, WhatTheRunSpent, agent_tool, worker_spec
+    from acumenwright.pack_sdk import AgentBoundary
     from tests.harness.fabric import FabricFindings
 
     monkeypatch.setattr(manifests, "MANIFEST_SPECS", {})
@@ -429,7 +429,7 @@ async def test_TWO_LEVELS_OF_HARNESS_THE_INNER_ONE_INVOKED_BY_NAME_FROM_A_WORKER
         return agent
 
     monkeypatch.setattr(outer, "_agent", keeping)
-    from rag_wright.harness import AgentCapability
+    from acumenwright.harness import AgentCapability
 
     inner_calls, real_ask = [], AgentCapability.ask
 
@@ -462,10 +462,10 @@ async def test_AN_AGENT_CAPABILITY_SERVED_OVER_MCP_PAUSES_AND_FINISHES_ON_A_REAL
 
     from fastmcp import Client
 
-    from rag_wright.api import (CapabilityManifest, build_capability_mcp, publish, register_canonical_slugs,
+    from acumenwright.api import (CapabilityManifest, build_capability_mcp, publish, register_canonical_slugs,
                                 register_capability)
-    from rag_wright.capabilities import manifests, registry
-    from rag_wright.pack_sdk import AgentBoundary
+    from acumenwright.capabilities import manifests, registry
+    from acumenwright.pack_sdk import AgentBoundary
 
     monkeypatch.setattr(manifests, "MANIFEST_SPECS", {})
     monkeypatch.setattr(registry, "_canonical_slugs", set(registry.ENGINE_CAPABILITY_SLUGS))
@@ -503,7 +503,7 @@ async def test_A_WORKER_ENTRY_THAT_REPORTS_IS_COMPLETE_AND_ITS_REPORT_READS_BACK
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
-    from rag_wright.harness import AgentDoor
+    from acumenwright.harness import AgentDoor
 
     definition = dataclasses.replace(_fabric(), model_id_for=lambda settings: MODEL)
     strict = InMemorySaver(serde=JsonPlusSerializer(allowed_msgpack_modules=None))

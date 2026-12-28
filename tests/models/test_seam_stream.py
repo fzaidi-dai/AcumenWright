@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.models import seam
+from acumenwright.models import seam
 from tests.async_helpers import FakeStreamingClient
 
 
@@ -71,7 +71,7 @@ def test_cost_capturing_client_taps_cost_from_the_raw_chunk():
 async def test_astream_text_opens_before_and_passes_real_cost_on_finish(monkeypatch):
     # issue 0021: the captured cost reaches the generation emit (not None -> no $0.00/UNPRICED).
     # 0048: the generation is OPENED before the call (stage on start) and the cost lands on FINISH (real span).
-    from rag_wright.models import tracing
+    from acumenwright.models import tracing
 
     fake = FakeStreamingClient(chunks=("ok",))
     fake._cost_holder = {"cost": 3.5e-06}  # the subclass would populate this from the raw chunk
@@ -139,8 +139,8 @@ class _UsageStreamingClient:
 
 
 async def test_astream_text_records_tokens_and_cost_into_the_scope_with_tracing_off(monkeypatch):
-    from rag_wright.models import tracing
-    from rag_wright.models.usage import usage_scope
+    from acumenwright.models import tracing
+    from acumenwright.models.usage import usage_scope
 
     monkeypatch.setattr(tracing, "tracing_on", lambda: False)  # req#4: no tracing
     fake = _UsageStreamingClient(input_tokens=120, output_tokens=44, cost=0.0009)
@@ -154,8 +154,8 @@ async def test_astream_text_records_tokens_and_cost_into_the_scope_with_tracing_
 
 async def test_astream_text_counts_the_call_even_when_the_model_returns_no_usage(monkeypatch):
     # req#1: the round trip is counted even with no usage_metadata; its cost is unknown, not $0.
-    from rag_wright.models import tracing
-    from rag_wright.models.usage import usage_scope
+    from acumenwright.models import tracing
+    from acumenwright.models.usage import usage_scope
 
     monkeypatch.setattr(tracing, "tracing_on", lambda: False)
     monkeypatch.setattr(seam, "build_model", lambda *a, **k: FakeStreamingClient(chunks=("hi",)))
@@ -169,8 +169,8 @@ def test_build_structured_records_into_the_scope_with_tracing_off(monkeypatch):
 
     from langchain_core.runnables import RunnableLambda
 
-    from rag_wright.models import tracing
-    from rag_wright.models.usage import usage_scope
+    from acumenwright.models import tracing
+    from acumenwright.models.usage import usage_scope
 
     monkeypatch.setattr(tracing, "tracing_on", lambda: False)  # req#4: capture without tracing
     raw = SimpleNamespace(usage_metadata={"input_tokens": 300, "output_tokens": 25},

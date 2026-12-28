@@ -1,11 +1,11 @@
 # Concepts
 
-The mental model behind RAG_Wright, in the order it helps to learn it. [`architecture.md`](architecture.md) shows how
+The mental model behind AcumenWright, in the order it helps to learn it. [`architecture.md`](architecture.md) shows how
 the pieces fit; [`docs/adr/README.md`](adr/README.md) indexes the decisions.
 
 ## The engine in one paragraph
 
-RAG_Wright turns an unstructured corpus into cited answers that abstain when the evidence is missing. It parses
+AcumenWright turns an unstructured corpus into cited answers that abstain when the evidence is missing. It parses
 documents, chunks and embeds them into a hybrid (dense plus sparse) index, extracts a knowledge graph (KG) with
 resolved entities, and answers questions by retrieving, reranking and reasoning over that index and graph, always
 with provenance and confidence. It is **domain-neutral**: what a document means (vocabulary, schema, constraints)
@@ -19,8 +19,8 @@ reverse. The product owns its UI, its orchestration and its domain packs; the en
 runnable worked example is the neutral [quickstart](quickstart.md): a small pack of quality reports
 (`examples/quickstart_data/pack.ttl`) ingested by `examples/quickstart.py`.
 
-A product imports only the three public tiers: `rag_wright.api` (its seam), `rag_wright.pack_sdk` (its pack's code)
-and `rag_wright.harness` (its agent). The [API reference](api/README.md) is authoritative for all three.
+A product imports only the three public tiers: `acumenwright.api` (its seam), `acumenwright.pack_sdk` (its pack's code)
+and `acumenwright.harness` (its agent). The [API reference](api/README.md) is authoritative for all three.
 
 ## Workspace: how you talk to the engine
 

@@ -11,9 +11,9 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness import (FileTrajectories, Grading, PostgresTrajectories, Route, Rule, RunVerdict, build_orchestrator,
+from acumenwright.harness import (FileTrajectories, Grading, PostgresTrajectories, Route, Rule, RunVerdict, build_orchestrator,
                                 record_verdict, register_trajectory_store, start_run, verdicts_on)
-from rag_wright.harness.trajectories import EXTENSION
+from acumenwright.harness.trajectories import EXTENSION
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings, scripted
 from tests.harness.precedents import PrecedentSurface
 from tests.harness.test_harness_patterns import DISPATCH, MODELS, _always, _door, _matcher, _reports

@@ -21,7 +21,7 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
-from rag_wright.api import EvalReport, GoldSet, ScorerResult, arun_eval, engine_capabilities, measure_usage, register_capability
+from acumenwright.api import EvalReport, GoldSet, ScorerResult, arun_eval, engine_capabilities, measure_usage, register_capability
 from tests.harness.gold import deciders, gold
 from tests.harness.gold.loom import WORKERS
 from tests.harness.gold.scoring import score_choice, score_workers

@@ -24,7 +24,7 @@ from typing import Any
 
 import pytest
 
-from rag_wright.harness.thinking import HowMuchToThink
+from acumenwright.harness.thinking import HowMuchToThink
 
 
 class _Request:
@@ -145,7 +145,7 @@ def test_NOTHING_ELSE_IN_MODEL_SETTINGS_IS_DISTURBED(tier: str) -> None:
 
 def test_THE_CHAT_MANAGER_IS_TOLD_NOT_TO_THINK_AND_IS_CAPPED() -> None:
     """The tier whose 1,905 reasoning tokens bought the same tool call as 42."""
-    from rag_wright.harness.agent import CHAT_TURN_TOKEN_CAP, chat_thinking
+    from acumenwright.harness.agent import CHAT_TURN_TOKEN_CAP, chat_thinking
 
     thinking = chat_thinking()
 
@@ -160,7 +160,7 @@ def test_THE_ORCHESTRATOR_STILL_THINKS() -> None:
     """**Deliberately unchanged.** This task measured ONE question on ONE tier; the orchestrator's job is
     decomposition, and §2a's hardest decisions live there. Turning its reasoning off on this evidence
     would be exactly the unmeasured change T-5a.12af was reverted for."""
-    from rag_wright.harness.tiers import orchestrator_thinking
+    from acumenwright.harness.tiers import orchestrator_thinking
 
     assert orchestrator_thinking()._reasoning is True
 
@@ -179,8 +179,8 @@ def test_EACH_TIER_ACTUALLY_CARRIES_ITS_THINKING_SETTING() -> None:
     import inspect
     import textwrap
 
-    from rag_wright.harness import agent as agent_module
-    from rag_wright.harness import tiers as tiers_module
+    from acumenwright.harness import agent as agent_module
+    from acumenwright.harness import tiers as tiers_module
 
     def calls(function) -> set[str]:
         tree = ast.parse(textwrap.dedent(inspect.getsource(function)))

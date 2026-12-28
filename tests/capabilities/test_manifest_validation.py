@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import CapabilityManifest, register_capability
-from rag_wright.capabilities.ard import ResponseBounds
-from rag_wright.capabilities.manifests import MANIFEST_SPECS, author
+from acumenwright.api import CapabilityManifest, register_capability
+from acumenwright.capabilities.ard import ResponseBounds
+from acumenwright.capabilities.manifests import MANIFEST_SPECS, author
 
 
 def _manifest(**kw):

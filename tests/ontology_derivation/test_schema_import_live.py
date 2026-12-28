@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.evals.ontology import gold_terms
-from rag_wright.ontology.derivation import jev_decide, link_terms
-from rag_wright.ontology.matching import jev_judge
-from rag_wright.ontology.schema_import import import_ddl
+from acumenwright.evals.ontology import gold_terms
+from acumenwright.ontology.derivation import jev_decide, link_terms
+from acumenwright.ontology.matching import jev_judge
+from acumenwright.ontology.schema_import import import_ddl
 from tests.ontology_derivation.procurement import procurement_gold
 
 pytestmark = [pytest.mark.model, pytest.mark.embed]
@@ -28,8 +28,8 @@ def log(message: str) -> None:
 async def test_THE_IMPORTED_SCHEMA_LINKS_AGAINST_THE_SEED() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.api import engine_capabilities, register_capability
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     load_dotenv()
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))

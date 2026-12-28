@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from rag_wright.harness import Cascade, RunOutcome, Same, Vote
+from acumenwright.harness import Cascade, RunOutcome, Same, Vote
 from tests.harness.test_harness_best_of_live import JUDGE, UNMEETABLE
 from tests.harness.test_harness_cascade_live import _ask
 from tests.harness.test_harness_cascade_tries_live import MISTAKEN, PLAIN, TASK, _told

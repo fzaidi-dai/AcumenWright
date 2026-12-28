@@ -6,9 +6,9 @@ a fake proposer, embedder, judge and decision model."""
 
 from __future__ import annotations
 
-from rag_wright.contracts.ingestion import Span, Unit
-from rag_wright.contracts.ontology_derivation import Evidence, TermFlag
-from rag_wright.ontology.flags import FLAG_TYPE, flag_terms, ontology_flagger, set_flag_status, term_flags
+from acumenwright.contracts.ingestion import Span, Unit
+from acumenwright.contracts.ontology_derivation import Evidence, TermFlag
+from acumenwright.ontology.flags import FLAG_TYPE, flag_terms, ontology_flagger, set_flag_status, term_flags
 
 SEED_TTL = """@prefix owl: <http://www.w3.org/2002/07/owl#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 <http://seed.test/o#Site> a owl:Class ; rdfs:label "Site" ; rdfs:comment "A place where work is done." ."""

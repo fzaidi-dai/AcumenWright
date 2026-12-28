@@ -19,10 +19,10 @@ from typing import Any
 
 from langchain_core.messages import AIMessage
 
-import rag_wright.harness.workers as workers_module
-from rag_wright.harness import Grading, Rule, build_orchestrator, build_worker, start_run, worker_spec
-from rag_wright.models.seam import _AgentCallMeter
-from rag_wright.models.usage import usage_scope
+import acumenwright.harness.workers as workers_module
+from acumenwright.harness import Grading, Rule, build_orchestrator, build_worker, start_run, worker_spec
+from acumenwright.models.seam import _AgentCallMeter
+from acumenwright.models.usage import usage_scope
 from tests.harness.fabric import (
     FabricFindings,
     FabricToolSurface,

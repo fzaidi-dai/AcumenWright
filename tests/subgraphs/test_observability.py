@@ -1,6 +1,6 @@
 """LG-0 observability seam: NO-OP-safe unless a real tracer provider is installed.
 
-RAG_Wright standalone (and hermetic tests) has no real OTel provider configured -> every helper must be a safe
+AcumenWright standalone (and hermetic tests) has no real OTel provider configured -> every helper must be a safe
 no-op and never construct a provider/exporter/Langfuse client. This holds even though the OTel API is now an
 importable transitive dependency (via FastMCP): activation hinges on a real provider, not mere importability,
 so the default ProxyTracerProvider keeps the seam inactive. Under GraphWright's runtime (a real provider set)
@@ -9,8 +9,8 @@ the same calls emit nested spans; that path is verified there, not here.
 
 from __future__ import annotations
 
-from rag_wright.subgraphs import observability as obs
-from rag_wright.subgraphs.scaffold import business_span as reexported_business_span
+from acumenwright.subgraphs import observability as obs
+from acumenwright.subgraphs.scaffold import business_span as reexported_business_span
 
 
 def test_otel_is_inactive_standalone():

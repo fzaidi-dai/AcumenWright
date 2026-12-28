@@ -1,6 +1,6 @@
 """AG-2 (ADR-0161): an agent capability invoked by name -- the `worker` entry, `ainvoke_agent` and `AgentResult`.
 
-`rag_wright.api.ainvoke_agent(name, inputs, resources=...)` validates the inputs against the agent's input contract,
+`acumenwright.api.ainvoke_agent(name, inputs, resources=...)` validates the inputs against the agent's input contract,
 resolves its `impl_ref` to a factory `(resources) -> port`, and returns the output contract (or the manifest's degrade
 value), or a suspended result to resume with `run_id` and `answer`. The engine API never imports the harness: the
 port is any object with `ask` and `answer` returning an `AgentTurn`; the harness's `AgentCapability` is one, over an
@@ -16,11 +16,11 @@ import pytest
 from langchain_core.messages import AIMessage
 from pydantic import BaseModel, ValidationError
 
-from rag_wright.api import AgentResult, ainvoke_agent
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.harness import AgentCapability, AgentDoor
-from rag_wright.pack_sdk import AgentBoundary
+from acumenwright.api import AgentResult, ainvoke_agent
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.harness import AgentCapability, AgentDoor
+from acumenwright.pack_sdk import AgentBoundary
 from tests.harness.fabric import _a_context, _fabric, _settings, _resources
 from tests.harness.precedents import recording
 
@@ -95,7 +95,7 @@ def test_A_WORKER_ENTRY_RUNS_ONE_NAMED_WORKER_AS_THE_WHOLE_AGENT() -> None:
 def test_A_WORKER_ENTRY_THAT_REPORTED_IS_COMPLETE() -> None:
     """PS-108 (TexWright, 2026-12-21): a worker answers with its report, not with prose, so a worker entry that called
     its tool and reported `done` read as `PARTIAL`, the outcome reserved for a run cut off after real work."""
-    from rag_wright.harness import RunOutcome
+    from acumenwright.harness import RunOutcome
 
     SCRIPT[:] = [_call("match_compositions", {"requirements": "poplin"}, "w1"),
                  _call("FabricFindings", {"status": "done", "swatches": ["poplin-a"]}, "w2")]
@@ -118,6 +118,21 @@ def test_A_WORKER_ENTRY_KEEPS_ITS_REPORT_UNDER_A_STRICT_CHECKPOINTER() -> None:
 
     report = result.state.get("structured_response")
     assert type(report).__name__ == "FabricFindings" and report.swatches == ["poplin-a"], report
+
+
+def test_A_REPORT_SAVED_BEFORE_THE_ENGINE_WAS_RENAMED_IS_ALLOWED_TOO() -> None:
+    """KW-2: a run paused under `rag_wright` saved the engine's own classes by that path; a strict saver refuses any
+    path it was not told of. A product's classes have one path."""
+    from pydantic import BaseModel
+
+    from acumenwright.contracts.ontology_derivation import Evidence
+    from acumenwright.harness.door import _types_in
+
+    class Findings(BaseModel):
+        evidence: list[Evidence]
+
+    assert _types_in(Findings) == {(__name__, "Findings"), ("acumenwright.contracts.ontology_derivation", "Evidence"),
+                                   ("rag_wright.contracts.ontology_derivation", "Evidence")}
 
 
 def test_A_WORKER_ENTRY_NAMES_A_WORKER_THE_DEFINITION_HAS() -> None:
@@ -192,7 +207,7 @@ def test_ONLY_AN_AGENT_IS_INVOKED_AS_ONE() -> None:
 def test_AN_ORCHESTRATORS_LAST_ANSWER_IS_PUT_INTO_THE_OUTPUT_CONTRACT(monkeypatch: pytest.MonkeyPatch) -> None:
     """By default, a tier that answers in words has its last answer converted to the output contract by one
     structured call through the model-profile seam (ADR-0045); here that call is stubbed and read back."""
-    import rag_wright.api as api
+    import acumenwright.api as api
 
     asked: list[str] = []
 

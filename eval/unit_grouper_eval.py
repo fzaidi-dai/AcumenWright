@@ -41,14 +41,14 @@ def log(msg: str) -> None:
 
 
 def _spans(texts, layouts):
-    from rag_wright.ingestion import segment_layout
+    from acumenwright.ingestion import segment_layout
 
     return [s for ci, (t, lay) in enumerate(zip(texts, layouts)) for s in segment_layout(f"eval:{ci}:h", t, lay)]
 
 
 def _score(texts, layouts, max_chars: int) -> dict:
-    from rag_wright.api import TaggedSpan, check_units
-    from rag_wright.ingestion import group_units
+    from acumenwright.api import TaggedSpan, check_units
+    from acumenwright.ingestion import group_units
 
     spans = _spans(texts, layouts)
     units = asyncio.run(group_units([TaggedSpan(span=s) for s in spans], max_chars=max_chars))
@@ -90,7 +90,7 @@ def _score(texts, layouts, max_chars: int) -> dict:
 
 
 def main() -> None:
-    from rag_wright.ingestion import DEFAULT_MAX_UNIT_CHARS
+    from acumenwright.ingestion import DEFAULT_MAX_UNIT_CHARS
 
     client_dir = os.environ.get("RAG_EVAL_TEXTILE_DIR")
     client = sorted(p for p in Path(client_dir).iterdir() if p.suffix.lower() in (".pdf", ".xlsx", ".xlsm")) \

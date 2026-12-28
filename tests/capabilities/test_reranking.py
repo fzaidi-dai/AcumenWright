@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.capabilities.reranking import (
+from acumenwright.capabilities.reranking import (
     BGEReranker,
     Passage,
     RerankResult,

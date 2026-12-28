@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 _DB = "ragwright_test_pack_schema_properties"
 
@@ -17,7 +17,7 @@ _DB = "ragwright_test_pack_schema_properties"
 def _pack(tmp_path, name, *props):
     path = tmp_path / f"{name}.ttl"
     declared = ", ".join(f'"{p}"' for p in props)
-    path.write_text("@prefix eng: <https://ragwright.local/ontology/engine#> .\n"
+    path.write_text("@prefix eng: <https://acumenwright.local/ontology/engine#> .\n"
                     "@prefix t: <https://example.test/t#> .\n"
                     f't:RecNode a eng:KgVertexType ; eng:vertexName "Rec" ; eng:kgProperty {declared} ;\n'
                     '    eng:uniqueIndexOn "rec_id" .\n')
@@ -37,7 +37,7 @@ def test_a_property_a_pack_gains_is_declared_on_an_existing_type(tmp_path, caplo
         s._command("INSERT INTO Rec SET rec_id = 'r1', name = 'a', weight = '195 GSM'")  # a re-ingest stored it early
 
         v2 = _pack(tmp_path, "v2", "rec_id:STRING", "name:INTEGER", "label:STRING", "weight:DOUBLE")
-        with caplog.at_level("WARNING", logger="rag_wright.store.arcadedb"):
+        with caplog.at_level("WARNING", logger="acumenwright.store.arcadedb"):
             s.ensure_pack_schema(v2)
         assert _declared(s, "Rec") == {"rec_id": "STRING", "name": "STRING", "dropped": "STRING",
                                        "label": "STRING"}  # added; never retyped or dropped; weight refused

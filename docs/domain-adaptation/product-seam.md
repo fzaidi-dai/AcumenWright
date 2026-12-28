@@ -24,7 +24,7 @@ It holds no store class, embedder, model id or id parsing. Worked example: `Inci
 Tenancy (which corpus a tenant opens), scoping rules and their errors, domain-tuned variants, guardrails and the
 human gate, error contracts, presentation (citations, previews, pagination, what counts as answered), routing usage
 and progress to the product's telemetry, data-source adapters, orchestration and the UI. Build each workflow once, as
-a tool both the UI and an agent call; agents themselves are built on `rag_wright.harness` ([the harness](../harness.md)).
+a tool both the UI and an agent call; agents themselves are built on `acumenwright.harness` ([the harness](../harness.md)).
 
 ```python
 ws = seam.open(corpus="...")                                          # tenancy
@@ -37,4 +37,4 @@ with measure_usage() as totals:                                       # the cost
 Checklist: each seam function is either product-owned (the list above, with its reason) or replaced by an engine
 call; one `EngineConfig` replaces any hand-built store, model or embedder; capabilities are invoked by name; ids and
 bounding boxes go through the API accessors; and, if the product mirrors the engine's import contracts, the seam
-imports only `rag_wright.api`, its contracts and its own pack.
+imports only `acumenwright.api`, its contracts and its own pack.

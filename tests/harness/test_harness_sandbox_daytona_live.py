@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.harness import HostCopy, SandboxProfile, WhatTheRunCalled, register_sandbox_profile
+from acumenwright.harness import HostCopy, SandboxProfile, WhatTheRunCalled, register_sandbox_profile
 from tests.harness.test_harness_sandbox_live import IMAGES, PREFIX, GcsStore, _run, _say, _seconds
 from tests.harness.test_harness_sandbox_live import store as store  # noqa: F401  (the module's fixture)
 

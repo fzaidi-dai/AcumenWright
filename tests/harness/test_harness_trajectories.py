@@ -17,7 +17,7 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import Cascade, Route, trajectories
+from acumenwright.harness import Cascade, Route, trajectories
 from tests.harness.fabric import _a_context
 from tests.harness.precedents import _call
 from tests.harness.test_harness_patterns import (DISPATCH, MODELS, NoOperations, _always, _door, _reports,
@@ -410,7 +410,7 @@ def test_A_SUMMARISED_CONVERSATION_SAYS_WHAT_THE_SUMMARY_REPLACED(kept: Path) ->
 def test_A_RUN_PAUSED_BEFORE_ANY_MODEL_CALL_KEEPS_THE_MESSAGE_THEN_THE_QUESTION(kept: Path) -> None:
     from langchain_core.messages import HumanMessage
 
-    from rag_wright.harness.runs import Pending
+    from acumenwright.harness.runs import Pending
 
     recorder = trajectories.recorder_for(_a_context(), "one", agent="matcher")
     recorder.close(trajectories.WAITING, messages=[HumanMessage("What about this one?", id="h")],
@@ -476,7 +476,7 @@ def sub_model(monkeypatch: pytest.MonkeyPatch) -> str:
     from langchain_core.language_models import GenericFakeChatModel
     from langchain_core.outputs import ChatGeneration, ChatResult
 
-    from rag_wright.harness import models
+    from acumenwright.harness import models
 
     class Upper(GenericFakeChatModel):
         async def _agenerate(self, messages: Any, *args: Any, **kwargs: Any) -> Any:
@@ -491,7 +491,7 @@ def sub_model(monkeypatch: pytest.MonkeyPatch) -> str:
 
 
 def test_WHAT_A_PROGRAM_CALLS_IS_RECORDED_UNDER_THE_CALL_THAT_RAN_IT(kept: Path, sub_model: str) -> None:
-    from rag_wright.harness import CodeActing
+    from acumenwright.harness import CodeActing
     from tests.harness.test_harness_rlm import _run as run_code
 
     program = ("const m = await tools.listMills({}); await tools.llmQueryBatch({prompts: ['a', 'b', 'c']});"
@@ -510,7 +510,7 @@ def test_WHAT_A_PROGRAM_CALLS_IS_RECORDED_UNDER_THE_CALL_THAT_RAN_IT(kept: Path,
 def test_A_PROGRAMS_MODEL_CALLS_ARE_TRACED_AND_NONE_IS_CALLED_ABANDONED(
         sub_model: str, monkeypatch: pytest.MonkeyPatch) -> None:
     """They reached no callback at all, so Langfuse showed none of an RLM worker's sub-calls."""
-    from rag_wright.harness import CodeActing, models
+    from acumenwright.harness import CodeActing, models
     from tests.harness.test_harness_rlm import _run as run_code
 
     opened: list[Any] = []
@@ -540,8 +540,8 @@ def test_WHAT_A_PROGRAM_ASKS_A_MODEL_IS_NOT_STREAMED_AS_THE_AGENTS_WORDS(sub_mod
     """Its calls reach the run's callbacks, and the stream is one of them."""
     import uuid
 
-    from rag_wright.harness import CodeActing, build_chat_agent, worker_spec
-    from rag_wright.harness.runs import stream_run
+    from acumenwright.harness import CodeActing, build_chat_agent, worker_spec
+    from acumenwright.harness.runs import stream_run
     from tests.harness.fabric import FabricFindings, FabricToolSurface, _fabric, _resources, _settings
     from tests.harness.precedents import recording
 
@@ -688,9 +688,9 @@ def test_A_LIVE_RUN_LEAVES_A_FILE_THE_FORMATS_OWN_VALIDATOR_PASSES(kept: Path) -
     """On the engine's default model, streamed: its spend, its tools and its answer are in the file (about 5 calls)."""
     import dataclasses
 
-    from rag_wright.api import measure_usage
-    from rag_wright.harness import AgentDoor
-    from rag_wright.models.profiles import ModelRole, model_for
+    from acumenwright.api import measure_usage
+    from acumenwright.harness import AgentDoor
+    from acumenwright.models.profiles import ModelRole, model_for
     from tests.harness.fabric import _fabric, _resources, _settings
 
     door = AgentDoor(definition=dataclasses.replace(_fabric(), routing=None,
@@ -719,9 +719,9 @@ def test_A_LIVE_RUN_LEAVES_A_FILE_THE_FORMATS_OWN_VALIDATOR_PASSES(kept: Path) -
 @pytest.mark.model
 def test_A_LIVE_CASCADE_THAT_ASKS_A_PERSON_AND_TAKES_A_LATER_TURN_IS_ONE_LINKED_SESSION(kept: Path) -> None:
     """Paused, answered, moved up and asked again, on the engine's default model (about 12 calls)."""
-    from rag_wright.api import measure_usage
-    from rag_wright.harness import AgentDoor
-    from rag_wright.models.profiles import ModelRole, model_for
+    from acumenwright.api import measure_usage
+    from acumenwright.harness import AgentDoor
+    from acumenwright.models.profiles import ModelRole, model_for
     from tests.harness.fabric import _fabric, _resources, _settings
     from tests.harness.test_harness_patterns import _matcher
 

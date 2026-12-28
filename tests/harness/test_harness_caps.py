@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from rag_wright.harness import AgentDoor, RunBudget, RunOutcome, worker_spec
-from rag_wright.harness.errors import MODEL_CALLS_PER_INVOCATION
+from acumenwright.harness import AgentDoor, RunBudget, RunOutcome, worker_spec
+from acumenwright.harness.errors import MODEL_CALLS_PER_INVOCATION
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import PrecedentSurface, _call, recording
 
@@ -78,7 +78,7 @@ def test_A_CHAT_MANAGER_STOPPED_BY_ITS_CAP_HAS_NOT_ANSWERED() -> None:
 
 
 def test_A_CAPPED_CHAT_MANAGER_HANDS_ON_ONLY_THIS_QUESTIONS_RESULTS() -> None:
-    from rag_wright.harness.caps import ModelCallCap
+    from acumenwright.harness.caps import ModelCallCap
 
     def asked(question: str, found: str) -> list:
         return [HumanMessage(content=question), _call("task", {}, found), ToolMessage(content=found, tool_call_id=found)]

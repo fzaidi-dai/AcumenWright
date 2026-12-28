@@ -11,8 +11,8 @@ import enum
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.contracts.provenance import ConfidenceTag, GraphFact, Provenance
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.contracts.provenance import ConfidenceTag, GraphFact, Provenance
 
 
 def _chunk_id(source="doc-1", index=0, content="body"):

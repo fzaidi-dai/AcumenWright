@@ -21,10 +21,10 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.evals.ontology import EVAL_MERGE_AT, gold_terms, match_proposal, score_ontology_proposal
-from rag_wright.ontology.derivation import (consolidate_terms, ground_terms, jev_decide, judge_terms, link_terms,
+from acumenwright.evals.ontology import EVAL_MERGE_AT, gold_terms, match_proposal, score_ontology_proposal
+from acumenwright.ontology.derivation import (consolidate_terms, ground_terms, jev_decide, judge_terms, link_terms,
                                            propose_terms, seed_sheets)
-from rag_wright.ontology.matching import TermMatcher, jev_judge
+from acumenwright.ontology.matching import TermMatcher, jev_judge
 from tests.ontology_derivation.procurement import _units, procurement_gold
 
 pytestmark = [pytest.mark.model, pytest.mark.embed]
@@ -42,7 +42,7 @@ def log(message: str) -> None:
 async def test_THE_AUGMENT_PIPELINE_ON_SIXTY_NOTICES() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, measure_usage, register_capability
+    from acumenwright.api import engine_capabilities, measure_usage, register_capability
 
     load_dotenv()
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))
@@ -65,7 +65,7 @@ async def _heartbeat(spent, started: float) -> None:
 
 
 async def _run(started: float) -> None:
-    from rag_wright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.capabilities.embedding import BGEM3Embedder
 
     gold = procurement_gold(hold_out=float(os.getenv("OD7F_HOLD_OUT", 1 / 3)), salt=os.getenv("OD7F_SALT", "od-2"))
     derive = float(os.getenv("OD7F_HOLD_OUT", 1 / 3)) >= 1  # derive from nothing: every supported term held out

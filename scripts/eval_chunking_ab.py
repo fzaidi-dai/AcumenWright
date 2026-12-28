@@ -45,7 +45,7 @@ def boundary_agreement(a, b) -> float:
 def heading_alignment(document, spans) -> float:
     """Fraction of chunks whose FIRST item is a docling heading -- structural chunks should score high (they cut
     at headings); a fixed-size splitter scores near 0. Requires the doc's items to carry `.label`."""
-    from rag_wright.corpus.document_parser import _HEADING_LABELS
+    from acumenwright.corpus.document_parser import _HEADING_LABELS
     if not spans:
         return 0.0
     aligned = sum(1 for s in spans
@@ -69,7 +69,7 @@ def _log(msg: str) -> None:
 
 
 def _discoverer(mode: str, *, refined: bool, model_id):
-    from rag_wright.capabilities.rlm_chunking import (
+    from acumenwright.capabilities.rlm_chunking import (
         SingleCallBoundaryDiscoverer,
         StructuralBoundaryDiscoverer,
         StructuralModelFallbackDiscoverer,
@@ -82,9 +82,9 @@ def _discoverer(mode: str, *, refined: bool, model_id):
 
 
 def _measure(discoverer, parsed, token_cap: int) -> dict:
-    from rag_wright.capabilities.parsing import load_document
-    from rag_wright.capabilities.rlm_chunking import _finalize_chunks, _validate_partition
-    from rag_wright.models.seam import ModelCallTimeout
+    from acumenwright.capabilities.parsing import load_document
+    from acumenwright.capabilities.rlm_chunking import _finalize_chunks, _validate_partition
+    from acumenwright.models.seam import ModelCallTimeout
 
     document = load_document(parsed)
     t0 = perf_counter()
@@ -120,8 +120,8 @@ def main() -> None:
 
     from dotenv import load_dotenv
     load_dotenv()
-    from rag_wright.capabilities.parsing import DoclingParser, parse
-    from rag_wright.models.profiles import ModelRole, model_for
+    from acumenwright.capabilities.parsing import DoclingParser, parse
+    from acumenwright.models.profiles import ModelRole, model_for
 
     model_id = model_for(ModelRole.GENERAL)
     cache_dir = Path(args.cache_dir)

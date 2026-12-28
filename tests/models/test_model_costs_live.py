@@ -13,7 +13,7 @@ import pytest
 from langchain_core.messages import HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from rag_wright.api import agent_chat_model, measure_usage, profile_for
+from acumenwright.api import agent_chat_model, measure_usage, profile_for
 
 pytestmark = pytest.mark.model
 

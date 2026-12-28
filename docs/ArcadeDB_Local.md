@@ -29,7 +29,7 @@ docker run -d --name arcadedb-ragwright \
   ran out of memory part-way through a full contract-corpus evaluation knowledge graph of about 500 documents). It is read at container start, so changing it
   means recreating the container.
 - Set the same password in `.env` as `ARCADEDB_PASSWORD` (with `ARCADEDB_HOST=localhost`,
-  `ARCADEDB_PORT=2480`, `ARCADEDB_USER=root`, `ARCADEDB_DATABASE=rag_wright`). `.env` is gitignored.
+  `ARCADEDB_PORT=2480`, `ARCADEDB_USER=root`, `ARCADEDB_DATABASE=acumenwright`). `.env` is gitignored.
 
 ## Verify it is up
 
@@ -59,7 +59,7 @@ when it is constructed, so they appear the first time the domain's pipeline runs
 
 A database created before the `Span` field rename (`contract_id`, `function`, `functions` became `document_id`,
 `primary_tag`, `tags`) is refused by `ensure_schema` with a `RuntimeError`; migrate it once with
-`migrate_span_fields(config, corpus=...)` from `rag_wright.api` ([installation](installation.md)).
+`migrate_span_fields(config, corpus=...)` from `acumenwright.api` ([installation](installation.md)).
 
 ## Stop / reset
 

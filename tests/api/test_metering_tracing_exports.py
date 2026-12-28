@@ -1,8 +1,8 @@
 """PS-3 (G18): a product meters its OWN model calls into the engine's usage scopes (`record_usage`) and correlates
-its runs and steps with the engine's traces (`traced_run`, `traced_step`), all from `rag_wright.api`."""
+its runs and steps with the engine's traces (`traced_run`, `traced_step`), all from `acumenwright.api`."""
 from __future__ import annotations
 
-from rag_wright.api import measure_usage, record_usage, traced_run, traced_step
+from acumenwright.api import measure_usage, record_usage, traced_run, traced_step
 
 
 def test_a_product_call_is_metered_into_every_active_scope():
@@ -34,8 +34,8 @@ def test_tracing_is_a_no_op_without_langfuse(monkeypatch):
 
 
 def test_the_exports_are_the_engine_objects():
-    from rag_wright import api
-    from rag_wright.models import tracing, usage
+    from acumenwright import api
+    from acumenwright.models import tracing, usage
 
     assert api.record_usage is usage.record_usage
     assert (api.traced_run, api.traced_step) == (tracing.traced_run, tracing.traced_step)

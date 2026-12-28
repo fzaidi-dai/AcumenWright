@@ -10,7 +10,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font
 
-from rag_wright.api import IngestSource, evaluate_ingestion, parse_document_bytes, table_rows
+from acumenwright.api import IngestSource, evaluate_ingestion, parse_document_bytes, table_rows
 from tests.corpus._ooxml_fixtures import fake_pdf, make_xlsx, packager
 
 H = ["ID", "Fabric", "GSM", "Result"]
@@ -114,7 +114,7 @@ def test_an_embedded_file_in_a_glued_row_maps_to_that_row(tmp_path):
 
 
 def test_a_cached_parse_from_before_the_fix_is_glued_on_load(tmp_path, monkeypatch):
-    from rag_wright.capabilities import sheet_tables
+    from acumenwright.capabilities import sheet_tables
 
     book = _book(tmp_path / "db.xlsx", [H, ["1", "Jersey", 180, "pass"], [], ["2", "Rib", 220, "fail"]])
     real = sheet_tables.merge_continuations

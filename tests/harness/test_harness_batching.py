@@ -1,6 +1,6 @@
 """Clarifications are batched by the orchestrator: one question, not five.
 
-Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `rag_wright.harness.batch`, driven
+Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `acumenwright.harness.batch`, driven
 through the fabric product. RuleWright's copies of the roster guards (no worker holds `ask_the_user`, every worker
 can say it is blocked) are ported once, in `test_harness_workers.py`.
 
@@ -23,10 +23,10 @@ from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from rag_wright.harness.agent import build_chat_agent
-from rag_wright.harness.batch import PURE_BEFORE_THE_INTERRUPT, BatchTheQuestions, blocked_reports, question_for
-from rag_wright.harness.tiers import build_orchestrator
-from rag_wright.harness.workers import WorkerReport
+from acumenwright.harness.agent import build_chat_agent
+from acumenwright.harness.batch import PURE_BEFORE_THE_INTERRUPT, BatchTheQuestions, blocked_reports, question_for
+from acumenwright.harness.tiers import build_orchestrator
+from acumenwright.harness.workers import WorkerReport
 from tests.harness.fabric import FabricContext, _a_context, _fabric, _resources, _settings, scripted
 
 

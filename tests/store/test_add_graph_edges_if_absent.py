@@ -3,8 +3,8 @@ clobber an existing entity), create an edge only if absent. Hermetic -- `_query`
 
 from __future__ import annotations
 
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import GraphEdge, GraphNode
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import GraphEdge, GraphNode
 
 
 def _bare_store(*, node_exists: set, edge_exists: bool):

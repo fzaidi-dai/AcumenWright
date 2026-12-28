@@ -12,9 +12,9 @@ from typing import Any
 
 import pytest
 
-from rag_wright.api import SpendCap, SpendLimits, SqliteSpend, measure_usage, spend_scope
-from rag_wright.harness import AgentDoor, Cascade, Route, RoutePolicy, RunOutcome, TaskKind, worker_spec
-from rag_wright.models.spend import hold
+from acumenwright.api import SpendCap, SpendLimits, SqliteSpend, measure_usage, spend_scope
+from acumenwright.harness import AgentDoor, Cascade, Route, RoutePolicy, RunOutcome, TaskKind, worker_spec
+from acumenwright.models.spend import hold
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
 
 pytestmark = pytest.mark.model

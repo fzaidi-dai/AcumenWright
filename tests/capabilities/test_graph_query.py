@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.capabilities.graph_query import GraphAnswer, graph_query
+from acumenwright.capabilities.graph_query import GraphAnswer, graph_query
 
 
 class _FakeStore:
@@ -74,10 +74,10 @@ def test_graph_query_is_domain_neutral_no_contract_imports():
     default, no RelationshipType). A domain caller names the edge-type string (ADR-0117 / DD-5)."""
     import inspect
 
-    from rag_wright.capabilities import graph_query as mod
+    from acumenwright.capabilities import graph_query as mod
 
     src = inspect.getsource(mod)
-    assert "rag_wright.contracts" not in src and "RelationshipType" not in src
+    assert "acumenwright.contracts" not in src and "RelationshipType" not in src
 
 
 # --- live ArcadeDB (opt-in): real traversal ------------------------------------------------------
@@ -87,8 +87,8 @@ _DB = "ragwright_graph_query_test"
 
 @pytest.fixture
 def live_graph():
-    from rag_wright.store.arcadedb import ArcadeDBStore
-    from rag_wright.store.seam import GraphEdge, GraphNode
+    from acumenwright.store.arcadedb import ArcadeDBStore
+    from acumenwright.store.seam import GraphEdge, GraphNode
 
     store = ArcadeDBStore.from_env(database=_DB, reset=True)
     store.ensure_schema()

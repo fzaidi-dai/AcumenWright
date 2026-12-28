@@ -16,8 +16,8 @@ from __future__ import annotations
 import pytest
 from pydantic import BaseModel, Field
 
-from rag_wright.models import seam
-from rag_wright.models.profiles import ModelRole, model_for, profile_for
+from acumenwright.models import seam
+from acumenwright.models.profiles import ModelRole, model_for, profile_for
 
 pytestmark = pytest.mark.model
 

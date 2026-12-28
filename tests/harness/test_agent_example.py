@@ -15,10 +15,10 @@ from fastmcp import Client
 from langchain_core.messages import AIMessage
 
 import examples.agent_quickstart as desk
-import rag_wright.api as api
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.harness import AgentDoor
+import acumenwright.api as api
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.harness import AgentDoor
 from tests.harness.precedents import recording
 
 BUMPS = sum(1 for plate in desk.plates() if plate["fault"] == "Bumps")

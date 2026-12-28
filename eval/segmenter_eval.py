@@ -67,10 +67,10 @@ def _doc_id(path: Path) -> str:
 
 
 def _chunked(path: Path):
-    from rag_wright.api import parse_document
-    from rag_wright.capabilities.parsing import load_document
-    from rag_wright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, chunk_texts
-    from rag_wright.ingestion import chunk_layouts
+    from acumenwright.api import parse_document
+    from acumenwright.capabilities.parsing import load_document
+    from acumenwright.capabilities.rlm_chunking import StructuralBoundaryDiscoverer, chunk_texts
+    from acumenwright.ingestion import chunk_layouts
 
     src = parse_document(_doc_id(path), path, cache_dir=OUT / "parse_cache")
     doc = load_document(src.parsed)
@@ -79,7 +79,7 @@ def _chunked(path: Path):
 
 
 def _segmenters():
-    from rag_wright.ingestion import segment_layout
+    from acumenwright.ingestion import segment_layout
 
     return {"generic": segment_layout}
 
@@ -98,7 +98,7 @@ def _alnum(s: str) -> int:
 
 
 def _score(texts, layouts, segment) -> dict:
-    from rag_wright.api import IngestionContractError, check_tiling
+    from acumenwright.api import IngestionContractError, check_tiling
 
     tiles, rows_ok, rows_all, respect, n_spans, bare, heading_only = True, 0, 0, 0, 0, 0, 0
     lengths = []

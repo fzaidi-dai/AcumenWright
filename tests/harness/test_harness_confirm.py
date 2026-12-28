@@ -1,6 +1,6 @@
 """A changed view is confirmed, never silently adopted; and the view reaches the run through the door.
 
-Ported from RuleWright under ADR-0139's handover (PS-48c); the substrate is `rag_wright.harness.confirm.ConfirmTheView`
+Ported from RuleWright under ADR-0139's handover (PS-48c); the substrate is `acumenwright.harness.confirm.ConfirmTheView`
 and the continuation half of `runs.start_run`, driven with the fabric product's own view (`FabricView`). RuleWright's
 tests of what counts as a new subject on its surfaces, and of its own renderer and prompt, stay in RuleWright.
 
@@ -22,7 +22,7 @@ from langchain_core.messages import AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from rag_wright.harness.confirm import PURE_BEFORE_THE_INTERRUPT, ConfirmTheView, confirmation_question
+from acumenwright.harness.confirm import PURE_BEFORE_THE_INTERRUPT, ConfirmTheView, confirmation_question
 from tests.harness.fabric import FabricContext, FabricView, UnresolvedView, scripted
 
 
@@ -157,7 +157,7 @@ def test_THE_QUESTION_NAMES_WHAT_MOVED() -> None:
 def test_THE_MIDDLEWARE_IS_ACTUALLY_INSTALLED() -> None:
     """**A middleware nobody installs is a requirement nobody meets.** Built the way a product builds its chat
     agent, and read off the compiled graph's own input schema, which is what actually runs."""
-    from rag_wright.harness.agent import build_chat_agent
+    from acumenwright.harness.agent import build_chat_agent
     from tests.harness.fabric import _a_context, _fabric, _FakeModel, _resources, _settings
 
     agent = build_chat_agent(_a_context(), _resources(), _settings(), model=_FakeModel(), definition=_fabric())
@@ -173,7 +173,7 @@ def test_A_MODEL_PASSED_TO_THE_CHAT_AGENT_REACHES_EVERY_TIER(monkeypatch) -> Non
     beneath it built its own client from the product's configuration. So an agent built with a scripted model
     could still make a real, paid call the moment the chat-manager delegated -- and a product passing its own
     model got two different ones. Every tier the call builds uses the model it was given."""
-    from rag_wright.harness import agent as agent_module
+    from acumenwright.harness import agent as agent_module
     from tests.harness.fabric import _a_context, _fabric, _FakeModel, _resources, _settings
 
     def builds_its_own(*_a, **_k):
@@ -208,7 +208,7 @@ def _context() -> FabricContext:
 async def test_THE_DOOR_CARRIES_THE_VIEW_INTO_STATE() -> None:
     """The middleware compares the subject in STATE against the checkpoint, and the model reads the rendered
     block in the TURN. Both, or the comparison has nothing to read."""
-    from rag_wright.harness.runs import start_run
+    from acumenwright.harness.runs import start_run
 
     agent, view = _Recording(), FabricView(swatch="linen-slub-180gsm")
 
@@ -220,7 +220,7 @@ async def test_THE_DOOR_CARRIES_THE_VIEW_INTO_STATE() -> None:
 
 async def test_THE_BLOCK_REACHES_THE_RUN_THROUGH_THE_DOOR() -> None:
     """**Unrun code rots silently.** A renderer nothing calls is a guard nobody runs."""
-    from rag_wright.harness.runs import start_run
+    from acumenwright.harness.runs import start_run
 
     agent = _Recording()
     await start_run(agent, _context(), message="what about this one?", continuation=FabricView(swatch="linen-slub-180gsm"))
@@ -234,7 +234,7 @@ async def test_THE_BLOCK_REACHES_THE_RUN_THROUGH_THE_DOOR() -> None:
 async def test_A_VIEW_THE_PRODUCT_REFUSES_TO_RENDER_NEVER_REACHES_THE_RUN() -> None:
     """The refusal at the place a route would actually make the mistake: the product's `render()` raises, and the
     run does not start with an unchecked view in its prompt."""
-    from rag_wright.harness.runs import start_run
+    from acumenwright.harness.runs import start_run
 
     class Refuses(_Recording):
         async def ainvoke(self, payload, config=None, context=None):
@@ -246,7 +246,7 @@ async def test_A_VIEW_THE_PRODUCT_REFUSES_TO_RENDER_NEVER_REACHES_THE_RUN() -> N
 
 async def test_NO_CONTINUATION_LEAVES_THE_TURN_UNTOUCHED() -> None:
     """Anti-vacuity: most turns carry none, and a block that appeared anyway would be prompt weight on every one."""
-    from rag_wright.harness.runs import start_run
+    from acumenwright.harness.runs import start_run
 
     agent = _Recording()
     await start_run(agent, _context(), message="plain question")

@@ -28,7 +28,7 @@ def log(msg: str) -> None:
 
 
 def _run(database: str) -> None:
-    from rag_wright.store.arcadedb import REL_EDGE_TYPE, ArcadeDBStore, _doc_id_of, _sql_str
+    from acumenwright.store.arcadedb import REL_EDGE_TYPE, ArcadeDBStore, _doc_id_of, _sql_str
 
     store = ArcadeDBStore.from_env(database=database)
     if REL_EDGE_TYPE not in store.type_names():

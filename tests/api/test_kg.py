@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import decode_bbox, document_of, kg_read, kg_write, span_positions
+from acumenwright.api import decode_bbox, document_of, kg_read, kg_write, span_positions
 
 _PACK = str(Path(__file__).parents[1] / "journey" / "incidents_pack.ttl")
 
@@ -70,8 +70,8 @@ def test_decode_bbox_handles_json_and_none():
 
 @pytest.mark.store
 def test_kg_access_and_span_positions_live():
-    from rag_wright.api import EngineConfig, StoreConfig, open_workspace
-    from rag_wright.api import KgNode
+    from acumenwright.api import EngineConfig, StoreConfig, open_workspace
+    from acumenwright.api import KgNode
 
     cfg = EngineConfig(store=StoreConfig(
         host=os.environ["ARCADEDB_HOST"], port=os.environ["ARCADEDB_PORT"],

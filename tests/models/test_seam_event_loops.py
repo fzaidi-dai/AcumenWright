@@ -17,8 +17,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import httpx
 import pytest
 
-from rag_wright.models import seam
-from rag_wright.models.seam import build_model
+from acumenwright.models import seam
+from acumenwright.models.seam import build_model
 
 _REPLY = {"id": "c1", "object": "chat.completion", "created": 0, "model": "m",
           "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "ok"}}],

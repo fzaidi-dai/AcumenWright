@@ -9,7 +9,7 @@ reads have their parity tests in the reference project (RX-2, ADR-0150).
 """
 from __future__ import annotations
 
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 
 def _store_capturing_sql():

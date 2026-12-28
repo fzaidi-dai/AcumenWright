@@ -1,4 +1,4 @@
-"""RAG_Wright ontology derivation: propose the terms your documents use that your pack does not have yet, review them,
+"""AcumenWright ontology derivation: propose the terms your documents use that your pack does not have yet, review them,
 and write the reviewed additions as a pack file.
 
 A product brings:
@@ -9,7 +9,7 @@ A product brings:
 The engine runs the `ontology_registry_derivation` capability by name: Propose (a model, each term with a verbatim
 quote), Ground (the quote must be in its unit), Consolidate, Judge (is it a term of the domain?), Link (against the
 seed) and Emit. A person then decides each review item, and the reviewed additions load as a pack. Everything is
-imported from `rag_wright.api`.
+imported from `acumenwright.api`.
 
 Prerequisites (docs/installation.md): ArcadeDB running, with ARCADEDB_* in a .env at the repo root; a model provider
 (OPENROUTER_API_KEY in .env by default; the decision model, Jev, is reached with the same key).
@@ -27,7 +27,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     OntologyProposal,
     ReviewDecision,

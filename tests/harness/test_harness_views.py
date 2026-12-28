@@ -9,11 +9,11 @@ from types import SimpleNamespace
 import pytest
 from langchain_core.messages import ToolMessage
 
-from rag_wright.api import HtmlView, PrefabView
-from rag_wright.harness import AgentDoor
-from rag_wright.harness.events import translate
-from rag_wright.harness.shown import ShowTheViews
-from rag_wright.harness.tiers import refuse_unworked
+from acumenwright.api import HtmlView, PrefabView
+from acumenwright.harness import AgentDoor
+from acumenwright.harness.events import translate
+from acumenwright.harness.shown import ShowTheViews
+from acumenwright.harness.tiers import refuse_unworked
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import _call, recording
 
@@ -51,14 +51,14 @@ def test_a_prefab_view_without_the_apps_extra_is_refused_with_the_definition(mon
     import sys
 
     monkeypatch.setitem(sys.modules, "prefab_ui", None)
-    with pytest.raises(ImportError, match=r"rag-wright\[apps\]"):
+    with pytest.raises(ImportError, match=r"acumenwright\[apps\]"):
         dataclasses.replace(_fabric(), views={"list_mills": PrefabView(render=_table)})
 
 
 async def test_the_operations_server_serves_the_definitions_views():
     from fastmcp import Client
 
-    from rag_wright.harness.mcp import build_operations_mcp
+    from acumenwright.harness.mcp import build_operations_mcp
 
     definition = dataclasses.replace(_fabric(), views={"list_mills": PAGE})
     server = build_operations_mcp(definition.surface, only={"fabric.list_mills"}, scope_for=lambda token: None,

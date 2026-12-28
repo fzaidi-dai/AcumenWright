@@ -9,7 +9,7 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import (
+from acumenwright.api import (
     CapabilityManifest,
     EngineConfig,
     IngestSource,
@@ -23,10 +23,10 @@ from rag_wright.api import (
     register_capability,
     use_workspace_models,
 )
-from rag_wright.api.workspace import WorkspaceHandle
-from rag_wright.capabilities import manifests as m
-from rag_wright.models.profiles import model_for
-from rag_wright.util.concurrent import map_concurrent_async
+from acumenwright.api.workspace import WorkspaceHandle
+from acumenwright.capabilities import manifests as m
+from acumenwright.models.profiles import model_for
+from acumenwright.util.concurrent import map_concurrent_async
 
 from tests.ingestion.test_builder import FIXTURES, _FakeEmbedder, _FakeStore
 

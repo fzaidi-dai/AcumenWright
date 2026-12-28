@@ -9,7 +9,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from rag_wright.api import ainvoke_subgraph, build_catalog_mcp, engine_capabilities
+from acumenwright.api import ainvoke_subgraph, build_catalog_mcp, engine_capabilities
 from tests.ontology_derivation.test_update import NS, SITE, SPANS, _seed, _Store
 
 SLUGS = ("ontology_flags", "ontology_flag", "ontology_term_update")
@@ -33,7 +33,7 @@ def test_EACH_IS_A_REGISTERED_SUBGRAPH_WITH_ITS_INPUT_CONTRACT() -> None:
     by_slug = {m.slug: m for m in engine_capabilities()}
     for slug in SLUGS:
         m = by_slug[slug]
-        assert m.kind == "subgraph" and m.input_contract.startswith("rag_wright.contracts.ontology_derivation:")
+        assert m.kind == "subgraph" and m.input_contract.startswith("acumenwright.contracts.ontology_derivation:")
         assert len(m.representative_queries) >= 3
 
 

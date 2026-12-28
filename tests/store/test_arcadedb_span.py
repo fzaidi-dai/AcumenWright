@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM
-from rag_wright.contracts.span import SpanRecord
-from rag_wright.store.arcadedb import ArcadeDBStore
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM
+from acumenwright.contracts.span import SpanRecord
+from acumenwright.store.arcadedb import ArcadeDBStore
 
 _TEST_DB = "ragwright_test_span"
 
@@ -150,8 +150,8 @@ def test_migrate_span_fields_moves_values_and_is_idempotent(store):
 @pytest.mark.store
 def test_the_public_migration_opens_an_unmigrated_database(store):
     """PS-35: the product's door. `open_workspace` refuses this database; `migrate_span_fields` on
-    `rag_wright.api` migrates it, after which `open_workspace` accepts it."""
-    from rag_wright.api import EngineConfig, StoreConfig, drop_workspace, migrate_span_fields, open_workspace
+    `acumenwright.api` migrates it, after which `open_workspace` accepts it."""
+    from acumenwright.api import EngineConfig, StoreConfig, drop_workspace, migrate_span_fields, open_workspace
 
     _old_schema_span(store)
     config = EngineConfig(store=StoreConfig.from_env())

@@ -1,6 +1,6 @@
 """Taking a tool away from one tier.
 
-Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `rag_wright.harness.withhold`, on tiers
+Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `acumenwright.harness.withhold`, on tiers
 built from the fabric product.
 
 **The obvious mechanism does not work.** `HarnessProfileConfig.excluded_tools` keys a profile by the MODEL, and every
@@ -19,11 +19,11 @@ from types import SimpleNamespace
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import agent as agent_module
-from rag_wright.harness import tiers as tiers_module
-from rag_wright.harness.agent import build_chat_agent
-from rag_wright.harness.tiers import build_orchestrator
-from rag_wright.harness.withhold import WITHHELD_FROM_CHAT, WITHHELD_FROM_ORCHESTRATOR, WITHHELD_FROM_WORKERS, withhold
+from acumenwright.harness import agent as agent_module
+from acumenwright.harness import tiers as tiers_module
+from acumenwright.harness.agent import build_chat_agent
+from acumenwright.harness.tiers import build_orchestrator
+from acumenwright.harness.withhold import WITHHELD_FROM_CHAT, WITHHELD_FROM_ORCHESTRATOR, WITHHELD_FROM_WORKERS, withhold
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings, scripted
 
 
@@ -151,7 +151,7 @@ def test_THE_REAL_CHAT_MANAGER_IS_NOT_OFFERED_A_SEARCH_OF_ITS_OWN_FILES() -> Non
 
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness import build_chat_agent, start_run
+    from acumenwright.harness import build_chat_agent, start_run
     from tests.harness.precedents import PrecedentSurface, precedent_worker, recording
 
     definition = dataclasses.replace(_fabric(), surface=PrecedentSurface(), workers=(precedent_worker,), routing=None)

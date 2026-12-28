@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from rag_wright.api import EngineConfig, StoreConfig, pack_store
-from rag_wright.api.workspace import WorkspaceHandle
+from acumenwright.api import EngineConfig, StoreConfig, pack_store
+from acumenwright.api.workspace import WorkspaceHandle
 
 _STORE = object()
 

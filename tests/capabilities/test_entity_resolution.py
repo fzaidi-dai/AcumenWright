@@ -10,18 +10,18 @@ EDGAR-CIK registry; a product may bind any strategy honoring the seam.
 
 from __future__ import annotations
 
-from rag_wright.capabilities.disambiguation import DisambiguationResult, MentionCluster
-from rag_wright.capabilities.entity_resolution import (
+from acumenwright.capabilities.disambiguation import DisambiguationResult, MentionCluster
+from acumenwright.capabilities.entity_resolution import (
     ResolutionResult,
     fragmentation_rate,
     register_entity_resolution,
     resolve_entities,
 )
-from rag_wright.capabilities.registry import CapabilityRegistry
-from rag_wright.contracts.identifiers import ChunkId, EntityId
-from rag_wright.contracts.graph import RelationshipFact
-from rag_wright.contracts.provenance import ConfidenceTag, Provenance
-from rag_wright.ontology.registry import EntityRegistry, EntityResolver, RegistryRecord
+from acumenwright.capabilities.registry import CapabilityRegistry
+from acumenwright.contracts.identifiers import ChunkId, EntityId
+from acumenwright.contracts.graph import RelationshipFact
+from acumenwright.contracts.provenance import ConfidenceTag, Provenance
+from acumenwright.ontology.registry import EntityRegistry, EntityResolver, RegistryRecord
 
 _ORG = "Organization"
 _X = ConfidenceTag.EXTRACTED
@@ -50,7 +50,7 @@ def _rel_result(idx, source_ref, rel, target_ref):
     cid = ChunkId.of("docA", idx, f"t{idx}")
     fact = RelationshipFact(provenance=Provenance.of(cid), confidence=_X,
                             source_ref=source_ref, relationship_type=rel, target_ref=target_ref)
-    from rag_wright.contracts.extraction import ExtractionResult
+    from acumenwright.contracts.extraction import ExtractionResult
     return ExtractionResult(chunk_id=cid, relationship_facts=[fact])
 
 
@@ -189,7 +189,7 @@ def test_the_registry_resolves_accented_and_non_latin_names():
 
 def test_the_default_surface_key_is_stable_and_lowercase():
     """GR-1a review: NFKD expands '™' to uppercase 'TM' after case-folding, so the key changed on a second pass."""
-    from rag_wright.ontology.registry import default_surface_key
+    from acumenwright.ontology.registry import default_surface_key
 
     for name in ("Acme™", "ＡＢＣ Ｉｎｃ", "Nestlé S.A.", "Газпром"):
         key = default_surface_key(name)

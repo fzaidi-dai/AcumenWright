@@ -9,9 +9,9 @@ from __future__ import annotations
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SKOS
 
-from rag_wright.contracts.ontology_derivation import CoveredTerm, Evidence, OntologyProposal, ProposedTerm
-from rag_wright.ontology.derivation import emit_additions, schema_proposals
-from rag_wright.ontology.pack_schema import load_kg_schema
+from acumenwright.contracts.ontology_derivation import CoveredTerm, Evidence, OntologyProposal, ProposedTerm
+from acumenwright.ontology.derivation import emit_additions, schema_proposals
+from acumenwright.ontology.pack_schema import load_kg_schema
 
 NS, SEED = "http://derived.test/x#", "http://seed.test/o#"
 EV = [Evidence(unit_id="u1", span_id="s3", quote="the site survey records each borehole")]
@@ -65,8 +65,8 @@ def test_EVERY_NEW_TERM_IS_OWL_OR_SKOS_UNDER_THE_RUNS_NAMESPACE_WITH_ITS_EVIDENC
     assert (clay, SKOS.broader, URIRef(SEED + "Soil")) in g
     prop = URIRef(NS + "RecordsBorehole")
     assert (prop, RDF.type, OWL.ObjectProperty) in g and (prop, RDFS.range, URIRef(NS + "Borehole")) in g
-    quotes = {str(q) for e in g.objects(survey, URIRef("https://ragwright.local/ontology/engine#evidence"))
-              for q in g.objects(e, URIRef("https://ragwright.local/ontology/engine#quote"))}
+    quotes = {str(q) for e in g.objects(survey, URIRef("https://acumenwright.local/ontology/engine#evidence"))
+              for q in g.objects(e, URIRef("https://acumenwright.local/ontology/engine#quote"))}
     assert quotes == {EV[0].quote}
 
 

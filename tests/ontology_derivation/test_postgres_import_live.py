@@ -59,7 +59,7 @@ def log(message: str) -> None:
 def _jev() -> None:
     from dotenv import load_dotenv
 
-    from rag_wright.api import engine_capabilities, register_capability
+    from acumenwright.api import engine_capabilities, register_capability
 
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     register_capability(next(c for c in engine_capabilities() if c.slug == "jev_decision"))
@@ -92,8 +92,8 @@ async def recover(name: str) -> tuple[dict, list[str]]:
     import sqlglot
     from sqlglot import exp
 
-    from rag_wright.api import infer_postgres, measure_usage
-    from rag_wright.ontology.schema_import import _check_values
+    from acumenwright.api import infer_postgres, measure_usage
+    from acumenwright.ontology.schema_import import _check_values
 
     dropped = bare(name)
     with measure_usage() as spent:
@@ -130,8 +130,8 @@ async def recover(name: str) -> tuple[dict, list[str]]:
 
 
 def test_THE_DECLARED_SCHEMA_IS_READ_FROM_THE_CATALOG_WITH_ITS_TYPES() -> None:
-    from rag_wright.api import postgres_ddl
-    from rag_wright.ontology.schema_import import import_ddl
+    from acumenwright.api import postgres_ddl
+    from acumenwright.ontology.schema_import import import_ddl
 
     def row(kind, label, parent, domain, range_) -> tuple:
         return kind, label, parent, frozenset(domain), frozenset(range_)
@@ -145,7 +145,7 @@ def test_THE_DECLARED_SCHEMA_IS_READ_FROM_THE_CATALOG_WITH_ITS_TYPES() -> None:
 
 
 async def test_ON_THE_DECLARED_DATABASE_ONLY_THE_UNDECLARED_KEY_IS_INFERRED() -> None:
-    from rag_wright.api import infer_postgres
+    from acumenwright.api import infer_postgres
 
     inferred = [s.splitlines()[-1] for s in await infer_postgres(f"{SERVER}/pagila")]
     log(f"inferred on pagila: {inferred}")
@@ -154,8 +154,8 @@ async def test_ON_THE_DECLARED_DATABASE_ONLY_THE_UNDECLARED_KEY_IS_INFERRED() ->
 
 
 async def test_PAGILAS_DATA_RECOVERS_ITS_DROPPED_KEYS_AND_ITS_CLOSED_LIST() -> None:
-    from rag_wright.api import postgres_ddl
-    from rag_wright.ontology.schema_import import import_ddl
+    from acumenwright.api import postgres_ddl
+    from acumenwright.ontology.schema_import import import_ddl
 
     report, statements = await recover("pagila")
     terms = {t.label: t for t in import_ddl(postgres_ddl(f"{SERVER}/pagila_bare") + "\n" + "\n".join(statements),

@@ -10,8 +10,8 @@ import concurrent.futures as cf
 
 import pytest
 
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import KgEdge, KgNode
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import KgEdge, KgNode
 
 _DB = "ragwright_test_ps63_ensure_edges"
 
@@ -120,11 +120,11 @@ def test_live_without_the_flag_parallel_edges_are_kept(live):
 
 @pytest.mark.store
 def test_live_the_default_ingestion_writer_leaves_one_edge_per_shared_entity(live, tmp_path):
-    from rag_wright.api import IngestSource, UnitExtraction, build_ingestion
+    from acumenwright.api import IngestSource, UnitExtraction, build_ingestion
     from tests.ingestion.test_builder import _FakeEmbedder
     from tests.ingestion.test_unreached_rows import _sheet
-    from rag_wright.api.workspace import WorkspaceHandle
-    from rag_wright.api import EngineConfig, StoreConfig
+    from acumenwright.api.workspace import WorkspaceHandle
+    from acumenwright.api import EngineConfig, StoreConfig
 
     live.ensure_schema()
 

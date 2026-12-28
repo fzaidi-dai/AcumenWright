@@ -15,9 +15,9 @@ import uuid
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness.door import AgentDoor, RunBusy
-from rag_wright.harness.liveness import InMemoryRuns, ValkeyRuns
-from rag_wright.harness.runs import RunOutcome
+from acumenwright.harness.door import AgentDoor, RunBusy
+from acumenwright.harness.liveness import InMemoryRuns, ValkeyRuns
+from acumenwright.harness.runs import RunOutcome
 from tests.harness.fabric import FabricContext, _fabric, _resources, _settings, scripted, slow_from
 
 VALKEY_URL = os.environ.get("RAG_TEST_VALKEY_URL", "redis://127.0.0.1:6380/0")
@@ -164,7 +164,7 @@ async def test_A_SECOND_PROCESS_SHARING_VALKEY_SEES_THE_RUN_GOING() -> None:
 
 
 def _server(door: AgentDoor):
-    from rag_wright.harness.mcp import build_agent_mcp
+    from acumenwright.harness.mcp import build_agent_mcp
 
     return build_agent_mcp(door, scope_for=lambda token: _context())
 
@@ -219,7 +219,7 @@ async def test_A_CLIENT_THAT_SPEAKS_THE_TASKS_PROTOCOL_GETS_A_TASK() -> None:
 def _authenticated_server(door: AgentDoor, seen: list):
     from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 
-    from rag_wright.harness.mcp import build_agent_mcp
+    from acumenwright.harness.mcp import build_agent_mcp
 
     def scope_for(token):
         seen.append(token.client_id)
@@ -323,7 +323,7 @@ async def test_THE_AGENT_SERVER_CAN_SHOW_ITS_RUNS_IN_ONE_VIEW() -> None:
     """`view=True` links `ask`, `answer` and `status` to one engine page, which loads the MCP Apps SDK it declares."""
     from fastmcp import Client
 
-    from rag_wright.harness.mcp import RUN_VIEW_SDK, build_agent_mcp
+    from acumenwright.harness.mcp import RUN_VIEW_SDK, build_agent_mcp
 
     server = build_agent_mcp(_door(scripted(AIMessage(content="Here are three jerseys."))),
                              scope_for=lambda token: _context(), name="desk", view=True)
@@ -343,7 +343,7 @@ async def test_THE_RUN_VIEW_USES_ONLY_WHAT_THE_SDK_PROVIDES() -> None:
     the tools it calls are the server's own."""
     from importlib.resources import files
 
-    page = files("rag_wright.harness").joinpath("views/run.html").read_text()
+    page = files("acumenwright.harness").joinpath("views/run.html").read_text()
     for used in ("new App(", "app.ontoolresult", "app.onhostcontextchanged", "app.callServerTool(", "app.openLink(",
                  "app.sendMessage(", "applyHostStyleVariables(", "applyDocumentTheme(", "app.connect("):
         assert used in page, used

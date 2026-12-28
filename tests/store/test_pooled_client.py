@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from arcadedb_python import DatabaseDao, SyncClient
 
-from rag_wright.store.arcadedb import ArcadeDBStore, _PooledClient
+from acumenwright.store.arcadedb import ArcadeDBStore, _PooledClient
 
 
 class _Handler(BaseHTTPRequestHandler):

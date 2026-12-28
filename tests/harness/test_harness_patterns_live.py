@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from rag_wright.harness import AgentDoor, Route, RunOutcome, thread_for, worker_spec
+from acumenwright.harness import AgentDoor, Route, RunOutcome, thread_for, worker_spec
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
 
 pytestmark = pytest.mark.model

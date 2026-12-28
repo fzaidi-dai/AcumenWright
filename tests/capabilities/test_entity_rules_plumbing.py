@@ -2,11 +2,11 @@
 resolution."""
 from __future__ import annotations
 
-from rag_wright.capabilities.disambiguation import disambiguate
-from rag_wright.contracts.extraction import EntityMention, ExtractionResult
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.contracts.provenance import ConfidenceTag
-from rag_wright.corpus.canonicalize import EntityRules
+from acumenwright.capabilities.disambiguation import disambiguate
+from acumenwright.contracts.extraction import EntityMention, ExtractionResult
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.contracts.provenance import ConfidenceTag
+from acumenwright.corpus.canonicalize import EntityRules
 
 
 def _result(*names):

@@ -1,6 +1,6 @@
 """A product's skill: seeded, readable, and not mistaken for the run's documents.
 
-Ported from RuleWright under ADR-0139's handover (PS-48a); the substrate is `rag_wright.harness.skills`,
+Ported from RuleWright under ADR-0139's handover (PS-48a); the substrate is `acumenwright.harness.skills`,
 `runs._opening_turn`, `rules.reached_for_the_filesystem` and `tiers.build_orchestrator`. RuleWright's
 tests of its own skill's text and prompts stay in RuleWright.
 
@@ -23,7 +23,7 @@ from tests.harness.fabric import FABRIC_PROMPTS, _a_context, _fabric, _resources
 def test_THE_SKILL_IS_SEEDED_AT_THE_ONE_DOOR_SO_A_RUN_CANNOT_MISS_IT() -> None:
     """**`StateBackend` serves the virtual filesystem out of graph state.** A skill absent from the
     opening turn does not exist for that run, however correctly the middleware is wired."""
-    from rag_wright.harness.runs import _opening_turn
+    from acumenwright.harness.runs import _opening_turn
 
     turn = _opening_turn("which blends suit outerwear?", None, FABRIC_PROMPTS.skills)
 
@@ -40,7 +40,7 @@ def test_READING_THE_SKILL_IS_NOT_REACHING_FOR_THE_DOCUMENTS() -> None:
     criterion it enforces is "no filesystem tool against the run's DOCUMENTS" -- a skill the product
     authored is not one of them.
     """
-    from rag_wright.harness.rules import reached_for_the_filesystem
+    from acumenwright.harness.rules import reached_for_the_filesystem
 
     def a_run_that_read(path: str) -> dict:
         """**The recording shape the detector really reads.** A hand-rolled `{"calls": [...]}` yields
@@ -63,8 +63,8 @@ async def test_THE_ORCHESTRATOR_CAN_ACTUALLY_READ_ITS_OWN_SKILL() -> None:
     from langchain.agents.middleware.types import AgentMiddleware
     from langchain_core.messages import AIMessage
 
-    from rag_wright.harness.runs import _opening_turn
-    from rag_wright.harness.tiers import build_orchestrator
+    from acumenwright.harness.runs import _opening_turn
+    from acumenwright.harness.tiers import build_orchestrator
 
     offered: dict[str, Any] = {}
 

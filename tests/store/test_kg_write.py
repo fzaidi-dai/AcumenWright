@@ -10,8 +10,8 @@ type disambiguates them.
 """
 from __future__ import annotations
 
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import KgEdge, KgNode
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import KgEdge, KgNode
 
 
 class _Recorder:

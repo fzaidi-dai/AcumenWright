@@ -10,15 +10,15 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.capabilities.entity_resolution import (
+from acumenwright.capabilities.entity_resolution import (
     ResolutionResult,
     ResolvedEntity,
     ResolvedRelationship,
 )
-from rag_wright.capabilities.graph_storage import GraphWriter, to_graph
-from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.contracts.provenance import ConfidenceTag
+from acumenwright.capabilities.graph_storage import GraphWriter, to_graph
+from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.contracts.provenance import ConfidenceTag
 
 _CID = ChunkId.of("docA", 0, "chunk text")
 _X = ConfidenceTag.EXTRACTED
@@ -128,7 +128,7 @@ _DB = "ragwright_graph_storage_test"
 
 @pytest.fixture
 def live_store():
-    from rag_wright.store.arcadedb import ArcadeDBStore
+    from acumenwright.store.arcadedb import ArcadeDBStore
 
     store = ArcadeDBStore.from_env(database=_DB, reset=True)
     store.ensure_schema()

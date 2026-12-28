@@ -19,9 +19,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.messages import messages_from_dict
 
-from rag_wright.api import engine_capabilities, register_capability
-from rag_wright.harness import Rule, regrade
-from rag_wright.harness import grading
+from acumenwright.api import engine_capabilities, register_capability
+from acumenwright.harness import Rule, regrade
+from acumenwright.harness import grading
 
 GOLD = Path(__file__).resolve().parents[1] / "tests" / "harness" / "data" / "grading_gold.json"
 ARMS = {"transcript": (grading.TRANSCRIPT_MESSAGES, grading.TRANSCRIPT_CHARS_PER_MESSAGE, None),

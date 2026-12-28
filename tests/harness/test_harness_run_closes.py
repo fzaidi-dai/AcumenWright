@@ -23,7 +23,7 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from langchain_core.tools import tool
 from langgraph.types import interrupt
 
-from rag_wright.harness import (AgentDoor, CodeActing, RunOutcome, SandboxProfile, register_sandbox_backend,
+from acumenwright.harness import (AgentDoor, CodeActing, RunOutcome, SandboxProfile, register_sandbox_backend,
                                 register_sandbox_profile, worker_spec)
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
 from tests.harness.sandboxes import FakeSandboxes
@@ -235,8 +235,8 @@ def test_TWO_PROGRAMS_IN_ONE_TURN_SHARE_THE_SANDBOX(slow_sandboxes: SlowToStart)
 
 
 def test_A_SANDBOX_THAT_DID_NOT_START_IS_TRIED_AGAIN(slow_sandboxes: SlowToStart) -> None:
-    from rag_wright.api import sandbox_profile
-    from rag_wright.harness.sandbox import SandboxedPython
+    from acumenwright.api import sandbox_profile
+    from acumenwright.harness.sandbox import SandboxedPython
 
     slow_sandboxes.refuses = 1
     python = SandboxedPython(sandbox_profile("closes"), worker="reader")
@@ -252,7 +252,7 @@ def test_A_SANDBOX_THAT_DID_NOT_START_IS_TRIED_AGAIN(slow_sandboxes: SlowToStart
 
 
 def test_WHAT_CANNOT_BE_CLOSED_NEVER_FAILS_THE_RUN_NOR_KEEPS_THE_REST_OPEN() -> None:
-    from rag_wright.harness.opened import _OPENED, closing_what_it_opened, opened
+    from acumenwright.harness.opened import _OPENED, closing_what_it_opened, opened
 
     closed: list[str] = []
 

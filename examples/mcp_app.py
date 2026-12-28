@@ -1,13 +1,13 @@
 """MCP App example (ADR-0164): the quickstart's workspace served over MCP, with a view on each tool.
 
 Two tools, two kinds of view:
-  - `sections`: the pack's records, shown as a Prefab table (`PrefabView`, the `rag-wright[apps]` extra);
+  - `sections`: the pack's records, shown as a Prefab table (`PrefabView`, the `acumenwright[apps]` extra);
   - `ask`: a cited answer, shown in the product's own page (`HtmlView`, `mcp_app_data/answer.html`), whose
     follow-up buttons ("Explain the sources", "Check the other reports") each send their intent into the conversation.
 A host that supports MCP Apps (Claude, ChatGPT, VS Code, MCPJam) shows the views; any other host shows the text.
-Everything is imported from `rag_wright.api`.
+Everything is imported from `acumenwright.api`.
 
-Prerequisites: those of `examples/quickstart.py`, plus `rag-wright[apps]`.
+Prerequisites: those of `examples/quickstart.py`, plus `acumenwright[apps]`.
 
 Run from the repo root, then connect a host to http://127.0.0.1:8000/mcp:
     uv run python examples/mcp_app.py
@@ -24,7 +24,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastmcp import FastMCP
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     EvidenceItem,
     HtmlView,
@@ -58,7 +58,7 @@ def sections_table(output: dict):
 
 def build_server(ws, name: str = "quality-desk", auth=None) -> FastMCP:
     """The workspace's tools, each with its view. To serve it remotely (to Claude or ChatGPT), pass
-    `auth=mcp_auth(McpAuth(...))` from `rag_wright.harness` (docs/harness.md)."""
+    `auth=mcp_auth(McpAuth(...))` from `acumenwright.harness` (docs/harness.md)."""
     server = FastMCP(name=name, auth=auth)
 
     @server.tool

@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.contracts.ontology_derivation import DerivationRequest, OntologyProposal
-from rag_wright.ontology.okf_import import bundle_issues, bundle_units, read_bundle, schema_terms, type_terms
-from rag_wright.subgraphs.ontology_registry_derivation import production_ontology_registry_derivation
+from acumenwright.contracts.ontology_derivation import DerivationRequest, OntologyProposal
+from acumenwright.ontology.okf_import import bundle_issues, bundle_units, read_bundle, schema_terms, type_terms
+from acumenwright.subgraphs.ontology_registry_derivation import production_ontology_registry_derivation
 from tests.ontology_derivation.test_derivation_capability import NS, _decide, _embed, _judge, _structured, _unit
 
 SURVEY = """---
@@ -335,8 +335,8 @@ def test_WHAT_THE_BUNDLE_LEAVES_OUT_IS_AN_ISSUE_FOR_ITS_OWNER_CITED_TO_WHERE_IT_
 
 
 async def test_THE_BUNDLES_ISSUES_ARE_REVIEW_ITEMS_A_REVIEWER_CAN_DISMISS(tmp_path) -> None:
-    from rag_wright.contracts.ontology_derivation import ReviewDecision
-    from rag_wright.ontology.review import apply_decisions, review_items
+    from acumenwright.contracts.ontology_derivation import ReviewDecision
+    from acumenwright.ontology.review import apply_decisions, review_items
 
     root = tmp_path / "b"
     root.mkdir()

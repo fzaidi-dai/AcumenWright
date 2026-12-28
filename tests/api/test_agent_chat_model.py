@@ -1,4 +1,4 @@
-"""PS-36: an agent's chat model from a model profile, on `rag_wright.api`.
+"""PS-36: an agent's chat model from a model profile, on `acumenwright.api`.
 
 The engine model id (the profile key) decides the backend, endpoint, key, served id and the agent turn's reasoning
 control (`agent_extra_body`), so a product names no model, vendor or vendor flag in code. Every call the model makes
@@ -13,8 +13,8 @@ import openai
 import pytest
 from langchain_core.tools import tool
 
-from rag_wright.api import ModelRole, agent_chat_model, measure_usage
-from rag_wright.models import profiles, tracing
+from acumenwright.api import ModelRole, agent_chat_model, measure_usage
+from acumenwright.models import profiles, tracing
 
 
 @pytest.fixture(autouse=True)

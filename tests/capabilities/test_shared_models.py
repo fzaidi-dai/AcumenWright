@@ -11,9 +11,9 @@ import types
 
 import pytest
 
-from rag_wright.capabilities.embedding import BGEM3Embedder
-from rag_wright.capabilities.reranking import BGEReranker
-from rag_wright.util import devices
+from acumenwright.capabilities.embedding import BGEM3Embedder
+from acumenwright.capabilities.reranking import BGEReranker
+from acumenwright.util import devices
 
 
 class _FakeModel:
@@ -91,8 +91,8 @@ def test_live_two_workspaces_share_one_model_and_concurrent_encodes_stay_exact(m
     # the condition issue 0016 guards: several threads encoding through DIFFERENT wrappers of the one shared model
     from concurrent.futures import ThreadPoolExecutor
 
-    from rag_wright.api import EngineConfig, StoreConfig
-    from rag_wright.api.workspace import WorkspaceHandle
+    from acumenwright.api import EngineConfig, StoreConfig
+    from acumenwright.api.workspace import WorkspaceHandle
 
     monkeypatch.delenv("STACK_URL", raising=False)
     monkeypatch.setenv("EMBED_DEVICE", "cpu")

@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.store.arcadedb import ArcadeDBStore, _kg_where_terms
-from rag_wright.store.seam import NOT_NULL, Contains, KgEdge, KgNode, Range
+from acumenwright.store.arcadedb import ArcadeDBStore, _kg_where_terms
+from acumenwright.store.seam import NOT_NULL, Contains, KgEdge, KgNode, Range
 
 _DB = "ragwright_test_kg_function_namespace_fields"
 _NAMES = ("text", "date", "math", "util")

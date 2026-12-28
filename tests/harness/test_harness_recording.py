@@ -1,7 +1,7 @@
 """What the recorder captures, and whether it could tell us anything.
 
 Ported from RuleWright's eval tooling under ADR-0139's handover (PS-48e), with the recorder itself, which now lives in
-the engine as `rag_wright.harness.recording`: the rule detectors and the grader read its shape, so writer and readers
+the engine as `acumenwright.harness.recording`: the rule detectors and the grader read its shape, so writer and readers
 belong together.
 
 **The recorder is the instrument, so it is the thing most worth doubting.** Its first version captured the opening turn
@@ -17,7 +17,7 @@ from langchain.agents import create_agent
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness.recording import RecordTheContext, compare, every_call, spend, transcript
+from acumenwright.harness.recording import RecordTheContext, compare, every_call, spend, transcript
 from tests.harness.fabric import scripted
 
 
@@ -89,7 +89,7 @@ def test_A_LONG_MESSAGE_IS_CLIPPED_AND_SAYS_SO() -> None:
     """A clipped message that does not admit it is a lie about what the model saw."""
     from langchain_core.messages import ToolMessage
 
-    from rag_wright.harness.recording import KEEP_CHARS, _message
+    from acumenwright.harness.recording import KEEP_CHARS, _message
 
     recorded = _message(ToolMessage(content="x" * (KEEP_CHARS + 500), tool_call_id="c", name="match_compositions"))
 

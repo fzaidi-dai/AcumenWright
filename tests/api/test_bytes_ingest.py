@@ -7,7 +7,7 @@ import asyncio
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.api import IngestSource, aparse_document_bytes, build_ingestion, evaluate_ingestion, parse_document_bytes
+from acumenwright.api import IngestSource, aparse_document_bytes, build_ingestion, evaluate_ingestion, parse_document_bytes
 from tests.ingestion.test_builder import FIXTURES, _FakeEmbedder, _record_extractor, _ws
 
 _SHEET = FIXTURES / "textile_spec_sheet.md"
@@ -20,7 +20,7 @@ def test_parse_document_bytes_forwards_to_the_engine_parse(monkeypatch):
         seen.update(id=source_doc_id, name=name, data=data, hidden=include_hidden_sheets)
         return "sd"
 
-    monkeypatch.setattr("rag_wright.capabilities.document_parse.parsed_source_document", _stub)
+    monkeypatch.setattr("acumenwright.capabilities.document_parse.parsed_source_document", _stub)
     assert parse_document_bytes("DOC", "upload.pdf", b"%PDF bytes", cache_dir="c", include_hidden_sheets=False) == "sd"
     assert seen == {"id": "DOC", "name": "upload.pdf", "data": b"%PDF bytes", "hidden": False}
 
@@ -32,7 +32,7 @@ def test_aparse_document_bytes_forwards_to_the_async_engine_parse(monkeypatch):
         seen.update(id=source_doc_id, name=name, data=data)
         return "sd"
 
-    monkeypatch.setattr("rag_wright.capabilities.document_parse.aparsed_source_document", _astub)
+    monkeypatch.setattr("acumenwright.capabilities.document_parse.aparsed_source_document", _astub)
     assert asyncio.run(aparse_document_bytes("DOC", "a.xlsx", b"PK", cache_dir="c")) == "sd"
     assert seen == {"id": "DOC", "name": "a.xlsx", "data": b"PK"}
 
@@ -72,6 +72,6 @@ def test_evaluate_ingestion_takes_bytes(tmp_path):
 
 
 def test_bytes_entries_are_public():
-    from rag_wright import api
+    from acumenwright import api
 
     assert {"parse_document_bytes", "aparse_document_bytes"} <= set(api.__all__)

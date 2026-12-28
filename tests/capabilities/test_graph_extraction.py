@@ -6,10 +6,10 @@ the engine's `run_extractors`. A domain's own extractors are tested with their p
 
 from __future__ import annotations
 
-from rag_wright.contracts.extraction import EntityMention, ExtractionResult, run_extractors
-from rag_wright.contracts.graph import RelationshipFact
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.contracts.provenance import ConfidenceTag, Provenance
+from acumenwright.contracts.extraction import EntityMention, ExtractionResult, run_extractors
+from acumenwright.contracts.graph import RelationshipFact
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.contracts.provenance import ConfidenceTag, Provenance
 
 _CID = ChunkId.of("docA", 0, "chunk text")
 

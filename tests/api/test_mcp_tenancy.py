@@ -16,8 +16,8 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 import fastmcp.server.dependencies as deps
-from rag_wright.api import build_capability_mcp, build_catalog_mcp
-from rag_wright.capabilities import manifests as m
+from acumenwright.api import build_capability_mcp, build_catalog_mcp
+from acumenwright.capabilities import manifests as m
 from tests.harness.test_harness_agent_capability import SCRIPT, _call, _register, catalog  # noqa: F401
 
 SEEN: list = []
@@ -125,7 +125,7 @@ async def test_AN_AGENT_RUN_IS_THE_CALLERS_AND_ANOTHER_TENANT_CANNOT_READ_OR_ANS
 
 async def test_A_CATALOG_TOOL_CAN_HAVE_A_VIEW() -> None:
     """MA-1 (ADR-0164)."""
-    from rag_wright.api import HtmlView
+    from acumenwright.api import HtmlView
 
     _tagger_registered()
     server = build_catalog_mcp(["tenant_tagger"], resources="ws", name="desk",

@@ -8,13 +8,13 @@ Two registrations from one key (the FR-C / FR-I / FR-Q capability name):
 The tests pin: register/lookup + duplicate/unknown rejection; explicit-kind rule (no default);
 the URN and media-type the skeleton derives; that a partial skeleton is NOT loadable (a draft, kept
 out of the loadable path) and only `author(...)` yields a valid RegistryEntry; and that the mirrored
-schema enforces ADR-0005's invariants so drift is caught in RAG_Wright's own suite.
+schema enforces ADR-0005's invariants so drift is caught in AcumenWright's own suite.
 """
 
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.capabilities.ard import (
+from acumenwright.capabilities.ard import (
     MEDIA_TYPE_BY_KIND,
     RAG_URN_PREFIX,
     ArdEnvelope,
@@ -28,13 +28,13 @@ from rag_wright.capabilities.ard import (
 import json
 import re
 
-from rag_wright.capabilities.registry import (
+from acumenwright.capabilities.registry import (
     canonical_capability_slugs,
     CapabilityRegistry,
     ManifestSkeleton,
     capability_urn,
 )
-from rag_wright.contracts.chunk import ChunkRecord
+from acumenwright.contracts.chunk import ChunkRecord
 
 CANONICAL_CAPABILITY_SLUGS = canonical_capability_slugs()  # the engine's + any pack the conftest loaded
 
@@ -107,7 +107,7 @@ def test_skeleton_urn_anchors_on_the_capability_name():
     reg = CapabilityRegistry()
     skel = reg.register("graph_extraction", contract=ChunkRecord, kind="mcp_tool").skeleton
     assert skel.identifier == capability_urn("graph_extraction")
-    assert skel.identifier == "urn:air:dreamai.io:rag_wright:graph_extraction"
+    assert skel.identifier == "urn:air:dreamai.io:acumenwright:graph_extraction"
 
 
 def test_callable_kind_gets_media_type_and_response_bounds():
@@ -185,16 +185,16 @@ def test_authored_entry_round_trips_through_camelcase_json():
     assert '"representativeQueries"' in entry.model_dump_json(by_alias=True)
 
 
-# --- mirrored ADR-0005 invariants: drift caught in RAG_Wright's own suite --------------------
+# --- mirrored ADR-0005 invariants: drift caught in AcumenWright's own suite --------------------
 
 
 def _envelope(**over):
     base = dict(
-        identifier="urn:air:dreamai:rag_wright:x",
+        identifier="urn:air:dreamai:acumenwright:x",
         display_name="X",
         type=MEDIA_TYPE_BY_KIND["mcp_tool"],
         representative_queries=["q one", "q two"],
-        trust_manifest=TrustManifest(identity="urn:air:dreamai:rag_wright:x", identity_type="domain"),
+        trust_manifest=TrustManifest(identity="urn:air:dreamai:acumenwright:x", identity_type="domain"),
     )
     base.update(over)
     return ArdEnvelope(**base)
@@ -268,7 +268,7 @@ def test_write_manifest_writes_flat_slug_json_to_the_root(tmp_path, monkeypatch)
 
     assert path == tmp_path / "graph_extraction.json"  # flat, named after the URN's final segment
     data = json.loads(path.read_text())
-    assert data["envelope"]["identifier"] == "urn:air:dreamai.io:rag_wright:graph_extraction"
+    assert data["envelope"]["identifier"] == "urn:air:dreamai.io:acumenwright:graph_extraction"
     assert "representativeQueries" in data["envelope"]  # ARD-shaped camelCase on the wire
 
 
@@ -293,11 +293,11 @@ def test_the_engine_knows_only_its_own_slugs_and_a_pack_adds_its_own(tmp_path):
     import sys
 
     (tmp_path / "incident_pack.py").write_text(
-        "from rag_wright.capabilities.registry import register_canonical_slugs\n"
+        "from acumenwright.capabilities.registry import register_canonical_slugs\n"
         "def register():\n"
         "    register_canonical_slugs({'incident_triage'})\n")
-    code = ("from rag_wright.capabilities.registry import canonical_capability_slugs, ENGINE_CAPABILITY_SLUGS as E\n"
-            "from rag_wright.capabilities.manifests import load_pack\n"
+    code = ("from acumenwright.capabilities.registry import canonical_capability_slugs, ENGINE_CAPABILITY_SLUGS as E\n"
+            "from acumenwright.capabilities.manifests import load_pack\n"
             "assert canonical_capability_slugs() == E and 'incident_triage' not in E\n"
             "load_pack('incident_pack')\n"
             "assert 'incident_triage' in canonical_capability_slugs()\n")

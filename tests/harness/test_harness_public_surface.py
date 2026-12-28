@@ -1,4 +1,4 @@
-"""A product builds, runs and checks its agent from `rag_wright.harness` alone (PS-48i).
+"""A product builds, runs and checks its agent from `acumenwright.harness` alone (PS-48i).
 
 **`__all__` is the public surface, and a product reaching past it is building on what the engine may change
 without notice.** The first product reached into eleven submodules for names it needed -- the run's decision
@@ -14,7 +14,7 @@ import ast
 import re
 from pathlib import Path
 
-import rag_wright.harness as harness
+import acumenwright.harness as harness
 from tests.arch.test_doc_references import _DOCS
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +33,7 @@ WHAT_A_PRODUCTS_CODE_USES = {
     "report",
 }
 
-_SUBMODULE_IMPORT = re.compile(r"^\s*(?:from\s+rag_wright\.harness\.\w+\s+import|import\s+rag_wright\.harness\.\w+)",
+_SUBMODULE_IMPORT = re.compile(r"^\s*(?:from\s+acumenwright\.harness\.\w+\s+import|import\s+acumenwright\.harness\.\w+)",
                                re.M)
 
 
@@ -41,24 +41,24 @@ def _submodule_imports(source: str) -> list[str]:
     """Every import of a harness SUBMODULE in Python source, as `module.name`."""
     found = []
     for node in ast.walk(ast.parse(source)):
-        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("rag_wright.harness."):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("acumenwright.harness."):
             found += [f"{node.module}.{alias.name}" for alias in node.names]
         elif isinstance(node, ast.Import):
-            found += [alias.name for alias in node.names if alias.name.startswith("rag_wright.harness.")]
+            found += [alias.name for alias in node.names if alias.name.startswith("acumenwright.harness.")]
     return found
 
 
 def test_THE_FABRIC_PRODUCT_IS_BUILT_FROM_THE_PUBLIC_SURFACE_ALONE() -> None:
     """**The stand-in for a greenfield product.** What it needs, a real product needs, so it imports only from
-    `rag_wright.harness` -- and it asserts it imports from there at all, or the guard reads an empty file."""
+    `acumenwright.harness` -- and it asserts it imports from there at all, or the guard reads an empty file."""
     source = FABRIC.read_text(encoding="utf-8")
 
-    assert "from rag_wright.harness import" in source, "the fabric product imports nothing from the harness"
+    assert "from acumenwright.harness import" in source, "the fabric product imports nothing from the harness"
     assert not _submodule_imports(source), f"the fabric product reaches past `__all__`: {_submodule_imports(source)}"
 
 
 def test_NO_ENGINE_FACING_DOC_SHOWS_A_SUBMODULE_IMPORT() -> None:
-    """A doc that teaches `from rag_wright.harness.tiers import ...` teaches every reader to build on internals."""
+    """A doc that teaches `from acumenwright.harness.tiers import ...` teaches every reader to build on internals."""
     assert _DOCS, "the doc set is empty; this guard is checking nothing"
     offenders = [doc.relative_to(ROOT).as_posix() for doc in _DOCS
                  if doc.is_file() and _SUBMODULE_IMPORT.search(doc.read_text(encoding="utf-8"))]
@@ -81,11 +81,11 @@ def test_EVERY_EXPORTED_NAME_RESOLVES_ONCE() -> None:
 
 def test_THE_GUARDS_CATCH_A_PLANTED_SUBMODULE_IMPORT() -> None:
     """Planted, because the real files comply and would prove nothing about the detectors."""
-    assert _submodule_imports("from rag_wright.harness.tiers import direct_names\n") == ["rag_wright.harness.tiers.direct_names"]
-    assert _submodule_imports("import rag_wright.harness.seen\n") == ["rag_wright.harness.seen"]
-    assert _submodule_imports("from rag_wright.harness import run_key\n") == []
-    assert _SUBMODULE_IMPORT.search("```python\nfrom rag_wright.harness.tiers import x\n```")
-    assert not _SUBMODULE_IMPORT.search("```python\nfrom rag_wright.harness import x\n```")
+    assert _submodule_imports("from acumenwright.harness.tiers import direct_names\n") == ["acumenwright.harness.tiers.direct_names"]
+    assert _submodule_imports("import acumenwright.harness.seen\n") == ["acumenwright.harness.seen"]
+    assert _submodule_imports("from acumenwright.harness import run_key\n") == []
+    assert _SUBMODULE_IMPORT.search("```python\nfrom acumenwright.harness.tiers import x\n```")
+    assert not _SUBMODULE_IMPORT.search("```python\nfrom acumenwright.harness import x\n```")
 
 
 def test_EVERY_DECLARED_FIELD_HAS_A_ROW_IN_THE_HARNESS_DOC() -> None:

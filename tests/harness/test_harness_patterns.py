@@ -16,7 +16,7 @@ import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 from langchain_core.tools import tool
 
-from rag_wright.harness import (AgentDoor, Chosen, Route, RunBudget, RunOutcome, WorkerReport, build_orchestrator,
+from acumenwright.harness import (AgentDoor, Chosen, Route, RunBudget, RunOutcome, WorkerReport, build_orchestrator,
                                 thread_for, worker_spec)
 from tests.harness.fabric import FabricFindings, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import PrecedentSurface, _call, recording
@@ -56,7 +56,7 @@ def _ask(door: AgentDoor, message: str = "Match poplin.", run_id: str = "r") -> 
 
 def _metered(script: tuple) -> Any:
     """The scripted model, its calls recorded as the engine's own models record theirs."""
-    from rag_wright.models.usage import record_usage
+    from acumenwright.models.usage import record_usage
 
     model, _offered = recording(*script)
 
@@ -124,7 +124,7 @@ def test_EVERY_DISPATCH_LEAVES_A_RECORD() -> None:
                          ids=["sure", "unsure", "unavailable"])
 def test_WITH_NO_FUNCTION_THE_DECISION_MODEL_CHOOSES_AND_THE_DEFAULT_RUNS_WHEN_IT_CANNOT(
         answer: Any, chosen: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.harness.decider import Decider, Routed
+    from acumenwright.harness.decider import Decider, Routed
 
     offered: list = []
 
@@ -165,7 +165,7 @@ def test_A_FOLLOW_UP_STAYS_WITH_THE_MEMBER_THAT_HOLDS_THE_CONVERSATION() -> None
 
 
 def test_EACH_MEMBER_RUNS_ON_ITS_OWN_MODEL(monkeypatch: pytest.MonkeyPatch) -> None:
-    from rag_wright.harness import workers
+    from acumenwright.harness import workers
 
     built: list[str] = []
 
@@ -334,7 +334,7 @@ def test_A_PATTERN_THAT_CANNOT_WORK_IS_REFUSED_WHEN_IT_IS_WRITTEN() -> None:
 
 def test_BUILDING_ONE_AGENT_FROM_A_WORKER_WITH_A_PATTERN_IS_REFUSED() -> None:
     """The library would ignore the pattern, and one unrouted agent would look like the worker."""
-    from rag_wright.harness import build_worker
+    from acumenwright.harness import build_worker
 
     spec = _matcher(Route(MODELS, default="small", choose=_always("small")))(_a_context(), _resources())
     with pytest.raises(ValueError, match="pattern"):

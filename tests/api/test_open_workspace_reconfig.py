@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import EngineConfig, ModelRole, StoreConfig, open_workspace
-from rag_wright.api import workspace as w
+from acumenwright.api import EngineConfig, ModelRole, StoreConfig, open_workspace
+from acumenwright.api import workspace as w
 
 STORE = StoreConfig(host="h", port="1", user="u", password="p")
 

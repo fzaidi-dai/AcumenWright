@@ -7,8 +7,8 @@ import pytest
 from fastmcp import Client
 from pydantic import BaseModel
 
-from rag_wright.api import ainvoke_function, build_catalog_mcp
-from rag_wright.capabilities import manifests as m
+from acumenwright.api import ainvoke_function, build_catalog_mcp
+from acumenwright.capabilities import manifests as m
 from tests.harness.test_harness_agent_capability import catalog  # noqa: F401 (isolates the catalogue)
 
 pytestmark = pytest.mark.usefixtures("catalog")
@@ -59,7 +59,7 @@ async def test_a_function_is_served_as_a_typed_tool():
 
 
 async def test_a_skill_is_served_as_a_prompt_and_a_resource():
-    _skill("rlm_like", skill_ref="rag_wright.skills.rlm:SKILL.md")
+    _skill("rlm_like", skill_ref="acumenwright.skills.rlm:SKILL.md")
     text = m.skill_text(m.MANIFEST_SPECS["rlm_like"])
     async with Client(build_catalog_mcp(["rlm_like"])) as client:
         [prompt] = (await client.list_prompts())
@@ -80,7 +80,7 @@ def test_a_skill_with_no_skill_ref_cannot_be_served():
 
 def test_a_skill_ref_is_only_for_a_skill():
     with pytest.raises(ValueError, match="skill_ref"):
-        _function("shade_card", "tests.api.test_mcp_every_kind:_shade_card", skill_ref="rag_wright.skills.rlm:SKILL.md")
+        _function("shade_card", "tests.api.test_mcp_every_kind:_shade_card", skill_ref="acumenwright.skills.rlm:SKILL.md")
 
 
 def test_the_engines_written_skills_point_at_their_skill_files():

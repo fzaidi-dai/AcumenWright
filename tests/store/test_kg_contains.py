@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import Contains, Range
-from rag_wright.store.seam import KgEdge, KgNode
+from acumenwright.api import Contains, Range
+from acumenwright.store.seam import KgEdge, KgNode
 from tests.store.test_kg_mutations import _store
 
 
@@ -53,7 +53,7 @@ def test_contains_needs_non_empty_text(args):
 
 @pytest.fixture
 def store():
-    from rag_wright.store.arcadedb import ArcadeDBStore
+    from acumenwright.store.arcadedb import ArcadeDBStore
 
     s = ArcadeDBStore.from_env(database="ragwright_test_kg_contains", reset=True)
     s.ensure_schema()

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.api import KgEdge, KgNode
-from rag_wright.ontology.rules import load_pack_rules
+from acumenwright.api import KgEdge, KgNode
+from acumenwright.ontology.rules import load_pack_rules
 
 PREFIXES = """
-@prefix eng:  <https://ragwright.local/ontology/engine#> .
+@prefix eng:  <https://acumenwright.local/ontology/engine#> .
 @prefix ex:   <https://example.org/lab#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
@@ -207,7 +207,7 @@ def test_documents_checked_at_the_same_time_do_not_disturb_each_other(tmp_path):
 def test_a_workspace_without_a_pack_checks_nothing():
     from types import SimpleNamespace
 
-    from rag_wright.api import check_records
+    from acumenwright.api import check_records
 
     nodes = [_result(value=-1.0)]
     assert check_records(SimpleNamespace(config=SimpleNamespace(pack=None)), nodes).nodes == nodes

@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from rag_wright.harness import Cascade, Checked, Judge, RunOutcome, worker_spec
+from acumenwright.harness import Cascade, Checked, Judge, RunOutcome, worker_spec
 from tests.harness.fabric import FabricToolSurface, _a_context, _fabric, _resources
 from tests.harness.test_harness_best_of_live import JUDGE, UNMEETABLE
 from tests.harness.test_harness_cascade_live import _ask
@@ -68,7 +68,7 @@ def test_THE_LAST_MODELS_QUESTION_GOES_TO_THE_PERSON() -> None:
 
 def test_A_JUDGE_NOBODY_CAN_ASK_ENDS_IT_AFTER_ONE_ATTEMPT(monkeypatch: pytest.MonkeyPatch) -> None:
     """The decision model is taken away, and the judge's own model does not exist."""
-    from rag_wright.harness.decider import Decider
+    from acumenwright.harness.decider import Decider
 
     async def nobody(self: Any, run: str, state: Any, questions: Any) -> None:
         return None
@@ -82,7 +82,7 @@ def test_A_JUDGE_NOBODY_CAN_ASK_ENDS_IT_AFTER_ONE_ATTEMPT(monkeypatch: pytest.Mo
 
 def test_WHAT_THE_JUDGE_CANNOT_TELL_OF_TWO_MODELS_IS_NOT_TRIED_ON_A_THIRD(monkeypatch: pytest.MonkeyPatch) -> None:
     """The decision model is made unsure, so the judge's own model says whether the evidence settles it."""
-    from rag_wright.harness.decider import Decider
+    from acumenwright.harness.decider import Decider
 
     async def unsure(self: Any, run: str, state: Any, questions: Any) -> dict:
         return dict.fromkeys(questions, 0.5)

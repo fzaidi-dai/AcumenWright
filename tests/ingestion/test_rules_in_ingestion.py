@@ -6,7 +6,7 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     IngestionTuning,
     IngestSource,
@@ -19,7 +19,7 @@ from rag_wright.api import (
     kg_read,
     temporary_workspace,
 )
-from rag_wright.api.workspace import WorkspaceHandle
+from acumenwright.api.workspace import WorkspaceHandle
 
 from tests.ingestion.test_builder import _FakeEmbedder, _FakeStore
 from tests.ontology.test_rules import PREFIXES

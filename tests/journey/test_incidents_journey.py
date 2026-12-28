@@ -1,4 +1,4 @@
-"""AC-journey-2 (ADR-0117): the capstone -- a NON-CONTRACT domain runs end-to-end through `rag_wright.api` as
+"""AC-journey-2 (ADR-0117): the capstone -- a NON-CONTRACT domain runs end-to-end through `acumenwright.api` as
 *config + .ttl + capabilities + seam*, with no engine edit and no contract assumptions.
 
 The `incidents` domain (tests/journey/incidents_domain.py) registers its OWN ingestion + query capabilities
@@ -12,10 +12,10 @@ import os
 
 import pytest
 
-from rag_wright.api import EngineConfig, StoreConfig, kg_read
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities.invoke import capability_impl
-from rag_wright.capabilities.manifests import register_capability
+from acumenwright.api import EngineConfig, StoreConfig, kg_read
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities.invoke import capability_impl
+from acumenwright.capabilities.manifests import register_capability
 
 from tests.journey.incidents_domain import INCIDENT_CAPS, IncidentSeam
 

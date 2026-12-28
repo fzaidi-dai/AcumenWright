@@ -18,7 +18,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     IngestSource,
     KgEdge,

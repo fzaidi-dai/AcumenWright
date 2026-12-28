@@ -6,11 +6,11 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, UnitExtraction, check_records, kg_edges,
+from acumenwright.api import (EngineConfig, KgEdge, KgNode, StoreConfig, UnitExtraction, check_records, kg_edges,
                             kg_write, temporary_workspace)
-from rag_wright.pack_sdk import IngestionStages, SourceDocument
-from rag_wright.ontology.rules import Stored, load_pack_rules
-from rag_wright.ontology.rules_in_store import read_stored
+from acumenwright.pack_sdk import IngestionStages, SourceDocument
+from acumenwright.ontology.rules import Stored, load_pack_rules
+from acumenwright.ontology.rules_in_store import read_stored
 from tests.ontology.test_rules import PREFIXES, VALUE_ABOVE_ZERO, _of, _result, _rules
 from tests.ontology.test_rules_on_links import NEEDS_A_DATE, _link_rules, _supplied, _supplier
 

@@ -28,7 +28,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 from pydantic import Field
 
-from rag_wright.harness import (
+from acumenwright.harness import (
     CHAT_MANAGER_PROMPT,
     RecordTheContext,
     WorkerReport,
@@ -38,8 +38,8 @@ from rag_wright.harness import (
     start_run,
     worker_spec,
 )
-from rag_wright.harness import handover
-from rag_wright.harness.handover import HELD_UNDER, held_namespace, selected
+from acumenwright.harness import handover
+from acumenwright.harness.handover import HELD_UNDER, held_namespace, selected
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import _call, _Script
 

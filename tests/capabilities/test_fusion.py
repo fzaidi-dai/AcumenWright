@@ -6,9 +6,9 @@ and no score (this is not a score fusion).
 
 from __future__ import annotations
 
-from rag_wright.capabilities.fusion import fuse
-from rag_wright.capabilities.graph_query import GraphAnswer, GraphEvidence
-from rag_wright.capabilities.reranking import RerankResult, ScoredCandidate
+from acumenwright.capabilities.fusion import fuse
+from acumenwright.capabilities.graph_query import GraphAnswer, GraphEvidence
+from acumenwright.capabilities.reranking import RerankResult, ScoredCandidate
 
 
 def _reranked(*chunk_ids: str) -> RerankResult:

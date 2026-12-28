@@ -11,15 +11,15 @@ fact conforms to the ontology and is anchored to the originating `chunk_id`.
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.contracts.extraction import (
+from acumenwright.contracts.extraction import (
     EntityMention,
     Extractor,
     ExtractionResult,
     run_extractors,
 )
-from rag_wright.contracts.identifiers import ChunkId
-from rag_wright.contracts.graph import RelationshipFact
-from rag_wright.contracts.provenance import ConfidenceTag, Provenance
+from acumenwright.contracts.identifiers import ChunkId
+from acumenwright.contracts.graph import RelationshipFact
+from acumenwright.contracts.provenance import ConfidenceTag, Provenance
 
 
 def _cid(source="doc-1", index=0, content="body"):

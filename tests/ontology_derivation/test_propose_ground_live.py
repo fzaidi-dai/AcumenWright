@@ -11,7 +11,7 @@ from collections import Counter
 
 import pytest
 
-from rag_wright.ontology.derivation import ground_terms, propose_terms
+from acumenwright.ontology.derivation import ground_terms, propose_terms
 from tests.ontology_derivation.procurement import _units
 
 pytestmark = pytest.mark.model

@@ -23,9 +23,9 @@ async def test_DELTAS_ON_A_TERM_THE_PACK_DROPS_ARE_LEFT_OUT(tmp_path) -> None:
     from dotenv import load_dotenv
     from rdflib import URIRef
 
-    from rag_wright.api import (EngineConfig, ReviewDecision, StoreConfig, TermFlag, flag_terms, open_workspace,
+    from acumenwright.api import (EngineConfig, ReviewDecision, StoreConfig, TermFlag, flag_terms, open_workspace,
                                 term_additions, term_deltas, update_term)
-    from rag_wright.ontology.pack_schema import load_kg_schema
+    from acumenwright.ontology.pack_schema import load_kg_schema
 
     load_dotenv()
     ws = open_workspace(EngineConfig(store=StoreConfig(

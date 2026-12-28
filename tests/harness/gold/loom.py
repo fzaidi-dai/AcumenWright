@@ -16,7 +16,7 @@ from typing import Any
 
 from pydantic import Field, create_model
 
-from rag_wright.harness import AgentDefinition, AgentPrompts, ModelAttemptTooSlow, WorkerReport, worker_spec
+from acumenwright.harness import AgentDefinition, AgentPrompts, ModelAttemptTooSlow, WorkerReport, worker_spec
 from tests.harness.fabric import FabricContext, MillIsOffline, _fabric_message_for
 
 #: The record reads `records_worker` holds: name -> (description, arguments). `small` is the first four.

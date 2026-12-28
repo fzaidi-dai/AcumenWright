@@ -22,7 +22,7 @@ from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import Field
 
-from rag_wright.harness import SameQuestion, WorkerReport, build_chat_agent, start_run, worker_spec
+from acumenwright.harness import SameQuestion, WorkerReport, build_chat_agent, start_run, worker_spec
 from tests.harness.fabric import _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import _call, _Script
 

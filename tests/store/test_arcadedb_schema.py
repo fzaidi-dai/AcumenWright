@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import Store
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import Store
 
 
 class _InMemoryStore:
@@ -90,7 +90,7 @@ class _InMemoryStore:
                 "relationships": len(getattr(self, "_edges", []))}
 
     def entities_by_name(self, name: str, *, rules=None) -> list:  # issue 0030: name -> entity seam surface
-        from rag_wright.corpus.canonicalize import normalize_entity_name
+        from acumenwright.corpus.canonicalize import normalize_entity_name
 
         target = normalize_entity_name(name)
         if not target:
@@ -219,7 +219,7 @@ def test_ensure_schema_creates_the_generic_document_types(arcadedb_store):
 
 @pytest.mark.store
 def test_kg_ensure_edges_creates_once_and_updates_in_place(arcadedb_store):
-    from rag_wright.store.seam import KgEdge, KgNode
+    from acumenwright.store.seam import KgEdge, KgNode
 
     arcadedb_store.ensure_schema()
     arcadedb_store.kg_write([KgNode("Document", "doc_id", {"doc_id": "wb"}),
@@ -253,8 +253,8 @@ def test_upsert_round_trips_text_with_newlines_and_control_chars(arcadedb_store)
     """Regression (T33): ACORD's multi-paragraph clauses contain newlines; a raw newline inside a SQL
     string literal is a token-recognition error that silently dead-lettered ~17% of the corpus. `_sql_str`
     now escapes control whitespace, so the upsert succeeds (and the text round-trips)."""
-    from rag_wright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
-    from rag_wright.contracts.identifiers import ChunkId
+    from acumenwright.contracts.chunk import BGE_M3_DENSE_DIM, ChunkRecord
+    from acumenwright.contracts.identifiers import ChunkId
 
     arcadedb_store.ensure_schema()
     summary = '7. Limitation of Liability.\nThe Adviser may rely\ton info; the "Adviser".\r\nDelaware law.'

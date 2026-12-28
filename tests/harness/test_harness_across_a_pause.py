@@ -22,9 +22,9 @@ from langchain_core.outputs import ChatGeneration, ChatResult
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 
-from rag_wright.harness import (AgentDoor, CodeActing, RunOutcome, SandboxProfile, SnapshotGone, aforget_held, forget_held,
+from acumenwright.harness import (AgentDoor, CodeActing, RunOutcome, SandboxProfile, SnapshotGone, aforget_held, forget_held,
                                 register_sandbox_backend, register_sandbox_profile, thread_for, worker_spec)
-from rag_wright.harness.handover import store_for_holding
+from acumenwright.harness.handover import store_for_holding
 from tests.harness.fabric import FabricFindings, FabricToolSurface, _a_context, _fabric, _resources, _settings
 from tests.harness.sandboxes import FakeSandboxes
 from tests.harness.test_harness_patterns import _metered
@@ -183,7 +183,7 @@ def test_AN_IN_MEMORY_STORE_LASTS_AS_LONG_AS_ITS_CHECKPOINTER() -> None:
     assert store_for_holding(_fabric(), None, other) is not held
     assert store_for_holding(_fabric(), None, None) is not store_for_holding(_fabric(), None, None)
 
-    from rag_wright.harness.handover import _STORES
+    from acumenwright.harness.handover import _STORES
 
     kept = len(_STORES)
     del saver, held
@@ -225,7 +225,7 @@ def test_EACH_PROVIDER_SAYS_A_SNAPSHOT_IS_GONE_AND_NOTHING_ELSE_IS(provider: str
     if provider == "modal":
         import modal
 
-        from rag_wright.sandboxes.modal import ModalSandboxes
+        from acumenwright.sandboxes.modal import ModalSandboxes
 
         not_found = modal.exception.NotFoundError
         backend: Any = ModalSandboxes(max_concurrent=1)
@@ -236,7 +236,7 @@ def test_EACH_PROVIDER_SAYS_A_SNAPSHOT_IS_GONE_AND_NOTHING_ELSE_IS(provider: str
         import daytona
         from daytona.v0 import DaytonaNotFoundError
 
-        from rag_wright.sandboxes.daytona import DaytonaSandboxes
+        from acumenwright.sandboxes.daytona import DaytonaSandboxes
 
         not_found = DaytonaNotFoundError
         backend = DaytonaSandboxes(max_concurrent=1)

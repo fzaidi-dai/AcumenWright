@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-import rag_wright.models.tag_structured as ts
-from rag_wright.models.tag_structured import build_tag_structured
+import acumenwright.models.tag_structured as ts
+from acumenwright.models.tag_structured import build_tag_structured
 
 
 class _Party(BaseModel):

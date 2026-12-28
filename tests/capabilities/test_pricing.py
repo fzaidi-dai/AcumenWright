@@ -13,9 +13,9 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.pack_sdk import Pricing
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.pack_sdk import Pricing
 from tests.capabilities.test_agent_kind import _agent
 
 
@@ -74,7 +74,7 @@ def test_THE_PLATE_DESK_PRICED_IS_PUBLISHED_AND_READ_BACK_BY_A_REGISTRY_READER(m
     import dataclasses
 
     import examples.agent_quickstart as desk
-    from rag_wright.capabilities.ard import RegistryEntry
+    from acumenwright.capabilities.ard import RegistryEntry
 
     monkeypatch.setattr(m, "MANIFEST_SPECS", {})
     monkeypatch.setattr(r, "_canonical_slugs", set(r.ENGINE_CAPABILITY_SLUGS))

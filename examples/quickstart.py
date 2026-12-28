@@ -1,10 +1,10 @@
-"""RAG_Wright quickstart: open a workspace, ingest two documents, ask a question, get an answer with citations.
+"""AcumenWright quickstart: open a workspace, ingest two documents, ask a question, get an answer with citations.
 
 A product brings three things, and the engine runs the rest:
   - a pack: the record types of its domain, in Turtle (`quickstart_data/pack.ttl`);
   - an extractor: one function from a unit of a document to the records it holds, each citing a span;
   - its documents (`quickstart_data/*.md`; PDF, Word, spreadsheets and the rest go the same way).
-Everything is imported from `rag_wright.api`; nothing reaches the store, the embedder or a model id.
+Everything is imported from `acumenwright.api`; nothing reaches the store, the embedder or a model id.
 
 Prerequisites (docs/installation.md):
   - ArcadeDB running, with ARCADEDB_* in a .env at the repo root;
@@ -24,7 +24,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     EvidenceItem,
     IngestSource,

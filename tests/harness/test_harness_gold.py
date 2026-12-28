@@ -11,8 +11,8 @@ import re
 from collections import Counter
 
 
-from rag_wright.api import GoldItem, GoldSet
-from rag_wright.harness import worker_operations
+from acumenwright.api import GoldItem, GoldSet
+from acumenwright.harness import worker_operations
 from tests.harness.fabric import _a_context
 from tests.harness.gold import gold
 from tests.harness.gold.loom import D1_OPTIONS, WORKERS, loom

@@ -27,7 +27,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
-from rag_wright.harness import (AgentDoor, Called, Cascade, Checked, Chosen, Judge, Judgement, Route, RouteTask,
+from acumenwright.harness import (AgentDoor, Called, Cascade, Checked, Chosen, Judge, Judgement, Route, RouteTask,
                                  RunResult, worker_spec)
 
 HERE = Path(__file__).resolve().parent

@@ -15,7 +15,7 @@ from typing import Any
 
 from pydantic import Field
 
-from rag_wright.harness import AgentPrompts, DecisionPoint, ModelAttemptTooSlow, Rule, WorkerReport
+from acumenwright.harness import AgentPrompts, DecisionPoint, ModelAttemptTooSlow, Rule, WorkerReport
 
 # --- the fabric product: everything a greenfield consumer would write ---------------------------------
 
@@ -225,7 +225,7 @@ def _fabric() -> Any:
     in the light of an earlier one supplies nothing and the substrate amends nothing -- which is what
     makes it a seam rather than a requirement.
     """
-    from rag_wright.harness import AgentDefinition
+    from acumenwright.harness import AgentDefinition
 
     return AgentDefinition(surface=FabricToolSurface(),
                            workers=(_fabric_worker,), context_schema=FabricContext,
@@ -246,7 +246,7 @@ def _fabric_worker(context: Any, resources: Any, ledger: Any = None) -> dict:
     **It holds both of the product's operations** (ADR-0160): the chat-manager holds no product tool and the
     orchestrator calls none (PS-84). **And it is built from the definition**, the way a product should: without
     `definition=` a worker runs with no retries, no repeat suppression and no decision recording."""
-    from rag_wright.harness import worker_spec
+    from acumenwright.harness import worker_spec
 
     return worker_spec(
         "composition_worker",
@@ -408,7 +408,7 @@ def _rule(rule_id: str, tiers: tuple[str, ...], criterion: str, detect: Any) -> 
 def fabric_rules() -> tuple[Any, ...]:
     """**This product's rule registry**: its own ids and wording over the engine's counting detectors, and one
     criterion no detector can decide (`the-brief-is-faithful`), so the grader has something to judge itself."""
-    from rag_wright.harness import (
+    from acumenwright.harness import (
         blocked_without_saying_what_it_needs,
         dispatched_more_than_once,
         guessed_identifiers,
@@ -439,7 +439,7 @@ def _record(sink: dict, briefs: list[str], replies: list[list[Any]], tools: list
     """Drive one agent per brief with the recorder attached, all into one `sink`: one dispatch per brief."""
     from langchain.agents import create_agent
 
-    from rag_wright.harness import RecordTheContext
+    from acumenwright.harness import RecordTheContext
 
     recorder = RecordTheContext(sink, "fabric")
     for brief, script in zip(briefs, replies, strict=True):

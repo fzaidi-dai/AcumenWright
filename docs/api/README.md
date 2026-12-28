@@ -1,6 +1,6 @@
-# API reference — `rag_wright.api`
+# API reference — `acumenwright.api`
 
-> **Generated** from the live `rag_wright.api.__all__` by `scripts/build_api_docs.py` — do not edit by hand. Regenerate with `bash scripts/build_api_docs.sh`; the test suite fails if it drifts (`tests/arch/test_api_docs_current.py`). The whole public surface is imported from `rag_wright.api`.
+> **Generated** from the live `acumenwright.api.__all__` by `scripts/build_api_docs.py` — do not edit by hand. Regenerate with `bash scripts/build_api_docs.sh`; the test suite fails if it drifts (`tests/arch/test_api_docs_current.py`). The whole public surface is imported from `acumenwright.api`.
 
 ## Types
 
@@ -48,13 +48,13 @@ No deployed model server has this name (never deployed, or stopped).
 
 What `amodel_server_status` found. `deployed`: the Modal app exists. `running`: a container is up (the GPU is billing); False when scaled to zero after idling. `healthy`: False when nothing runs; for a running container, `None` unless `check_health=True`, then whether it answers `/health` (False while it starts). `weights_cached`: the spec's model weights are in the weights Volume, so a deploy or cold start skips the download (an empty `modal app list` says nothing about this).
 
-### `DecisionModelProfile(*, model_id: str, served_model_id: Optional[str] = None, endpoint: str = 'https://openrouter.ai/api/alpha/decisions', api_key_env: str = 'OPENROUTER_API_KEY', timeout_s: float = 60.0, op_threshold: float = 0.5, multilabel_threshold: float = 0.6, fallback: Optional[str] = None, price: Optional[rag_wright.models.profiles.ModelPrice] = None) -> None`
+### `DecisionModelProfile(*, model_id: str, served_model_id: Optional[str] = None, endpoint: str = 'https://openrouter.ai/api/alpha/decisions', api_key_env: str = 'OPENROUTER_API_KEY', timeout_s: float = 60.0, op_threshold: float = 0.5, multilabel_threshold: float = 0.6, fallback: Optional[str] = None, price: Optional[acumenwright.models.profiles.ModelPrice] = None) -> None`
 
 How to reach a typed-DECISION model (TypeSafe Jev, or an on-prem Laya decisions server). This is a DIFFERENT API surface from `ModelProfile`: a decision model POSTs a `state` + typed `questions` to a Decisions endpoint and returns calibrated typed answers (`noul`/`choice`/`score`), not chat completions -- so it needs its own profile shape (endpoint + served id + key env + default thresholds), not the structured-output fields.
 
 Keyed by model id so swapping `jev-1.13` -> `jev-latest`, or Jev -> an on-prem Laya decisions endpoint, is a config change, not a code edit (the Laya fallback, ADR-0119). The capability (`capabilities/jev_decision.py`) reads this; the model id is never hardcoded in capability/node code (the model-neutrality rule).
 
-### `ModelProfile(*, model_id: str, structured_method: Literal['function_calling', 'json_mode', 'json_schema'] = 'function_calling', client_side_structured: bool = False, structured_extra_body: Optional[dict[str, Any]] = None, text_extra_body: Optional[dict[str, Any]] = None, agent_extra_body: Optional[dict[str, Any]] = None, forced_tool_choice: bool = False, agent_call_timeout_s: Annotated[Optional[float], Gt(gt=0)] = None, code_modes: frozenset[str] = frozenset({'react'}), structured_max_tokens: Optional[int] = None, extra_body: Optional[dict[str, Any]] = None, backend: Optional[Literal['openrouter', 'vllm', 'ollama']] = None, served_model_id: Optional[str] = None, base_url: Optional[str] = None, base_url_env: Optional[str] = None, api_key_env: Optional[str] = None, max_concurrency: Optional[int] = None, price: Optional[rag_wright.models.profiles.ModelPrice] = None, context_tokens: Optional[int] = None, input_kinds: Optional[frozenset[str]] = None) -> None`
+### `ModelProfile(*, model_id: str, structured_method: Literal['function_calling', 'json_mode', 'json_schema'] = 'function_calling', client_side_structured: bool = False, structured_extra_body: Optional[dict[str, Any]] = None, text_extra_body: Optional[dict[str, Any]] = None, agent_extra_body: Optional[dict[str, Any]] = None, forced_tool_choice: bool = False, agent_call_timeout_s: Annotated[Optional[float], Gt(gt=0)] = None, code_modes: frozenset[str] = frozenset({'react'}), structured_max_tokens: Optional[int] = None, extra_body: Optional[dict[str, Any]] = None, backend: Optional[Literal['openrouter', 'vllm', 'ollama']] = None, served_model_id: Optional[str] = None, base_url: Optional[str] = None, base_url_env: Optional[str] = None, api_key_env: Optional[str] = None, max_concurrency: Optional[int] = None, price: Optional[acumenwright.models.profiles.ModelPrice] = None, context_tokens: Optional[int] = None, input_kinds: Optional[frozenset[str]] = None) -> None`
 
 How a given model id must be driven for a forced structured-output call.
 
@@ -112,7 +112,7 @@ _(no docstring)_
 
 ### `PostgresTrajectories(url: 'str', *, schema: 'str' = 'rag_wright_trajectories', blobs: 'TrajectoryStore | None' = None, batch_s: 'float' = 0.25, give_up_s: 'float' = 30.0) -> 'None'`
 
-A `TrajectoryStore` in PostgreSQL (the `rag-wright[postgres]` extra), shared by every server that names it.
+A `TrajectoryStore` in PostgreSQL (the `acumenwright[postgres]` extra), shared by every server that names it.
 
 `url` is a libpq connection string for an ordinary role that may read and write the tables of `schema`. `blobs` is another store for the images and long texts, such as `FileTrajectories` or a product's own over object storage; with none they are in the database.
 
@@ -248,7 +248,7 @@ One piece of grounding evidence: a chunk's text, its `chunk_id` (the citation), 
 
 Engine issue 0011 / ADR-0064: an evidence item's typed properties ride OUT-OF-BAND here, NOT concatenated into `text`. `_evidence_block` renders only `text`, so the generator never sees the `dimension=value` schema tokens and cannot paraphrase them into prose ("the typed property <dimension>=..."). The structured facts stay available on this field for a caller that wants them (the product's UI chips); they are never fed to the model. This is the ADR-0054 treatment (a function label) applied to properties, but out-of-band rather than dropped, because the properties do real work elsewhere.
 
-### `GeneratedAnswer(*, answer: str, citations: list[str], abstained: bool = False, answer_kind: Optional[rag_wright.capabilities.answer_generator.AnswerKind] = None) -> None`
+### `GeneratedAnswer(*, answer: str, citations: list[str], abstained: bool = False, answer_kind: Optional[acumenwright.capabilities.answer_generator.AnswerKind] = None) -> None`
 
 The generated answer (FR-C.9): grounded text, the cited chunk_ids, whether it abstained, and its sufficiency `answer_kind` (PREC-1a). `abstained` is kept (backward-compat) and `answer_kind` is kept in sync: constructing with `abstained` alone derives the kind (ABSTAINED/ANSWERED); passing `answer_kind` (e.g. PARTIAL) wins and sets `abstained` accordingly. So no existing `abstained=`-only caller changes.
 
@@ -456,7 +456,7 @@ A call that could pass a cap, so it was not sent. Its text names the cap and not
 
 One cap and where it stands, in US dollars.
 
-### `HtmlView(*, visibility: Annotated[list[Literal['model', 'app']], MinLen(min_length=1)] = <factory>, html: str | pathlib.Path, page: Optional[str] = None, csp: rag_wright.api.views.ViewCSP = <factory>, permissions: list[typing.Literal['camera', 'microphone', 'geolocation', 'clipboard_write']] = <factory>, prefers_border: Optional[bool] = None) -> None`
+### `HtmlView(*, visibility: Annotated[list[Literal['model', 'app']], MinLen(min_length=1)] = <factory>, html: str | pathlib.Path, page: Optional[str] = None, csp: acumenwright.api.views.ViewCSP = <factory>, permissions: list[typing.Literal['camera', 'microphone', 'geolocation', 'clipboard_write']] = <factory>, prefers_border: Optional[bool] = None) -> None`
 
 The product's own page for a tool: its HTML (or a path to it), its CSP and the permissions it asks for.
 
@@ -508,15 +508,15 @@ One layout element of the parsed document that overlaps a chunk, in CHUNK-relati
 
 One span: the smallest citeable unit, indexed for retrieval. It points back to its parent chunk; `span_id` is `<parent_chunk_id>#<span_index>` (identifier rule) and `start`/`end` are offsets into the chunk text.
 
-### `TaggedSpan(*, span: rag_wright.contracts.ingestion.Span, tags: list[str] = [], scores: dict[str, float] = {}, primary: Optional[str] = None) -> None`
+### `TaggedSpan(*, span: acumenwright.contracts.ingestion.Span, tags: list[str] = [], scores: dict[str, float] = {}, primary: Optional[str] = None) -> None`
 
 A span with the optional span tagger's soft tags (primary first) and their scores. `primary` states the primary tag explicitly when it is not simply the first tag (e.g. a placeholder for an untagged span).
 
-### `Unit(*, index: int, anchor: rag_wright.contracts.ingestion.Span, spans: list[rag_wright.contracts.ingestion.Span], text: str, tags: list[str] = [], table_row: Optional[rag_wright.contracts.ingestion.TableRow] = None) -> None`
+### `Unit(*, index: int, anchor: acumenwright.contracts.ingestion.Span, spans: list[acumenwright.contracts.ingestion.Span], text: str, tags: list[str] = [], table_row: Optional[acumenwright.contracts.ingestion.TableRow] = None) -> None`
 
 The extraction unit: consecutive spans grouped by the unit grouper. `text` is what the extractor reads; `anchor` is the citation anchor for records read from it (a member span).
 
-### `UnitExtraction(*, nodes: list[rag_wright.store.seam.KgNode] = [], edges: list[rag_wright.store.seam.KgEdge] = []) -> None`
+### `UnitExtraction(*, nodes: list[acumenwright.store.seam.KgNode] = [], edges: list[acumenwright.store.seam.KgEdge] = []) -> None`
 
 What an extractor returns for one unit: typed KG nodes/edges in the pack's schema (types the pack `.ttl` declares). Provenance (FR-S.4, enforced by `check_extraction`): a fact node or edge carries `span_id` (a span of this unit) and `confidence` (a `ConfidenceTag` value) as props; nodes without a `span_id` are shared vocabulary (value or taxonomy nodes); a non-empty extraction must cite at least once.
 
@@ -532,7 +532,7 @@ One record or link that broke one rule. `type` and `key` name it (a link's key i
 
 What checking records gave: the `nodes` and `edges` that may be written, in the order given, and every breach. A record that broke a `violation` is not in `nodes`, and no edge in `edges` touches it; a link that broke one is not in `edges`. `undeclared` names, by type, the properties given that the pack does not list for that type: a misspelling, or one missing from the pack.
 
-### `IngestionTuning(*, max_unit_chars: int = 6000, min_fragment_alnum: int = 2, record_table: rag_wright.contracts.ingestion.RecordTableRule = RecordTableRule(min_header_cols=3, distinct_ratio=0.8, serial_ratio=0.8, min_cols=8), identifier: rag_wright.contracts.ingestion.IdentifierRule = IdentifierRule(max_rows=3, max_files=3), extract_concurrency: int = 8, document_concurrency: int = 2, page_judge: Optional[Callable[[int, str, str], bool]] = None, parse_processes: Annotated[int, Ge(ge=0)] = 0) -> None`
+### `IngestionTuning(*, max_unit_chars: int = 6000, min_fragment_alnum: int = 2, record_table: acumenwright.contracts.ingestion.RecordTableRule = RecordTableRule(min_header_cols=3, distinct_ratio=0.8, serial_ratio=0.8, min_cols=8), identifier: acumenwright.contracts.ingestion.IdentifierRule = IdentifierRule(max_rows=3, max_files=3), extract_concurrency: int = 8, document_concurrency: int = 2, page_judge: Optional[Callable[[int, str, str], bool]] = None, parse_processes: Annotated[int, Ge(ge=0)] = 0) -> None`
 
 Every structural threshold of the default ingestion hooks, in one place (defaults = the evaluated values). Mechanism tuning, not domain knowledge (ADR-0066): set it from `evaluate_ingestion` runs on your own samples.
 
@@ -618,7 +618,7 @@ Unit labelling against the gold (`evaluate_ingestion(unit_labels=...)`), scored 
 
 One gold case. `id` is stable across versions (a backend keys runs on it).
 
-### `GoldSet(*, name: Annotated[str, MinLen(min_length=1)], version: Annotated[str, MinLen(min_length=1)], items: Annotated[list[rag_wright.contracts.evals.GoldItem], MinLen(min_length=1)], local_only: bool = True, description: str = '') -> None`
+### `GoldSet(*, name: Annotated[str, MinLen(min_length=1)], version: Annotated[str, MinLen(min_length=1)], items: Annotated[list[acumenwright.contracts.evals.GoldItem], MinLen(min_length=1)], local_only: bool = True, description: str = '') -> None`
 
 A named, versioned set of gold items. `local_only` (default True) keeps it off any hosted backend.
 
@@ -638,7 +638,7 @@ _(no docstring)_
 
 The file cannot be read into a correct gold set; the message says where and why.
 
-### `EvalReport(*, gold_set: str, gold_version: str, task: str, engine_version: str, models: list[str] = <factory>, repeats: Annotated[int, Ge(ge=1)] = 1, items: list[rag_wright.contracts.evals.ItemResult], scores: list[rag_wright.contracts.evals.ScorerResult], created_at: datetime.datetime = <factory>, run_url: Optional[str] = None, run_urls: list[str] = <factory>, dataset_version: Optional[str] = None) -> None`
+### `EvalReport(*, gold_set: str, gold_version: str, task: str, engine_version: str, models: list[str] = <factory>, repeats: Annotated[int, Ge(ge=1)] = 1, items: list[acumenwright.contracts.evals.ItemResult], scores: list[acumenwright.contracts.evals.ScorerResult], created_at: datetime.datetime = <factory>, run_url: Optional[str] = None, run_urls: list[str] = <factory>, dataset_version: Optional[str] = None) -> None`
 
 The JSON-ready result of an eval run: what was measured, per item, per scorer.
 
@@ -650,7 +650,7 @@ One gold item's outputs and errors, one slot per repeat (`None` error = the call
 
 One scorer's verdict: `gate` holds the gated measures, `thresholds` what they must reach, `diagnostics` what is reported and never gated.
 
-### `EvalComparison(*, gold_set: str, gold_version: str, repeats: tuple[int, int], cases: list[rag_wright.contracts.evals.CaseChange]) -> None`
+### `EvalComparison(*, gold_set: str, gold_version: str, repeats: tuple[int, int], cases: list[acumenwright.contracts.evals.CaseChange]) -> None`
 
 What a change did to each case of a gold set (`compare_evals`).
 
@@ -666,23 +666,23 @@ One data row of a parsed table, read from the parse's cell GRID (exact cell text
 
 The value under the first column named `column` (exact match), or None.
 
-### `DerivationRequest(*, namespace: str, units: list[rag_wright.contracts.ingestion.Unit] = <factory>, documents: list[str] = <factory>, seed: list[str] = <factory>, ddl: Optional[str] = None, dialect: Optional[str] = None, okf: Optional[str] = None, model: Optional[str] = None, place: bool = True) -> None`
+### `DerivationRequest(*, namespace: str, units: list[acumenwright.contracts.ingestion.Unit] = <factory>, documents: list[str] = <factory>, seed: list[str] = <factory>, ddl: Optional[str] = None, dialect: Optional[str] = None, okf: Optional[str] = None, model: Optional[str] = None, place: bool = True) -> None`
 
 The `ontology_registry_derivation` capability's input (OD-10b). `units` are the corpus's extraction units and `documents` the document each one is from (default: each its own); `seed` the pack `.ttl` files to augment (read, never written; none: derive from nothing); `ddl` a schema script imported without a model (`dialect` as sqlglot names it); `okf` the path of an OKF bundle whose concepts are read as further units (OD-19a); `model` Propose's model (default: the workspace's structured-reasoning model); `place` whether a decision model chooses each new class's or value's seed parent.
 
-### `OntologyProposal(*, namespace: str, seed: Optional[str] = None, new_terms: list[rag_wright.contracts.ontology_derivation.ProposedTerm] = <factory>, covered: list[rag_wright.contracts.ontology_derivation.CoveredTerm] = <factory>, conflicts: list[rag_wright.contracts.ontology_derivation.Conflict] = <factory>, uncertain: list[rag_wright.contracts.ontology_derivation.ProposedTerm] = <factory>, rejected: list[rag_wright.contracts.ontology_derivation.ProposedTerm] = <factory>, schema_proposals: list[rag_wright.contracts.ontology_derivation.SchemaProposal] = <factory>, decisions: list[rag_wright.contracts.ontology_derivation.ReviewDecision] = <factory>, source_issues: list[rag_wright.contracts.ontology_derivation.SourceIssue] = <factory>) -> None`
+### `OntologyProposal(*, namespace: str, seed: Optional[str] = None, new_terms: list[acumenwright.contracts.ontology_derivation.ProposedTerm] = <factory>, covered: list[acumenwright.contracts.ontology_derivation.CoveredTerm] = <factory>, conflicts: list[acumenwright.contracts.ontology_derivation.Conflict] = <factory>, uncertain: list[acumenwright.contracts.ontology_derivation.ProposedTerm] = <factory>, rejected: list[acumenwright.contracts.ontology_derivation.ProposedTerm] = <factory>, schema_proposals: list[acumenwright.contracts.ontology_derivation.SchemaProposal] = <factory>, decisions: list[acumenwright.contracts.ontology_derivation.ReviewDecision] = <factory>, source_issues: list[acumenwright.contracts.ontology_derivation.SourceIssue] = <factory>) -> None`
 
 One derivation run's output. `namespace` is where new terms are minted; it is never the seed's.
 
-### `ProposedTerm(*, id: str, kind: Literal['class', 'object_property', 'datatype_property', 'value'], label: str, alt_labels: list[str] = <factory>, definition: Optional[str] = None, parent: Optional[str] = None, parent_candidates: list[str] = <factory>, domain: list[str] = <factory>, range: list[str] = <factory>, in_scheme: Optional[str] = None, evidence: list[rag_wright.contracts.ontology_derivation.Evidence] = <factory>, confidence: Annotated[float, Ge(ge=0.0), Le(le=1.0)] = 0.0) -> None`
+### `ProposedTerm(*, id: str, kind: Literal['class', 'object_property', 'datatype_property', 'value'], label: str, alt_labels: list[str] = <factory>, definition: Optional[str] = None, parent: Optional[str] = None, parent_candidates: list[str] = <factory>, domain: list[str] = <factory>, range: list[str] = <factory>, in_scheme: Optional[str] = None, evidence: list[acumenwright.contracts.ontology_derivation.Evidence] = <factory>, confidence: Annotated[float, Ge(ge=0.0), Le(le=1.0)] = 0.0) -> None`
 
 A term the corpus supports. `value` is a member of a value set (a SKOS concept); `in_scheme` names its set, `parent` its broader concept or superclass.
 
-### `SchemaProposal(*, term: str, vertex_name: str, properties: list[rag_wright.contracts.ontology_derivation.SchemaProperty] = <factory>, unique_index: Optional[str] = None, edges: list[str] = <factory>, reason: str) -> None`
+### `SchemaProposal(*, term: str, vertex_name: str, properties: list[acumenwright.contracts.ontology_derivation.SchemaProperty] = <factory>, unique_index: Optional[str] = None, edges: list[str] = <factory>, reason: str) -> None`
 
 The store entries one new term needs, with the reason a reviewer reads.
 
-### `ReviewItem(*, id: str, item: Literal['new_term', 'uncertain', 'rejected', 'conflict', 'store_property', 'source_issue'], label: str, reason: str, proposed: dict[str, str | list[str] | None] = <factory>, evidence: list[rag_wright.contracts.ontology_derivation.Evidence] = <factory>) -> None`
+### `ReviewItem(*, id: str, item: Literal['new_term', 'uncertain', 'rejected', 'conflict', 'store_property', 'source_issue'], label: str, reason: str, proposed: dict[str, str | list[str] | None] = <factory>, evidence: list[acumenwright.contracts.ontology_derivation.Evidence] = <factory>) -> None`
 
 One thing a person decides (OD-10a). `id` is the term's id, a conflict's `conflict:<n>`, a store property's `<vertex>.<property>`, or a source issue's `source_issue:<n>` (OD-19d); `proposed` is what the run proposes, by name (parent, domain, range, kind, type).
 
@@ -690,15 +690,15 @@ One thing a person decides (OD-10a). `id` is the term's id, a conflict's `confli
 
 A reviewer's decision on one item: accept (optionally with a new parent, kind, or store name and type), reject, or synonym (of `seed_term`). `direction` is free text for the update agent (OD-14); every decision is kept on the proposal as labelled data.
 
-### `TermFlag(*, key: str = '', kind: Literal['class', 'object_property', 'datatype_property', 'value'], label: str, alt_labels: list[str] = <factory>, definition: Optional[str] = None, source: Literal['derived', 'unresolved', 'agent'] = 'derived', status: Literal['pending', 'accepted', 'rejected'] = 'pending', uncertain: bool = False, documents: list[str] = <factory>, evidence: list[rag_wright.contracts.ontology_derivation.Evidence] = <factory>, parent_candidates: list[str] = <factory>, decision: Optional[rag_wright.contracts.ontology_derivation.ReviewDecision] = None, wording_counts: dict[str, int] = <factory>) -> None`
+### `TermFlag(*, key: str = '', kind: Literal['class', 'object_property', 'datatype_property', 'value'], label: str, alt_labels: list[str] = <factory>, definition: Optional[str] = None, source: Literal['derived', 'unresolved', 'agent'] = 'derived', status: Literal['pending', 'accepted', 'rejected'] = 'pending', uncertain: bool = False, documents: list[str] = <factory>, evidence: list[acumenwright.contracts.ontology_derivation.Evidence] = <factory>, parent_candidates: list[str] = <factory>, decision: Optional[acumenwright.contracts.ontology_derivation.ReviewDecision] = None, wording_counts: dict[str, int] = <factory>) -> None`
 
 OD-13 (ADR-0163 decision 6): one entry of a workspace's review queue, a term the pack does not cover yet. `key` (family and lemma key, set when flagged) is what a later flag of the same term merges on; `documents` is its support; `uncertain` marks a term Link found may be a seed term already. `source` says who flagged it: the ingestion flagger (`derived`), a mention that resolved to no ontology entity (`unresolved`) or an agent. A `rejected` entry is never flagged again.
 
-### `TermDelta(*, version: int, flag_key: str, decision: rag_wright.contracts.ontology_derivation.ReviewDecision, term: Optional[str] = None, additions: str = '', spans: list[str] = <factory>, applied_at: str = '', relies_on: list[str] = <factory>, incompatible: list[str] = <factory>) -> None`
+### `TermDelta(*, version: int, flag_key: str, decision: acumenwright.contracts.ontology_derivation.ReviewDecision, term: Optional[str] = None, additions: str = '', spans: list[str] = <factory>, applied_at: str = '', relies_on: list[str] = <factory>, incompatible: list[str] = <factory>) -> None`
 
 OD-14 (ADR-0163 decision 6): one applied decision on a queue entry, as a numbered delta. `additions` is the `.ttl` it adds to the pack (empty for a rejection); `term` is the term the cited spans are now tagged with (the new term, or the seed term for a synonym); `spans` the spans tagged.
 
-### `FlagRequest(*, flags: Annotated[list[rag_wright.contracts.ontology_derivation.TermFlag], MinLen(min_length=1)]) -> None`
+### `FlagRequest(*, flags: Annotated[list[acumenwright.contracts.ontology_derivation.TermFlag], MinLen(min_length=1)]) -> None`
 
 OD-15: the `ontology_flag` input, terms to put in the review queue (a mention a resolver could not place, `source="unresolved"`, or a term an agent noticed, `source="agent"`), each with its quotes.
 
@@ -706,7 +706,7 @@ OD-15: the `ontology_flag` input, terms to put in the review queue (a mention a 
 
 OD-15: the `ontology_flags` input, list the workspace's review queue: the entries with `status` (None: all), most supported first, at most `limit`.
 
-### `TermUpdateRequest(*, decision: rag_wright.contracts.ontology_derivation.ReviewDecision, seed: list[str], namespace: str) -> None`
+### `TermUpdateRequest(*, decision: acumenwright.contracts.ontology_derivation.ReviewDecision, seed: list[str], namespace: str) -> None`
 
 OD-15: the `ontology_term_update` input, a reviewer's decision on one pending entry (its `id` is the entry's key), applied against the pack (`seed` `.ttl` paths, read, never written), minting new terms under `namespace`.
 
@@ -714,7 +714,7 @@ OD-15: the `ontology_term_update` input, a reviewer's decision on one pending en
 
 OD-16: the `ontology_question_coverage` input, a user's question checked against the pack (`seed` `.ttl` paths plus the workspace's accepted deltas); the terms it names that the pack lacks go to the review queue.
 
-### `QuestionCoverage(*, question: str, coverage: Optional[float] = None, covered: list[rag_wright.contracts.ontology_derivation.CoveredTerm] = <factory>, uncovered: list[str] = <factory>, flags: list[rag_wright.contracts.ontology_derivation.TermFlag] = <factory>) -> None`
+### `QuestionCoverage(*, question: str, coverage: Optional[float] = None, covered: list[acumenwright.contracts.ontology_derivation.CoveredTerm] = <factory>, uncovered: list[str] = <factory>, flags: list[acumenwright.contracts.ontology_derivation.TermFlag] = <factory>) -> None`
 
 OD-16: how much of a question the pack covers. `coverage` is the share of the terms the question names that the pack has (None: it names none); `uncovered` are the others' labels, `flags` the queue entries they wrote (none for a term already decided).
 
@@ -994,11 +994,11 @@ Read typed nodes of `node_type` from the workspace (see `Store.kg_read`). Each `
 
 ### `kg_write(ws: 'WorkspaceHandle', nodes: 'list', edges: 'Any' = (), *, ensure_edges: 'bool' = False) -> 'None'`
 
-Upsert typed `nodes` + create typed `edges` in one transaction (see `Store.kg_write`). `nodes`/`edges` are `KgNode`/`KgEdge` (from `rag_wright.api`); the store encodes each field per its pack-declared type. A node type the workspace's schema does not declare fails the write. `ensure_edges=True` writes at most one edge per (type, from node, to node), the last props winning: what a domain `writer=` passes to match the default writer.
+Upsert typed `nodes` + create typed `edges` in one transaction (see `Store.kg_write`). `nodes`/`edges` are `KgNode`/`KgEdge` (from `acumenwright.api`); the store encodes each field per its pack-declared type. A node type the workspace's schema does not declare fails the write. `ensure_edges=True` writes at most one edge per (type, from node, to node), the last props winning: what a domain `writer=` passes to match the default writer.
 
 ### `kg_edges(ws: 'WorkspaceHandle', from_type: 'Optional[str]' = None, *, where: 'Optional[dict]' = None, key_range: 'Optional[tuple]' = None, direction: 'str' = 'out', edge_type: 'Optional[str]' = None, edge_where: 'Optional[dict]' = None, target_where: 'Optional[dict]' = None, select: 'dict') -> 'list[dict]'`
 
-Generic edge TRAVERSAL over the workspace (see `Store.kg_edges`): node-start out/in MATCH (by `where` equality/membership or an id-prefix `key_range`) or a direct edge scan; `select` projects `c.`/`e.`/`v.` expressions. The engine's relational/graph primitive on the API, so a domain's graph query never touches `ws._store`. (`NOT_NULL` from `rag_wright.api` is the presence filter.)
+Generic edge TRAVERSAL over the workspace (see `Store.kg_edges`): node-start out/in MATCH (by `where` equality/membership or an id-prefix `key_range`) or a direct edge scan; `select` projects `c.`/`e.`/`v.` expressions. The engine's relational/graph primitive on the API, so a domain's graph query never touches `ws._store`. (`NOT_NULL` from `acumenwright.api` is the presence filter.)
 
 ### `kg_count(ws: 'WorkspaceHandle', type_name: 'str', *, where: 'Optional[dict]' = None, key_range: 'Optional[tuple]' = None) -> 'int'`
 
@@ -1142,7 +1142,7 @@ Why `model`'s next call on `messages` would pass a cap in force, or an empty str
 
 Give the tools named in `views` their views on `server` (a FastMCP server): registers each view's `ui://` resource, links the tool to it, and renders a Prefab view's output. Returns `server`.
 
-Raises `ImportError` naming `rag-wright[apps]` when a Prefab view is asked for without it, and `ValueError` when the server's name cannot be part of a `ui://` URI.
+Raises `ImportError` naming `acumenwright[apps]` when a Prefab view is asked for without it, and `ValueError` when the server's name cannot be part of a `ui://` URI.
 
 ### `caller_of(token: 'Any') -> 'str | None'`
 
@@ -1442,7 +1442,7 @@ Every call is metered (ADR-0162): its `UsageRecord` goes to `usage` when given, 
 
 Raises `KeyError` for an unknown slug; `ValueError` for a non-invokable kind, for both `resources` and `resources_for`, or for `auth` without `scope_for`.
 
-### `build_catalog_mcp(slugs: 'Iterable[str]', *, resources: 'WorkspaceHandle | None' = None, resources_for: 'Callable[[Any], Any] | None' = None, scope_for: 'Callable[[Any], Any] | None' = None, auth: 'Any' = None, name: 'str' = 'rag-wright-capabilities', usage: 'UsageSink | None' = None, paywall: 'Paywall | None' = None, tasks: 'bool' = True, views: 'Mapping[str, HtmlView | PrefabView] | None' = None) -> 'FastMCP'`
+### `build_catalog_mcp(slugs: 'Iterable[str]', *, resources: 'WorkspaceHandle | None' = None, resources_for: 'Callable[[Any], Any] | None' = None, scope_for: 'Callable[[Any], Any] | None' = None, auth: 'Any' = None, name: 'str' = 'acumenwright-capabilities', usage: 'UsageSink | None' = None, paywall: 'Paywall | None' = None, tasks: 'bool' = True, views: 'Mapping[str, HtmlView | PrefabView] | None' = None) -> 'FastMCP'`
 
 `build_capability_mcp` for several capabilities on one server: each its own tool (an agent its three). `views` (`{tool name: HtmlView | PrefabView}`, ADR-0164) shows a tool's result in a view on hosts that support MCP Apps.
 

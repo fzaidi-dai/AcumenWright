@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import pytest
 
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import NOT_NULL, KgEdge, KgNode
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import NOT_NULL, KgEdge, KgNode
 
 _KINDS = [{"name": "Entity", "type": "vertex"}, {"name": "Relationship", "type": "edge"}]
 
@@ -98,8 +98,8 @@ def test_an_empty_membership_scopes_to_nothing_without_a_statement():
 
 
 def test_the_api_wrappers_delegate_to_the_workspace_store():
-    from rag_wright.api import kg_count, kg_delete, kg_read, kg_update
-    from rag_wright.api.workspace import WorkspaceHandle
+    from acumenwright.api import kg_count, kg_delete, kg_read, kg_update
+    from acumenwright.api.workspace import WorkspaceHandle
 
     s, sql = _store()
     ws = WorkspaceHandle(s, None, "t")

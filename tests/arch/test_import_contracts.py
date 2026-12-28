@@ -48,12 +48,12 @@ def test_import_linter_actually_detects_a_violation(tmp_path, monkeypatch):
 
 def test_a_direct_only_contract_still_catches_a_direct_import(tmp_path):
     # RED proof for the PS-8c pack-tier contract, which allows INDIRECT imports (the public tiers re-export
-    # internals): with `allow_indirect_imports`, a DIRECT import must still be reported -- rag_wright.api really does
-    # import rag_wright.capabilities directly.
-    assert _proof(tmp_path, "rag_wright", {
-        "name": "proof: rag_wright.api must not import rag_wright.capabilities directly (deliberately violated)",
+    # internals): with `allow_indirect_imports`, a DIRECT import must still be reported -- acumenwright.api really does
+    # import acumenwright.capabilities directly.
+    assert _proof(tmp_path, "acumenwright", {
+        "name": "proof: acumenwright.api must not import acumenwright.capabilities directly (deliberately violated)",
         "type": "forbidden",
-        "source_modules": "rag_wright.api",
-        "forbidden_modules": "rag_wright.capabilities",
+        "source_modules": "acumenwright.api",
+        "forbidden_modules": "acumenwright.capabilities",
         "allow_indirect_imports": "true",
     }) is False

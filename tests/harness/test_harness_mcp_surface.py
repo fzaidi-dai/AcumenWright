@@ -11,9 +11,9 @@ import pytest
 from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_headers
 
-from rag_wright.api import HtmlView, ViewCSP, add_views
-from rag_wright.harness import AgentDoor, CombinedSurface, McpToolSurface
-from rag_wright.harness.tiers import refuse_unworked
+from acumenwright.api import HtmlView, ViewCSP, add_views
+from acumenwright.harness import AgentDoor, CombinedSurface, McpToolSurface
+from acumenwright.harness.tiers import refuse_unworked
 from tests.harness.fabric import FabricToolSurface, _a_context, _fabric, _resources, _settings
 from tests.harness.precedents import _call, recording
 
@@ -91,7 +91,7 @@ async def test_two_servers_serving_one_tool_name_are_refused(mill):
 
 
 def _mill_worker(surface):
-    from rag_wright.harness import WorkerReport, worker_spec
+    from acumenwright.harness import WorkerReport, worker_spec
 
     class RollCount(WorkerReport):
         rolls: int = 0
@@ -188,7 +188,7 @@ async def test_only_naming_a_tool_no_server_offers_is_refused(namesake):
 
 async def test_a_worker_holding_two_tools_of_one_name_is_refused(namesake):
     """The clash that matters at run time: a model calls a tool by its bare name, so one worker cannot hold two."""
-    from rag_wright.harness import WorkerReport, worker_spec
+    from acumenwright.harness import WorkerReport, worker_spec
 
     served = await McpToolSurface.connect({"mill": namesake}, headers_for=_token)
     fabric_surface = FabricToolSurface()

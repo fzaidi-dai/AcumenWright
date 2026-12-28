@@ -4,9 +4,9 @@ Hermetic: a fake embedder and a fake judge."""
 
 from __future__ import annotations
 
-from rag_wright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm, Evidence
-from rag_wright.ontology.derivation import link_terms
-from rag_wright.ontology.matching import Term
+from acumenwright.contracts.ontology_derivation import CandidateTerm, ConsolidatedTerm, Evidence
+from acumenwright.ontology.derivation import link_terms
+from acumenwright.ontology.matching import Term
 
 NS = "http://derived.example/proc#"
 SEED = [Term("x:Procedure", "class", "Procedure", "A procurement procedure."),
@@ -114,7 +114,7 @@ async def test_A_PROPERTYS_DOMAIN_KEEPS_BOTH_ITS_SEED_AND_ITS_NEW_CLASSES() -> N
 
 
 async def test_A_KEY_THE_LEMMATISER_GIVES_TWO_TERMS_GOES_TO_THE_CLOSEST_WORDING() -> None:
-    from rag_wright.ontology.matching import TermMatcher, Wording
+    from acumenwright.ontology.matching import TermMatcher, Wording
 
     seed = [Term("x:Tender", "class", "Tender", "An offer."), Term("x:Tenderer", "class", "Tenderer", "Who offers."),
             Term("x:defines", "object_property", "defines Lot", ""),

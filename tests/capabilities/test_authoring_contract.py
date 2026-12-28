@@ -15,12 +15,12 @@ from __future__ import annotations
 import pytest
 from pydantic import BaseModel
 
-from rag_wright.api import invoke as _invoke
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities import registry as r
-from rag_wright.capabilities.ard import MEDIA_TYPE_BY_KIND, AgentBoundary
-from rag_wright.capabilities.manifests import CapabilityManifest, engine_capabilities
-from rag_wright.capabilities.registry import canonical_capability_slugs
+from acumenwright.api import invoke as _invoke
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities import registry as r
+from acumenwright.capabilities.ard import MEDIA_TYPE_BY_KIND, AgentBoundary
+from acumenwright.capabilities.manifests import CapabilityManifest, engine_capabilities
+from acumenwright.capabilities.registry import canonical_capability_slugs
 
 
 def incident_triage(resources, inputs):
@@ -117,7 +117,7 @@ def test_every_invoker_adapter_is_a_canonical_slug_with_matching_manifest_kind()
 def test_every_registered_impl_ref_resolves_to_a_callable():
     # ING-5: the kind check above reads the kind from the same manifest, so it cannot catch a broken `impl_ref`;
     # this resolves each one (`module:attr`) the way the invoker will
-    from rag_wright.capabilities.invoke import capability_impl
+    from acumenwright.capabilities.invoke import capability_impl
 
     broken = []
     for slug, manifest in m.MANIFEST_SPECS.items():

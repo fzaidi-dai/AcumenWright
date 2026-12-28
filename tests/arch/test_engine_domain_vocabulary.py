@@ -3,7 +3,7 @@ generic code from IMPORTING a pack; this stops domain KNOWLEDGE from leaking in 
 discovery text, public docstrings -- which the import-linter cannot see.
 
 - Zero tolerance: the engine's skill files, the engine capability manifests' discovery text, and the docstrings of
-  everything `rag_wright.api` and `rag_wright.pack_sdk` export.
+  everything `acumenwright.api` and `acumenwright.pack_sdk` export.
 - Not covered: the Claude Code skills shipped under `.agents/skills/` (PS-10). They are developer docs that cite the
   reference pack's measured results as worked examples, as they did from `.claude/skills/` before they shipped.
 - A ratchet everywhere else in the generic engine: a file's count of domain-term lines may only go down (the
@@ -22,7 +22,7 @@ import re
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
-_SRC = _ROOT / "src" / "rag_wright"
+_SRC = _ROOT / "src" / "acumenwright"
 _BASELINE = Path(__file__).with_name("domain_vocabulary_baseline.json")
 
 # Allowed for now, each with the task that removes it (none: PS-R5c retired OKF, the last entry).
@@ -72,7 +72,7 @@ def test_engine_skill_files_carry_no_domain_vocabulary():
 
 
 def test_engine_capability_discovery_text_carries_no_domain_vocabulary():
-    from rag_wright.capabilities.manifests import engine_capabilities
+    from acumenwright.capabilities.manifests import engine_capabilities
 
     offenders = {}
     for m in engine_capabilities():
@@ -84,7 +84,7 @@ def test_engine_capability_discovery_text_carries_no_domain_vocabulary():
 
 
 def test_public_api_docstrings_carry_no_domain_vocabulary():
-    from rag_wright import api, pack_sdk
+    from acumenwright import api, pack_sdk
 
     offenders = {}
     for module in (api, pack_sdk):  # both public tiers (PS-8b)
@@ -96,9 +96,9 @@ def test_public_api_docstrings_carry_no_domain_vocabulary():
             if hits:
                 offenders[f"{module.__name__}.{name}"] = hits
     for mod in sorted((_SRC / "api").glob("*.py")):
-        doc = inspect.getdoc(__import__(f"rag_wright.api.{mod.stem}", fromlist=["_"])) or ""
+        doc = inspect.getdoc(__import__(f"acumenwright.api.{mod.stem}", fromlist=["_"])) or ""
         if _hits(doc):
-            offenders[f"rag_wright.api.{mod.stem} (module)"] = _hits(doc)
+            offenders[f"acumenwright.api.{mod.stem} (module)"] = _hits(doc)
     assert offenders == {}
 
 

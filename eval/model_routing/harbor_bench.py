@@ -20,7 +20,7 @@ from typing import Any
 
 import atif
 
-from rag_wright.harness import FileTrajectories, RunVerdict, record_verdict
+from acumenwright.harness import FileTrajectories, RunVerdict, record_verdict
 
 from eval.model_routing.ledger import Ledger
 from eval.model_routing.worker import BROKE, Row, Scope

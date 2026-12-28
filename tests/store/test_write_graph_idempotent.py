@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from rag_wright.store.arcadedb import ArcadeDBStore
-from rag_wright.store.seam import GraphEdge, GraphNode
+from acumenwright.store.arcadedb import ArcadeDBStore
+from acumenwright.store.seam import GraphEdge, GraphNode
 
 
 def _bare_store(*, chunks: set[str], mentions: set[tuple[str, str]], rels: set[tuple[str, str, str, str]]):

@@ -26,8 +26,8 @@ OUT = ROOT / "eval_outputs" / "od6"
 
 
 def main() -> None:
-    from rag_wright.capabilities.embedding import BGEM3Embedder
-    from rag_wright.ontology.matching import family, term_key
+    from acumenwright.capabilities.embedding import BGEM3Embedder
+    from acumenwright.ontology.matching import family, term_key
     from tests.ontology_derivation.procurement import procurement_gold
 
     gold = procurement_gold()

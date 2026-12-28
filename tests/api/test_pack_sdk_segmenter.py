@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import asyncio
 
-from rag_wright import pack_sdk
-from rag_wright.api import KgNode, UnitExtraction, build_ingestion, check_tiling
-from rag_wright.ingestion.segment import segment_layout
+from acumenwright import pack_sdk
+from acumenwright.api import KgNode, UnitExtraction, build_ingestion, check_tiling
+from acumenwright.ingestion.segment import segment_layout
 
 from tests.ingestion.test_builder import FIXTURES, _FakeEmbedder, _ws
 

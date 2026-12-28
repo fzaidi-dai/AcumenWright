@@ -23,7 +23,7 @@ from typing import Any
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
-from rag_wright.harness import RunBudget, RunOutcome, outcome_of, start_run
+from acumenwright.harness import RunBudget, RunOutcome, outcome_of, start_run
 from tests.harness.fabric import _a_context
 from tests.harness.precedents import _call, _delegate
 from tests.harness.test_harness_unoffered_tools import DISPATCHED, WORKER, _agent, _reported

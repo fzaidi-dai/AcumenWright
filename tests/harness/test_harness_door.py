@@ -11,8 +11,8 @@ from __future__ import annotations
 import pytest
 from langchain_core.messages import AIMessage
 
-from rag_wright.harness.door import ENTRIES, AgentDoor, NoSuchRun, NotWaiting
-from rag_wright.harness.runs import RunOutcome
+from acumenwright.harness.door import ENTRIES, AgentDoor, NoSuchRun, NotWaiting
+from acumenwright.harness.runs import RunOutcome
 from tests.harness.fabric import FabricContext, FabricToolSurface, _fabric, _resources, _settings, scripted
 
 
@@ -76,7 +76,7 @@ async def test_A_RUN_THAT_ASKED_NOTHING_CANNOT_BE_ANSWERED() -> None:
 
 
 def _server(door: AgentDoor, scopes: list):
-    from rag_wright.harness.mcp import build_agent_mcp
+    from acumenwright.harness.mcp import build_agent_mcp
 
     def scope_for(token):
         scopes.append(token)
@@ -118,7 +118,7 @@ async def test_A_BLOCKED_WORKERS_NEED_REACHES_THE_CALLER_THROUGH_THE_ORCHESTRATO
     returned to the calling agent as the run's question; the answer reaches the orchestrator, which finishes."""
     import dataclasses
 
-    from rag_wright.harness import WorkerReport
+    from acumenwright.harness import WorkerReport
 
     def blocked_worker(context, resources, ledger=None):
         return {"name": "composition_worker", "description": "Finds compositions.", "system_prompt": "w",
@@ -185,7 +185,7 @@ async def test_A_DECLINED_QUESTION_LEAVES_THE_RUN_WAITING_FOR_A_LATER_ANSWER() -
 async def test_A_SERVER_SET_NOT_TO_ASK_INLINE_RETURNS_THE_PAUSE_EVEN_TO_A_CLIENT_THAT_CAN_BE_ASKED() -> None:
     from fastmcp import Client
 
-    from rag_wright.harness.mcp import build_agent_mcp
+    from acumenwright.harness.mcp import build_agent_mcp
 
     asked: list = []
     server = build_agent_mcp(_door("chat_manager", *_asks_then_answers()), scope_for=lambda token: _context(),

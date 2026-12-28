@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from rag_wright.api import (EngineConfig, IngestSource, StoreConfig, UnitExtraction, build_ingestion, kg_read, kg_update,
+from acumenwright.api import (EngineConfig, IngestSource, StoreConfig, UnitExtraction, build_ingestion, kg_read, kg_update,
                             open_workspace)
 
 from tests.ingestion.test_builder import _FakeEmbedder

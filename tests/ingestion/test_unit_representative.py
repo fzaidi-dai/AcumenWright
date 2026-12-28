@@ -8,9 +8,9 @@ import asyncio
 
 import pytest
 
-from rag_wright.api import IngestionContractError, Span, TaggedSpan, UnitExtraction, build_ingestion
-from rag_wright.ingestion.group import apply_unit_representative
-from rag_wright.store.seam import KgNode
+from acumenwright.api import IngestionContractError, Span, TaggedSpan, UnitExtraction, build_ingestion
+from acumenwright.ingestion.group import apply_unit_representative
+from acumenwright.store.seam import KgNode
 from tests.ingestion.test_builder import FIXTURES, _FakeEmbedder, _ws
 
 
@@ -44,7 +44,7 @@ def test_the_hook_chooses_the_anchor_the_records_cite(tmp_path):
 
 def test_the_representatives_primary_tag_leads_the_units_tags():
     heading, body = _ts(0, "Section 9. Uncapped Liability.", "Cap"), _ts(1, "Notwithstanding Section 8 ...", "Uncapped")
-    from rag_wright.api import Unit
+    from acumenwright.api import Unit
 
     unit = Unit(index=0, anchor=heading.span, spans=[heading.span, body.span], text="x", tags=["Cap", "Uncapped"])
     (out,) = apply_unit_representative([unit], [heading, body], lambda members: members[1])
@@ -53,7 +53,7 @@ def test_the_representatives_primary_tag_leads_the_units_tags():
 
 def test_a_representative_outside_the_unit_is_rejected():
     a, b, outsider = _ts(0, "a", "X"), _ts(1, "b", "Y"), _ts(2, "z", "Z")
-    from rag_wright.api import Unit
+    from acumenwright.api import Unit
 
     unit = Unit(index=0, anchor=a.span, spans=[a.span, b.span], text="x", tags=["X"])
     with pytest.raises(IngestionContractError):
@@ -72,7 +72,7 @@ def _scored(i, text, scores, kind=None):
 def test_a_representative_may_relabel_a_member():
     a = _scored(0, "a", {"X": 0.9})
     b = _scored(1, "b", {"Y": 0.9})
-    from rag_wright.api import Unit
+    from acumenwright.api import Unit
 
     unit = Unit(index=0, anchor=a.span, spans=[a.span, b.span], text="x", tags=["X", "Y"])
     (out,) = apply_unit_representative([unit], [a, b], lambda members: members[1].model_copy(update={"primary": "Z"}))

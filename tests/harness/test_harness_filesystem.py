@@ -1,6 +1,6 @@
 """The subject documents are not files: a wrong filesystem call gets a signpost, the agent's own files do not.
 
-Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `rag_wright.harness.filesystem`, driven
+Ported from RuleWright under ADR-0139's handover (PS-48g); the substrate is `acumenwright.harness.filesystem`, driven
 through the fabric product's signposts. RuleWright's tests of its own listing tool (its description, the field it
 leads with) stay in RuleWright: that tool is the product's.
 
@@ -16,13 +16,13 @@ from types import SimpleNamespace
 import pytest
 from langchain_core.messages import AIMessage, ToolMessage
 
-from rag_wright.harness.agent import build_chat_agent
-from rag_wright.harness.filesystem import MEMORY_ROOTS, OWN_ROOTS, TheSubjectIsNotAFilesystem, redirect_for
-from rag_wright.harness.workers import STOP_LOOKING
-from rag_wright.harness.memory import MEMORY_SOURCES
-from rag_wright.harness.rules import OWN_FILESYSTEM
-from rag_wright.harness.skills import SKILLS_ROOT, skill_files
-from rag_wright.harness.tiers import build_orchestrator
+from acumenwright.harness.agent import build_chat_agent
+from acumenwright.harness.filesystem import MEMORY_ROOTS, OWN_ROOTS, TheSubjectIsNotAFilesystem, redirect_for
+from acumenwright.harness.workers import STOP_LOOKING
+from acumenwright.harness.memory import MEMORY_SOURCES
+from acumenwright.harness.rules import OWN_FILESYSTEM
+from acumenwright.harness.skills import SKILLS_ROOT, skill_files
+from acumenwright.harness.tiers import build_orchestrator
 from tests.harness.fabric import FABRIC_PROMPTS, _a_context, _fabric, _resources, _settings, scripted
 
 
@@ -226,7 +226,7 @@ def test_A_TIER_ABOVE_IS_NEVER_TOLD_TO_REPORT_BLOCKED() -> None:
 
 
 def test_A_WORKER_IS_BUILT_TO_BE_TOLD() -> None:
-    from rag_wright.harness.workers import worker_middleware
+    from acumenwright.harness.workers import worker_middleware
 
     (signpost,) = [m for m in worker_middleware(signposts=FABRIC_PROMPTS) if isinstance(m, TheSubjectIsNotAFilesystem)]
 

@@ -14,8 +14,8 @@ import pytest
 
 stripe = pytest.importorskip("stripe")
 
-from rag_wright.api import InMemoryLedger  # noqa: E402
-from rag_wright.api import PurchaseError, StripePurchases, stripe_webhook  # noqa: E402
+from acumenwright.api import InMemoryLedger  # noqa: E402
+from acumenwright.api import PurchaseError, StripePurchases, stripe_webhook  # noqa: E402
 
 SECRET = "whsec_test_fixture"
 ASKED: list[str] = []

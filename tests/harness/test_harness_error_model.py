@@ -1,6 +1,6 @@
 """Which failures a model is told about, which are retried, and which halt the run: the wiring.
 
-Ported from RuleWright under ADR-0139's handover (PS-48b); the substrate is `rag_wright.harness.errors.error_middleware`,
+Ported from RuleWright under ADR-0139's handover (PS-48b); the substrate is `acumenwright.harness.errors.error_middleware`,
 driven with the fabric product's own sets. RuleWright's tests of its own taxonomy (which of its exceptions are
 recoverable, which transient, which never recoverable) stay in RuleWright: the sets are the product's, the wiring is
 the harness's.
@@ -18,8 +18,8 @@ import pytest
 from langchain_core.messages import AIMessage
 from langchain_core.tools import tool as make_tool
 
-from rag_wright.harness.errors import error_middleware
-from rag_wright.harness.memory import MemoryWithoutTenancy
+from acumenwright.harness.errors import error_middleware
+from acumenwright.harness.memory import MemoryWithoutTenancy
 from tests.harness.fabric import MillIsOffline, UnknownComposition, _fabric, scripted
 
 
@@ -84,7 +84,7 @@ def test_the_run_is_CAPPED() -> None:
     with what the run has rather than raising, so a partial answer still reaches the user."""
     from langchain.agents.middleware import ModelCallLimitMiddleware, ToolCallLimitMiddleware
 
-    from rag_wright.harness.errors import MODEL_CALLS_PER_INVOCATION, TOOL_CALLS_PER_INVOCATION
+    from acumenwright.harness.errors import MODEL_CALLS_PER_INVOCATION, TOOL_CALLS_PER_INVOCATION
 
     for cap in (ModelCallLimitMiddleware, ToolCallLimitMiddleware):
         assert any(isinstance(m, cap) for m in _stack()), cap

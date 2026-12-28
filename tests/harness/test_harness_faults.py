@@ -1,7 +1,7 @@
 """Faults a product's evals can cause on demand.
 
 Ported from RuleWright's eval tooling under ADR-0139's handover (PS-48h), with the injector itself, which now lives
-in the engine as `rag_wright.harness.faults`; the agents it is attached to carry the fabric product's retry set and
+in the engine as `acumenwright.harness.faults`; the agents it is attached to carry the fabric product's retry set and
 scope. RuleWright's check that its wheel ships no eval code stays in RuleWright; the engine's half is that nothing
 in the engine constructs an injector.
 
@@ -26,11 +26,11 @@ from langchain_core.messages import AIMessage
 from langchain_core.tools import tool
 from langgraph.checkpoint.memory import InMemorySaver
 
-from rag_wright.harness.errors import MODEL_ATTEMPTS, error_middleware
-from rag_wright.harness.faults import Fault, InjectFaults
+from acumenwright.harness.errors import MODEL_ATTEMPTS, error_middleware
+from acumenwright.harness.faults import Fault, InjectFaults
 from tests.harness.fabric import FabricContext, _a_context, _fabric, _fabric_message_for, scripted
 
-ENGINE = Path(__file__).resolve().parents[2] / "src" / "rag_wright"
+ENGINE = Path(__file__).resolve().parents[2] / "src" / "acumenwright"
 
 
 class TheMillFeedGaveUp(RuntimeError):
@@ -196,8 +196,8 @@ def test_A1_A_CORRECT_BUT_SLOW_RETURN_IS_ABANDONED_THE_SAME_WAY_EVERY_TIME(monke
 
     **The deadline is OUTSIDE the injector** (listed first), or the delay happens outside the timeout it is meant to
     trip. **Driven with `ainvoke`**: the deadline's sync hook is a deliberate pass-through."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.05)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 0.5)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 0.05)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 0.5)
 
     async def one(attempt: int) -> str:
         agent = create_agent(scripted(AIMessage(content="cotton poplin is in stock at two mills")), tools=[],
@@ -257,8 +257,8 @@ def test_A2_THE_TURN_DEADLINE_ENDS_A_RUN_THAT_ALREADY_HAD_A_CORRECT_RESULT(monke
 
     **Pins today's behaviour**: the run raises and the caller gets nothing. **And the worker's answer survives in
     the checkpoint**, so the work is unread rather than lost, and a policy for it is a read, not a store."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 5.0)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 0.2)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 5.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 0.2)
 
     outcome, state = asyncio.run(_a_parent_whose_second_call_is_slow(1.0, THE_ANSWER, ceiling=None, thread="a2"))
 
@@ -269,8 +269,8 @@ def test_A2_THE_TURN_DEADLINE_ENDS_A_RUN_THAT_ALREADY_HAD_A_CORRECT_RESULT(monke
 def _exhaust_the_retries(monkeypatch, *, attempt: float, turn: float, delay: float) -> tuple[str, list[int], Any, float]:
     """Delay EVERY model call past the attempt deadline. An unaimed fault fires on every call, so `fired` counts the
     attempts the retry middleware actually made -- the measurement, not an inference from elapsed time."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", attempt)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", turn)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", attempt)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", turn)
     injector = InjectFaults(Fault(delay_s=delay))
 
     async def run() -> tuple[str, Any, float]:
@@ -335,8 +335,8 @@ def test_THE_OUTER_BOUND_DOES_NOT_RELABEL_THE_INNER_ONE(monkeypatch) -> None:
 def test_A4_AN_EXTERNAL_CEILING_LEAVES_THE_WORK_IN_THE_CHECKPOINT(monkeypatch) -> None:
     """**`A4`: a caller's ceiling cuts a working run.** Our own bounds are generous on purpose: if either fired this
     would be `A2` or `A3` under `A4`'s label."""
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 60.0)
-    monkeypatch.setattr("rag_wright.harness.models.MODEL_TURN_DEADLINE_S", 190.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_ATTEMPT_DEADLINE_S", 60.0)
+    monkeypatch.setattr("acumenwright.harness.models.MODEL_TURN_DEADLINE_S", 190.0)
 
     outcome, state = asyncio.run(_a_parent_whose_second_call_is_slow(5.0, THE_ANSWER, ceiling=0.5, thread="a4"))
 
@@ -378,4 +378,4 @@ def test_NOTHING_IN_THE_ENGINE_CONSTRUCTS_AN_INJECTOR() -> None:
 def test_THE_GUARD_CATCHES_A_PLANTED_CONSTRUCTION() -> None:
     assert _constructs_an_injector("m = [InjectFaults(Fault(delay_s=1))]\n")
     assert _constructs_an_injector("m = faults.InjectFaults()\n")
-    assert not _constructs_an_injector("from rag_wright.harness.faults import InjectFaults\n")
+    assert not _constructs_an_injector("from acumenwright.harness.faults import InjectFaults\n")

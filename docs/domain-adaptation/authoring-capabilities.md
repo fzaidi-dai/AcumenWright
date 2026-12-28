@@ -4,33 +4,56 @@ A capability is a named, discoverable unit of work, registered in the runtime ca
 (Agentic Resource Discovery, `urn:air`) entry. Your domain registers its own; the engine invokes them by name with no
 engine edit. The full workflow and definition of done is the `authoring-a-capability` skill; this page orients.
 
-Capability code imports only `rag_wright.api` and `rag_wright.pack_sdk` ([the API reference](../api/README.md));
+Capability code imports only `acumenwright.api` and `acumenwright.pack_sdk` ([the API reference](../api/README.md));
 the rest of the engine is internal.
 
 ## The manifest and the kinds
 
-A frozen `CapabilityManifest` (`rag_wright.api`) has `slug`, `kind`, `display_name`, `description`,
+A frozen `CapabilityManifest` (`acumenwright.api`) has `slug`, `kind`, `display_name`, `description`,
 `representative_queries` (2 to 5 task-like examples; discovery ranks on them), `impl_ref` (`"module:attr"`, the
 factory `(resources, inputs) -> result`), `golden_eval_ref` (its eval), `tags`, `response_bounds`,
-`capability_interface`, and for agent skills `requires` and `skill_runtime`.
+`capability_interface`, for agent skills `requires` and `skill_runtime`, and for an agent its boundary, `agent`.
 
 | kind | what it is | how it runs |
 |---|---|---|
 | `subgraph` | a composite pipeline | `ainvoke_subgraph(slug, inputs, resources=ws)` |
 | `model` | a model-backed decision (classifier, decision model, LLM step) | `invoke_model` / `ainvoke_model(slug, inputs, resources=ws)` |
-| `function` | a deterministic function | imported by the code that composes it |
+| `function` | a deterministic function | imported by the code that composes it, or `ainvoke_function(slug, inputs, resources=ws)` when it declares an `impl_ref` |
+| `agent` | a whole agent, where the model itself decides the next step | `ainvoke_agent(slug, inputs, resources=ws)` |
 | `agent_skill` | authored `SKILL.md` knowledge | loaded into an agent |
 | `mcp_tool` | a tool on a deployed MCP server | served by that server |
 
-Only `subgraph` and `model` capabilities are invoked by name (ADR-0156). The invoker imports the `impl_ref` lazily,
-binds the workspace's models and opens a trace span; there is no engine-owned table to edit. A `model` factory may be
-sync (run off the event loop) or async. Cost is collected by the caller's `measure_usage()`.
+`subgraph`, `model` and `agent` capabilities are invoked by name, and so is a `function` that declares an `impl_ref`
+(ADR-0156, ADR-0161, ADR-0166). The invoker imports the `impl_ref` lazily, binds the workspace's models and opens a
+trace span; there is no engine-owned table to edit. A `model` factory may be sync (run off the event loop) or async.
+Cost is collected by the caller's `measure_usage()`.
+
+## An agent, called by name
+
+An `agent` is a product's agent registered like any other capability, so other code, another agent or an MCP client
+calls it without knowing how it is built. It is built on the harness tier (`acumenwright.harness`, the
+`building-an-agent-harness` skill).
+
+- **Its manifest declares its boundary**: `agent=AgentBoundary(...)` from `acumenwright.pack_sdk`, with
+  `inputContract` and `outputContract` (`"module:attr"` pointers to Pydantic models), `mayPause` (it may stop to ask
+  a person), `degrade` (the output it returns when it produces none), `entry`, `codeMode` and `sandboxProfile`. The
+  `impl_ref` points to a factory `(resources) -> AgentCapability`.
+- **Calling it**: `await ainvoke_agent(slug, inputs, resources=ws)` returns an `AgentResult` that is done, suspended
+  or degraded. A suspended run is resumed with `run_id=` and `answer=`. An output that is missing or does not fit its
+  contract comes back degraded, with the manifest's degrade value, never as an exception.
+- **Agents inside agents**: a caller passes `limits=` down, so the inner agent spends from the outer run's budget,
+  and its questions pass up to the person.
+- **Published and served**: `publish(slug)` writes its ARD card with both contracts as JSON Schema, and
+  `build_capability_mcp(slug, resources=ws)` serves it over MCP.
+
+`agent_contracts(slug)` resolves the two contracts. The full description is in the `authoring-a-capability` skill and
+[the agent harness](../harness.md).
 
 ## Registering, as a pack
 
 ```python
 # my_product/caps/pack.py
-from rag_wright.api import engine_capabilities, register_canonical_slugs, register_capability
+from acumenwright.api import engine_capabilities, register_canonical_slugs, register_capability
 
 MY_SPECS = ()                      # your CapabilityManifest objects
 USED = {"jev_decision"}            # the engine capabilities you call

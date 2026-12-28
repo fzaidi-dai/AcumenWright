@@ -13,11 +13,11 @@ import asyncio
 import pytest
 from fastmcp import Client
 
-from rag_wright.api import EngineConfig, StoreConfig, WorkspaceHandle
-from rag_wright.api import invoke as _invoke
-from rag_wright.api.mcp import build_capability_mcp
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities.manifests import CapabilityManifest, register_capability
+from acumenwright.api import EngineConfig, StoreConfig, WorkspaceHandle
+from acumenwright.api import invoke as _invoke
+from acumenwright.api.mcp import build_capability_mcp
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities.manifests import CapabilityManifest, register_capability
 
 
 async def _neutral_retrieval(resources, inputs):

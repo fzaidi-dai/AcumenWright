@@ -9,7 +9,7 @@ import pytest
 import asyncio
 import threading
 
-from rag_wright.api import (
+from acumenwright.api import (
     EngineConfig,
     StoreConfig,
     WorkspaceHandle,
@@ -18,10 +18,10 @@ from rag_wright.api import (
     capability_index,
     invoke_model,
 )
-from rag_wright.api import invoke as _invoke
-from rag_wright.capabilities import manifests as m
-from rag_wright.capabilities.manifests import CapabilityManifest, register_capability
-from rag_wright.models.usage import usage_capturing
+from acumenwright.api import invoke as _invoke
+from acumenwright.capabilities import manifests as m
+from acumenwright.capabilities.manifests import CapabilityManifest, register_capability
+from acumenwright.models.usage import usage_capturing
 
 
 async def _neutral_subgraph(resources, inputs):
@@ -202,7 +202,7 @@ def test_invoke_model_rejects_an_async_impl(monkeypatch):
 
 
 def test_source_document_builds_a_text_doc():
-    from rag_wright.api import source_document
+    from acumenwright.api import source_document
 
     sd = source_document("ACME_MSA", text="Section 8. Limitation of Liability.")
     assert sd.source_doc_id == "ACME_MSA" and "Limitation of Liability" in sd.text

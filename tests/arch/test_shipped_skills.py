@@ -1,6 +1,6 @@
 """PS-10: the engine-authored Claude Code skills ship in the wheel, version-matched to the engine.
 
-Each skill lives once, under `src/rag_wright/.agents/skills/<name>/` (the convention docling and fastapi use), and the
+Each skill lives once, under `src/acumenwright/.agents/skills/<name>/` (the convention docling and fastapi use), and the
 engine repo's `.claude/skills/<name>` is a symlink to it, so there is no copy to drift. A product links them from the
 installed package. A shipped skill is read in a product repo, so any engine-repo path it names is marked as such.
 """
@@ -13,11 +13,11 @@ import zipfile
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
-_PACKAGED = _ROOT / "src" / "rag_wright" / ".agents" / "skills"
+_PACKAGED = _ROOT / "src" / "acumenwright" / ".agents" / "skills"
 _LINKED = _ROOT / ".claude" / "skills"
 
 SHIPPED = (
-    "using-the-rag-wright-engine",
+    "using-acumenwright",
     "authoring-a-capability",
     "building-an-agent-harness",
     "building-a-product-backend",
@@ -31,6 +31,7 @@ SHIPPED = (
     "laya",
     "qwen-vllm-modal",
     "deploying-on-modal-for-engine-products",
+    "deploying-on-gcp-for-engine-products",
     "deriving-an-ontology",
     "building-an-mcp-app",
 )
@@ -44,7 +45,11 @@ RESOURCES = ("decision-model/resources/reanchor-calibration.md", "deriving-an-on
              f"{_DEPLOY}/resources/web-app.md", f"{_DEPLOY}/templates/web_app.py",
              f"{_DEPLOY}/templates/modal_guards.py", f"{_DEPLOY}/resources/job.md", f"{_DEPLOY}/templates/job.py",
              f"{_DEPLOY}/resources/model-server.md", f"{_DEPLOY}/templates/model_server.py",
-             f"{_DEPLOY}/templates/rw_gate.py")
+             f"{_DEPLOY}/templates/rw_gate.py",
+             *(f"deploying-on-gcp-for-engine-products/{rel}" for rel in (
+                 "resources/web-app.md", "templates/Dockerfile", "templates/compose.yaml", "templates/compose.gpu.yaml", "templates/model-server.compose.yaml", "resources/model-server.md", "templates/serve.py",
+                 "templates/machine.py", "templates/provision.py", "templates/gcp_guards.py",
+                 "resources/job.md", "templates/job.py")))
 
 # The sentence a shipped skill carries when it names a path in the engine repository.
 ENGINE_REPO_NOTE = "are in the engine repository"
@@ -95,10 +100,10 @@ def test_the_release_build_ships_the_skills(tmp_path):
     # straight from the tree (`--wheel`) had the skills while the 0.3.0 release, built from its sdist, did not.
     # Offline: the build backend comes from uv's cache, so the test never reaches the network.
     subprocess.run(["uv", "build", "--offline", "--out-dir", str(tmp_path)], cwd=_ROOT, check=True, capture_output=True)
-    (wheel,) = tmp_path.glob("rag_wright-*.whl")
-    (sdist,) = tmp_path.glob("rag_wright-*.tar.gz")
-    shipped = [f"rag_wright/.agents/skills/{n}/SKILL.md" for n in SHIPPED] + [f"rag_wright/.agents/skills/{QWEN_SCRIPT}"]
-    shipped += [f"rag_wright/.agents/skills/{path}" for path in FRONTEND_SCAFFOLD + RESOURCES]
+    (wheel,) = tmp_path.glob("acumenwright-*.whl")
+    (sdist,) = tmp_path.glob("acumenwright-*.tar.gz")
+    shipped = [f"acumenwright/.agents/skills/{n}/SKILL.md" for n in SHIPPED] + [f"acumenwright/.agents/skills/{QWEN_SCRIPT}"]
+    shipped += [f"acumenwright/.agents/skills/{path}" for path in FRONTEND_SCAFFOLD + RESOURCES]
     assert set(shipped) - set(zipfile.ZipFile(wheel).namelist()) == set()
     with tarfile.open(sdist) as tar:
         in_sdist = {n.split("/", 1)[1] for n in tar.getnames()}
