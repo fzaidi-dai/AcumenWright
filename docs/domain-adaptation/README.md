@@ -160,7 +160,7 @@ that, an operation, its agent tool and its screen ship together, one end to end 
 |---|---|
 | Goal | The product running where its users reach it, its spend and traces visible |
 | Produces | Deploy scripts (model server, web app, jobs) with their guard tests; tracing on |
-| Skills | `deploying-on-modal-for-engine-products` |
+| Skills | `deploying-on-modal-for-engine-products` (Modal), `deploying-on-gcp-for-engine-products` (a Google Cloud machine running Docker Compose) |
 | Docs | [Observability](../observability.md), [Configuration](../configuration.md) |
 | Gate | A live run on the deployed product, traced and metered |
 

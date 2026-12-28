@@ -39,6 +39,13 @@ Section 8 is about that.
 A product on another cloud, or on a customer's server, replaces only the second layer. Keep it that way: no
 `gcloud`, bucket address or project id inside an image or the Compose file. Pass what the app needs as settings.
 
+**On another cloud or your own server (not tested by us).** The first layer should run unchanged on any Linux
+machine with Docker Compose: give it a settings file and a data folder, then
+`DATA_DIR=/your/data ENV_FILE=/your/settings.env docker compose --env-file /your/settings.env -f deploy/compose.yaml
+up -d --wait`. What you replace is what `machine.py` marks GOOGLE (where the settings come from, which disk, where a
+result is copied) and all of `provision.py`. For a GPU, add `-f deploy/compose.gpu.yaml` once the machine has
+NVIDIA's driver and container toolkit. We have run these files on Google Cloud and on a laptop's Docker only.
+
 ## 2. Which project and account a command reaches
 
 There are **two separate sign-ins**, and they can point at different accounts and projects:

@@ -97,6 +97,7 @@ The order the phases come in, with their skills, is the engine's domain-adaptati
 | Rule vs classifier vs decision model vs LLM | `classifier-opportunity-analysis`, then `decision-model`, `setfit` or `laya` |
 | Bulk teacher labelling on a self-hosted model | `qwen-vllm-modal` |
 | Anything deployed on Modal | `deploying-on-modal-for-engine-products` |
+| Anything deployed on Google Cloud (a machine running Docker Compose) | `deploying-on-gcp-for-engine-products` |
 | An agent on `acumenwright.harness` | `building-an-agent-harness` |
 | The backend (operations, routes, tenancy, jobs) | `building-a-product-backend` |
 | The front end | `building-a-product-frontend` + `{{PROJECT_FRONTEND_SKILL}}` + `frontend-ui-engineering` |

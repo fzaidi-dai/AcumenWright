@@ -169,6 +169,26 @@ in the `ModelServerSpec`; see the
 [`examples/model_server.py`](../examples/model_server.py) runs all of this; the `qwen-vllm-modal` skill has the
 operational detail.
 
+## A model server you run yourself (Google Cloud, or any vLLM server)
+
+Any OpenAI-compatible vLLM server is used the same way: register a model profile that carries its address and the
+name of the variable holding its key, then use the profile's id like any model id. Copy the profile of a model
+already called on vLLM, so its call settings come with it:
+
+```python
+from acumenwright.api import profile_for, register_model_profile
+
+register_model_profile(profile_for("qwen3.8-27b-modal").model_copy(update={
+    "model_id": "qwen3.8-27b-gcp", "base_url": "http://localhost:8000/v1",
+    "api_key_env": "VLLM_API_KEY", "max_concurrency": 8}))
+```
+
+The engine does not deploy this server for you. The `deploying-on-gcp-for-engine-products` skill has a template
+that runs one on a Google Cloud machine with a GPU, with the weights on a disk that outlives the machine and an idle
+stop, in its
+[model-server recipe](../src/acumenwright/.agents/skills/deploying-on-gcp-for-engine-products/resources/model-server.md).
+The same skill covers a product's web app with its stores and a job that runs to completion.
+
 ## Environment variables
 
 | variable | purpose |
