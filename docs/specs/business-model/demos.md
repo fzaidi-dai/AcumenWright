@@ -23,7 +23,9 @@ about it from top to bottom.
 2. **The agent harness is the main way to use it.** The user talks to the agent; views appear inside the chat as an MCP app.
 3. **Ontology editing happens in the chat too**, as MCP app views, because it needs a lot of back and forth with the user.
    We have not built these views before.
-4. **The product's own screens stay small:** users, workspaces for working together, perhaps bulk import of documents, and
+4. **It also works from other people's assistants.** Each demo is shown at least once or twice from an outside assistant
+   such as Claude.ai or ChatGPT, which connects to the pack over MCP and shows the same views in its own chat.
+5. **The product's own screens stay small:** users, workspaces for working together, perhaps bulk import of documents, and
    the chat itself for when the product is used on its own and not through another agent.
 
 ## The five
