@@ -30,9 +30,9 @@ COPY src/ src/
 RUN uv sync --frozen --no-dev && python -c "import yourproduct"
 
 COPY --from=frontend /web/dist /app/frontend
-COPY deploy/serve.py /app/serve.py
+COPY deploy/serve.py deploy/job.py /app/
 
-RUN useradd --uid 10001 --create-home app && mkdir -p /data/models && chown app /data/models
+RUN useradd --uid 10001 --create-home app && mkdir -p /data/models /data/jobs && chown app /data/models /data/jobs
 USER app
 EXPOSE 8000
 CMD ["uvicorn", "serve:app", "--host", "0.0.0.0", "--port", "8000"]

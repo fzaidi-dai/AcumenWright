@@ -14,10 +14,11 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
+    image: ${APP_NAME:-yourproduct}-app:local   # built once, here; the job below runs the same image
     restart: unless-stopped
-    env_file:
+    env_file: &settings
       - ${ENV_FILE:?set ENV_FILE to the settings file}
-    environment:
+    environment: &stores
       # each store by its service name, so a store can move to another machine by changing a setting
       ARCADEDB_HOST: arcadedb
       ARCADEDB_PORT: "2480"
@@ -30,7 +31,7 @@ services:
       - "127.0.0.1:${APP_PORT:-8000}:8000"   # loopback only: reached through a tunnel or a reverse proxy
     volumes:
       - ${DATA_DIR:?set DATA_DIR to a folder on the data disk}/models:/data/models
-    depends_on:
+    depends_on: &answering
       arcadedb: {condition: service_healthy}
       postgres: {condition: service_healthy}
       valkey: {condition: service_healthy}
@@ -40,6 +41,20 @@ services:
       timeout: 5s
       retries: 60
     stop_grace_period: 30s
+
+  # A job that runs to completion and exits (`deploy/job.py`). The profile keeps `up` from starting it:
+  #   docker compose run --rm job <run-id>
+  job:
+    profiles: ["job"]
+    image: ${APP_NAME:-yourproduct}-app:local
+    pull_policy: never
+    env_file: *settings
+    environment: *stores
+    entrypoint: ["python", "/app/job.py"]   # not `command`: `run job <run-id>` would replace it with the run id
+    volumes:
+      - ${DATA_DIR:?}/models:/data/models
+      - ${DATA_DIR:?}/jobs:/data/jobs
+    depends_on: *answering
 
   arcadedb:
     image: arcadedata/arcadedb:26.11.1   # the version the engine is tested on

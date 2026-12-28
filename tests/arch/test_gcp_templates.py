@@ -30,6 +30,7 @@ CHECKS = {
     "Dockerfile": guards.dockerfile_violations,
     "provision.py": guards.provision_violations,
     "machine.py": guards.machine_violations,
+    "job.py": guards.job_violations,
 }
 
 
@@ -115,6 +116,24 @@ PLANTS = [
      "no key file on the machine"),
     ("no stop before the machine goes down", "machine.py", '    compose(app, f"/run/{app}/env", "stop")\n',
      "    pass\n", "no stop() that stops Compose"),
+    ("a job that starts with everything else", "compose.yaml", '    profiles: ["job"]\n', "", "job: needs a profile"),
+    ("a job whose run id replaces its program", "compose.yaml", '    entrypoint: ["python", "/app/job.py"]',
+     '    command: ["python", "/app/job.py"]', "set `entrypoint`"),
+    ("a job that publishes a port", "compose.yaml", '    pull_policy: never\n',
+     '    pull_policy: never\n    ports: ["9000:9000"]\n', "a job publishes no port"),
+    ("a job tied to its session", "machine.py", 'run("systemd-run", f"--unit={app}-job-{run_id}", "--collect", ',
+     'run(', "start the run detached"),
+    ("a result written in place", "job.py", '    os.replace(f"{path}.tmp", path)\n', "", "os.replace"),
+    ("an unchecked file name", "job.py",
+     'os.path.join(runs, _check_name(run_id), "items", f"{_check_name(key)}.json")',
+     'os.path.join(runs, run_id, "items", f"{key}.json")', "through _check_name"),
+    ("a rerun that redoes everything", "job.py", "        if os.path.exists(path):\n", "        if True:\n",
+     "skip the items whose result is already"),
+    ("no result file", "job.py", 'os.path.join(run_dir, "result.json")', 'os.path.join(run_dir, "out.json")',
+     "write result.json at the end"),
+    ("progress not flushed", "job.py", "        print(line, flush=True)\n", "        print(line)\n", "X/N progress"),
+    ("Google named in the job", "job.py", 'RUNS = os.environ.get("JOB_RUNS_DIR", "/data/jobs")',
+     'RUNS = os.environ.get("JOB_RUNS_DIR", "gs://bucket/jobs")', "names something of Google"),
 ]
 
 
@@ -166,3 +185,42 @@ def test_the_front_end_answers_deep_links_with_its_index_and_serves_only_its_own
     assert "the product" in client.get("/cases/123").text
     assert "not served" not in client.get("/../secret.txt").text
     assert "not served" not in client.get("/%2e%2e/secret.txt").text
+
+
+job = _load("job")
+
+
+def test_a_run_keeps_each_finished_item_and_a_rerun_does_only_what_is_left(tmp_path):
+    seen: list[str] = []
+    attempts: list[str] = []
+
+    def flaky(key: str) -> dict:
+        seen.append(key)
+        attempts.append(key)
+        if key == "b" and attempts.count("b") == 1:
+            raise RuntimeError("the provider timed out")
+        return {"length": len(key)}
+
+    first = job.run("r1", ["a", "b", "c"], flaky, runs=str(tmp_path), workers=2)
+    assert first["done"] == 2 and list(first["failed"]) == ["b"]
+    assert sorted(p.name for p in (tmp_path / "r1" / "items").iterdir()) == ["a.json", "c.json"]
+
+    seen.clear()
+    second = job.run("r1", ["a", "b", "c"], flaky, runs=str(tmp_path), workers=2)
+    assert seen == ["b"], "a rerun does only the item that failed"
+    assert second["done"] == 3 and second["failed"] == {}
+    progress = (tmp_path / "r1" / "progress.log").read_text(encoding="utf-8")
+    assert "[start] 3 items: 2 already done, 1 to run" in progress and "[job] 1/1 b ok" in progress
+    assert not list(tmp_path.rglob("*.tmp"))
+
+
+@pytest.mark.parametrize("keys", [["../escape"], ["a/b"], [".hidden"], ["same", "same"], [""]])
+def test_a_key_that_is_not_a_safe_unique_file_name_is_refused(tmp_path, keys):
+    with pytest.raises(ValueError):
+        job.run("r1", keys, lambda key: key, runs=str(tmp_path))
+    assert not (tmp_path / "r1" / "items").exists()
+
+
+def test_an_unsafe_run_id_is_refused_before_any_work(tmp_path):
+    with pytest.raises(ValueError):
+        job.run("../r1", ["a"], lambda key: key, runs=str(tmp_path))

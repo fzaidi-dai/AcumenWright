@@ -10,6 +10,8 @@ it is the only file that names Google.
     python deploy/provision.py grant                     # only if `up` could not grant: run by an administrator
     python deploy/provision.py deploy                    # send the committed source, build on the machine, start
     python deploy/provision.py tunnel                    # then open http://localhost:8000
+    python deploy/provision.py job <run-id>              # start a run of deploy/job.py on the machine
+    python deploy/provision.py job-status <run-id>       # its X/N progress
     python deploy/provision.py stop | start | status
     python deploy/provision.py destroy                   # asks nothing: deletes the machine, never the data disk
 
@@ -19,6 +21,7 @@ never your development `.env`. Every name is derived from APP_NAME, so a staging
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -28,10 +31,14 @@ PROJECT = os.environ["GCP_PROJECT"]              # never written here: the tool'
 ZONE = os.environ["GCP_ZONE"]
 APP = os.environ.get("APP_NAME", "yourproduct")
 MACHINE_TYPE = os.environ.get("MACHINE_TYPE", "e2-standard-4")
-DATA_DISK_GB = os.environ.get("DATA_DISK_GB", "50")
-BOOT_DISK_GB = os.environ.get("BOOT_DISK_GB", "100")     # the image is built and kept here; a small disk is a slow one
+GPU = os.environ.get("GPU", "")                  # optional: an accelerator type such as nvidia-l4, on a machine type
+#                                                  that takes it (g2-standard-8). The start-up script installs its driver.
+DATA_DISK_GB = os.environ.get("DATA_DISK_GB", "100")     # the stores, the model files and the jobs' results
+# The image is built and kept here. A deploy holds the old image, the new one and the build cache together, and Docker
+# empties the build cache once less than a fifth of the disk is free: size it for three images and that fifth.
+BOOT_DISK_GB = os.environ.get("BOOT_DISK_GB", "200")
 BOOT_DISK_TYPE = os.environ.get("BOOT_DISK_TYPE", "pd-ssd")
-BUCKET = os.environ.get("BUCKET", "")            # optional: a bucket this deployment may read and write
+BUCKET = os.environ.get("BUCKET", "")            # optional: a bucket for this deployment (a job's results)
 PORT = os.environ.get("APP_PORT", "8000")
 
 MACHINE, DISK, SECRET, RULE = f"{APP}-vm", f"{APP}-data", f"{APP}-env", f"{APP}-tunnel-ssh"
@@ -40,6 +47,12 @@ ACCOUNT_EMAIL = f"{ACCOUNT}@{PROJECT}.iam.gserviceaccount.com"
 LABELS = f"--labels=deployment={APP}"            # one label on everything, to list it and to tear it down
 TUNNEL_RANGE = "35.235.240.0/20"                 # the range Google's identity-aware tunnel connects from
 ROOT = Path(__file__).resolve().parents[1]
+MACHINE_SCRIPT = str(Path(__file__).with_name("machine.py"))
+# What the machine is told about itself. Names only: a secret's value never goes here.
+METADATA = (f"--metadata=app-name={APP},secret-name={SECRET},bucket={BUCKET},gpu={GPU}",
+            f"--metadata-from-file=startup-script={MACHINE_SCRIPT}")
+# A machine with an accelerator cannot be moved while it runs, so maintenance has to stop and restart it.
+GPU_FLAGS = (f"--accelerator=type={GPU},count=1", "--maintenance-policy=TERMINATE") if GPU else ()
 
 
 def gcloud(*args: str, stdin: str | None = None, check: bool = True,
@@ -74,9 +87,14 @@ def up(settings_file: str) -> None:
     ensure("secret", ("secrets", "describe", SECRET),
            ("secrets", "create", SECRET, "--data-file=-", LABELS), stdin=settings)
     gcloud("secrets", "versions", "add", SECRET, "--data-file=-", stdin=settings)   # the current settings, always
+    if BUCKET:
+        ensure("bucket", ("storage", "buckets", "describe", f"gs://{BUCKET}"),
+               ("storage", "buckets", "create", f"gs://{BUCKET}", f"--location={ZONE.rsplit('-', 1)[0]}",
+                "--uniform-bucket-level-access"))
     ensure("data disk", ("compute", "disks", "describe", DISK, f"--zone={ZONE}"),
            ("compute", "disks", "create", DISK, f"--zone={ZONE}", f"--size={DATA_DISK_GB}GB", "--type=pd-balanced",
             LABELS))
+    grow_data_disk()
     ensure("tunnel rule", ("compute", "firewall-rules", "describe", RULE),
            ("compute", "firewall-rules", "create", RULE, "--direction=INGRESS", "--allow=tcp:22",
             f"--source-ranges={TUNNEL_RANGE}", f"--target-tags={APP}"))
@@ -86,14 +104,23 @@ def up(settings_file: str) -> None:
             f"--boot-disk-type={BOOT_DISK_TYPE}",
             f"--disk=name={DISK},device-name=data,auto-delete=no",     # deleting the machine keeps the data
             f"--service-account={ACCOUNT_EMAIL}", "--scopes=cloud-platform", f"--tags={APP}", LABELS,
-            f"--metadata=app-name={APP},secret-name={SECRET}",
-            f"--metadata-from-file=startup-script={Path(__file__).with_name('machine.py')}"))
+            *GPU_FLAGS, *METADATA))
+    # every run: the machine starts from the current machine.py, and learns of a bucket added later
+    gcloud("compute", "instances", "add-metadata", MACHINE, f"--zone={ZONE}", *METADATA)
     try:
         grant()
     except SystemExit as refused:
         raise SystemExit(f"{refused}\n[up] everything is created, but the machine cannot read its settings yet. "
                          "Granting a role needs more than creating things does: ask an administrator of the project "
                          "to run `provision.py grant`, then run `provision.py deploy`.") from None
+
+
+def grow_data_disk() -> None:
+    """A disk only ever grows, and its data stays. The machine widens the filesystem at its next start."""
+    size = gcloud("compute", "disks", "describe", DISK, f"--zone={ZONE}", "--format=value(sizeGb)").stdout.strip()
+    if int(size) < int(DATA_DISK_GB):
+        gcloud("compute", "disks", "resize", DISK, f"--zone={ZONE}", f"--size={DATA_DISK_GB}GB")
+        print(f"[up] data disk: grown from {size} GB to {DATA_DISK_GB} GB")
 
 
 def grant() -> None:
@@ -113,7 +140,7 @@ def deploy() -> None:
     with tempfile.TemporaryDirectory() as folder:
         archive = f"{folder}/src.tar.gz"
         archive_source(archive)
-        gcloud("compute", "scp", archive, str(Path(__file__).with_name("machine.py")), f"{MACHINE}:/tmp/",
+        gcloud("compute", "scp", archive, MACHINE_SCRIPT, f"{MACHINE}:/tmp/",
                f"--zone={ZONE}", "--tunnel-through-iap", capture=False)
     on_machine("sudo python3 /tmp/machine.py deploy /tmp/src.tar.gz")
 
@@ -126,6 +153,27 @@ def tunnel() -> None:
     print(f"[tunnel] http://localhost:{PORT} while this runs")
     gcloud("compute", "ssh", MACHINE, f"--zone={ZONE}", "--tunnel-through-iap", "--", "-N", "-L",
            f"{PORT}:localhost:{PORT}", capture=False)
+
+
+def _run_id(run_id: str) -> str:
+    """It becomes part of a command line and a folder name on the machine."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,150}", run_id):
+        raise SystemExit(f"{run_id!r} is not a safe run id: letters, digits, '.', '_' and '-'")
+    return run_id
+
+
+def job(run_id: str, *flags: str) -> None:
+    """Start a run on the machine, beside the stores, and return. `--then-stop` powers the machine off after it."""
+    then_stop = " --then-stop" if "--then-stop" in flags else ""
+    on_machine(f"sudo python3 /opt/{APP}/machine.py job {_run_id(run_id)}{then_stop}")
+    print(f"[job] started; follow it with: provision.py job-status {run_id}")
+
+
+def job_status(run_id: str) -> None:
+    """Its X/N progress; or, for a run that never wrote any, what its unit said when it failed to start."""
+    run_id = _run_id(run_id)
+    on_machine(f"sudo tail -n 20 /mnt/data/jobs/{run_id}/progress.log 2>/dev/null"
+               f" || sudo journalctl -u {APP}-job-{run_id} --no-pager -o cat -n 20")
 
 
 def stop() -> None:
@@ -145,17 +193,18 @@ def status() -> None:
 
 
 def destroy() -> None:
-    """Deletes the machine, its rule, its secret and its account. The data disk is left: delete it yourself, on
-    purpose, with `gcloud compute disks delete`."""
+    """Deletes the machine, its rule, its secret and its account. The data disk and the bucket are left: delete
+    them yourself, on purpose."""
     gcloud("compute", "instances", "delete", MACHINE, f"--zone={ZONE}", check=False, capture=False)
     gcloud("compute", "firewall-rules", "delete", RULE, check=False, capture=False)
     gcloud("secrets", "delete", SECRET, check=False, capture=False)
     gcloud("iam", "service-accounts", "delete", ACCOUNT_EMAIL, check=False, capture=False)
-    print(f"[destroy] kept: the data disk {DISK}")
+    print(f"[destroy] kept: the data disk {DISK}" + (f" and the bucket {BUCKET}" if BUCKET else ""))
 
 
 if __name__ == "__main__":
-    actions = {"up": up, "grant": grant, "deploy": deploy, "tunnel": tunnel, "stop": stop, "start": start, "status": status,
+    actions = {"up": up, "grant": grant, "deploy": deploy, "tunnel": tunnel, "job": job, "job-status": job_status, "stop": stop, "start": start,
+               "status": status,
                "destroy": destroy}
     if len(sys.argv) < 2 or sys.argv[1] not in actions:
         raise SystemExit(f"usage: provision.py {' | '.join(actions)}")

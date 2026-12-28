@@ -47,8 +47,9 @@ RESOURCES = ("decision-model/resources/reanchor-calibration.md", "deriving-an-on
              f"{_DEPLOY}/resources/model-server.md", f"{_DEPLOY}/templates/model_server.py",
              f"{_DEPLOY}/templates/rw_gate.py",
              *(f"deploying-on-gcp-for-engine-products/{rel}" for rel in (
-                 "resources/web-app.md", "templates/Dockerfile", "templates/compose.yaml", "templates/serve.py",
-                 "templates/machine.py", "templates/provision.py", "templates/gcp_guards.py")))
+                 "resources/web-app.md", "templates/Dockerfile", "templates/compose.yaml", "templates/compose.gpu.yaml", "templates/serve.py",
+                 "templates/machine.py", "templates/provision.py", "templates/gcp_guards.py",
+                 "resources/job.md", "templates/job.py")))
 
 # The sentence a shipped skill carries when it names a path in the engine repository.
 ENGINE_REPO_NOTE = "are in the engine repository"

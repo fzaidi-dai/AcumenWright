@@ -4,8 +4,9 @@ A product's FastAPI app and its built front end in one image, and its stores (Ar
 services beside it, on one virtual machine, with every store's data on a disk that outlives the machine. Read the
 skill's `SKILL.md` first: this recipe applies its rules to this shape and does not repeat them.
 
-**Deployed once by us** (2026-12-28, a minimal product over the engine with all three stores, on a 4-CPU machine).
-The figures below marked "measured" are from that one deployment: a direction, not a target.
+**Deployed twice by us** (2026-12-28, a minimal product over the engine with all three stores): first on a 4-CPU
+machine with a 50 GB standard boot disk, then on an 8-CPU machine with one L4 GPU and a 200 GB SSD boot disk, which
+kept the first machine's data disk. The figures below are from those two deployments: a direction, not a target.
 
 ## What we measured
 
@@ -20,10 +21,19 @@ The figures below marked "measured" are from that one deployment: a direction, n
 | A request through the tunnel, from far away | about 0.5 seconds each |
 | From the Internet | the machine's public address answered on none of ports 8000, 2480, 5432, 6379 |
 | A newly granted role | took about a minute to work |
+| **Second machine** (200 GB SSD boot disk): first deploy | 16 minutes: about 7 building, 9 writing the image |
+| Second machine: a code-only redeploy | 27 seconds |
+| The first machine deleted, a new one created on the same data disk | every store held what was written before |
+| The data disk grown from 50 to 100 GB between the two | the filesystem took up the new size at the next start, data kept |
+| The GPU, asked for with `GPU=nvidia-l4` | the app's container saw it (`torch.cuda.is_available()` true, 23 GB); the driver took 34 seconds to install |
 
-- **The first deploy is slow because of the disk, not the build.** A cloud disk's speed grows with its size, and our
-  50 GB standard boot disk spent 25 minutes writing a 22 GB image. The template now asks for a 100 GB SSD boot disk
-  (`BOOT_DISK_GB`, `BOOT_DISK_TYPE`); that default has not been timed yet.
+- **The boot disk decides how long a deploy takes, and whether the second one works.** On the 50 GB standard disk
+  the first deploy spent 25 minutes writing the 22 GB image. The second deploy then filled the disk, because the old
+  image, the new one and the build cache are all held at once; Docker had also emptied the build cache when free
+  space fell under a fifth, so every dependency was installed again. On the 200 GB SSD the same deploy took 16
+  minutes and a code-only redeploy 27 seconds.
+- **The driver steps in `machine.py` were first run by hand** on that machine and then written into the script, so the
+  script's own first run on a blank machine is not yet measured.
 - **A product with no GPU does not need the GPU libraries.** Pointing `torch` at its CPU-only package index in your
   `pyproject.toml` should make the image several times smaller. We have not tried it.
 
@@ -46,6 +56,7 @@ tunnel.
 |---|---|---|
 | [`templates/Dockerfile`](../templates/Dockerfile) | at the build, on the machine | no |
 | [`templates/compose.yaml`](../templates/compose.yaml) | on the machine | no |
+| [`templates/compose.gpu.yaml`](../templates/compose.gpu.yaml) | on a machine with a GPU, on top of the file above | no |
 | [`templates/serve.py`](../templates/serve.py) | in the app's container | no |
 | [`templates/machine.py`](../templates/machine.py) | on the machine, as root: at every start, at a deploy, before a stop | yes, in three marked functions |
 | [`templates/provision.py`](../templates/provision.py) | on your laptop | yes |

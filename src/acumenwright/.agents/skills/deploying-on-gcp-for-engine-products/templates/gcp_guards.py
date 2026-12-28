@@ -6,6 +6,7 @@ Copy this beside your tests and assert each function returns `[]` on your copies
     dockerfile_violations(Path("deploy/Dockerfile").read_text())
     provision_violations(Path("deploy/provision.py").read_text())
     machine_violations(Path("deploy/machine.py").read_text())
+    job_violations(Path("deploy/job.py").read_text())
 
 The Compose file is read as YAML, the scripts as an AST, the Dockerfile as its instructions. Nothing searches text, so
 a rule kept only in a comment or a docstring does not pass. Break each rule once and watch its guard fail.
@@ -67,6 +68,14 @@ def compose_violations(text: str, *, stores: tuple[str, ...], app: str = "app") 
         mounts = [str(v if isinstance(v, str) else v.get("source", "")) for v in service.get("volumes") or []]
         if not mounts or not all(m.startswith("${DATA_DIR") for m in mounts):
             found.append(f"{name}: its data must be a folder under ${{DATA_DIR}}, the data disk")
+    job = services.get("job")
+    if job is not None:
+        if not job.get("profiles"):
+            found.append("job: needs a profile, or `up` starts a run every time the machine starts")
+        if not job.get("entrypoint"):
+            found.append("job: set `entrypoint`; `run job <run-id>` replaces `command` with the run id")
+        if job.get("ports"):
+            found.append("job: a job publishes no port")
     if "arcadedb" in stores and "ARCADEDB_OPTS_MEMORY" not in _environment(services.get("arcadedb") or {}):
         found.append("arcadedb: no ARCADEDB_OPTS_MEMORY, so the JVM sizes its heap to the whole machine")
     web = services.get(app) or {}
@@ -189,6 +198,9 @@ def provision_violations(source: str) -> list[str]:
             found.append(f"{text} is never granted; give only the roles the deployment needs")
         if "0.0.0.0/0" in text:
             found.append("no firewall rule is open to 0.0.0.0/0")
+    if any(t.startswith("--metadata=") and _SECRET_NAME.search(t.replace("secret-name", ""))
+           for t in _strings(tree)):
+        found.append("a secret is never put in the machine's metadata")
     commands = _commands(tree)
     created = [flags for words, flags in commands if words[:3] == ["compute", "instances", "create"]]
     flags = [f for each in created for f in each]
@@ -203,8 +215,6 @@ def provision_violations(source: str) -> list[str]:
             found.append("the machine needs --scopes=cloud-platform, with the roles doing the restricting")
         if not any(f.startswith("--service-account") for f in flags):
             found.append("the machine must run as the deployment's own service account")
-        if any(f.startswith("--metadata=") and _SECRET_NAME.search(f.replace("secret-name", "")) for f in flags):
-            found.append("a secret is never put in the machine's metadata")
     for name, function in functions.items():
         if name != "destroy" and any("delete" in words for words, _ in _commands(function)):
             found.append(f"{name}: deletes something; deleting belongs only in destroy()")
@@ -244,7 +254,38 @@ def machine_violations(source: str) -> list[str]:
     for text in _strings(tree):
         if re.search(r"\.json$", text) and "key" in text.lower():
             found.append("no key file on the machine: use the attached service account")
+    launch = functions.get("job")
+    if launch is not None and "systemd-run" not in _strings(launch):
+        found.append("job(): start the run detached (systemd-run), or it dies with the session that started it")
     stop = functions.get("stop")
     if stop is None or not any("stop" in s for s in _strings(stop)):
         found.append("no stop() that stops Compose before the machine goes down")
+    return found
+
+
+def job_violations(source: str) -> list[str]:
+    """The rules for `job.py`, which runs in the app's image."""
+    found: list[str] = []
+    tree = ast.parse(source)
+    functions = _functions(tree)
+
+    def calls(name: str) -> list[str]:
+        return [ast.unparse(n.func) for n in ast.walk(functions[name]) if isinstance(n, ast.Call)] \
+            if name in functions else []
+
+    if _GOOGLE.search(" ".join(_strings(tree))):
+        found.append("job.py names something of Google's; keep it host-neutral")
+    if "os.replace" not in calls("_write_json"):
+        found.append("_write_json must write a temporary file and os.replace it, so a file is whole or absent")
+    if "_check_name" not in calls("_item_path"):
+        found.append("_item_path must pass the run id and the key through _check_name")
+    if "os.path.exists" not in calls("run"):
+        found.append("run() must skip the items whose result is already on the disk")
+    if "_write_json" not in calls("run") or "result.json" not in _strings(functions.get("run", tree)):
+        found.append("run() must keep each item as it finishes and write result.json at the end")
+    flushed = [n for n in ast.walk(functions.get("run", tree)) if isinstance(n, ast.Call)
+               and any(k.arg == "flush" and isinstance(k.value, ast.Constant) and k.value.value is True
+                       for k in n.keywords)]
+    if not flushed or not any("/{}" in s or "{}/{}" in s for s in _strings(functions.get("run", tree))):
+        found.append("run() must print X/N progress, flushed, as each item finishes")
     return found

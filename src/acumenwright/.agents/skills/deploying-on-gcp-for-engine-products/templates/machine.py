@@ -9,22 +9,26 @@ functions marked GOOGLE (where the settings come from, which disk, where the sec
     machine.py            at start: mount the data disk, install Docker, read the settings, start what is deployed
     machine.py deploy F   unpack the source archive F, build the image, start everything and wait until it answers
     machine.py stop       stop Compose, each store with its own grace period, before the machine goes down
+    machine.py job R      start run R of the job, detached from this session (add --then-stop to power off after it)
 """
 from __future__ import annotations
 
 import base64
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import urllib.error
 import urllib.request
 
 MOUNT = "/mnt/data"
 DEVICE = "/dev/disk/by-id/google-data"       # GOOGLE: the stable name of the disk attached as device-name=data
+TOOLKIT_KEY = "/etc/apt/keyrings/nvidia-container-toolkit.asc"
 OWNERS = {"arcadedb/databases": 1000, "arcadedb/backups": 1000, "arcadedb/log": 1000,   # the uid each image runs as
-          "postgres": 999, "valkey": 999, "models": 10001}
+          "postgres": 999, "valkey": 999, "models": 10001, "jobs": 10001}
 
 
 def metadata(path: str) -> str:
@@ -33,6 +37,14 @@ def metadata(path: str) -> str:
                                      headers={"Metadata-Flavor": "Google"})
     with urllib.request.urlopen(request, timeout=10) as response:
         return response.read().decode()
+
+
+def attribute(name: str) -> str:
+    """GOOGLE: a setting `provision.py` gave this machine, or nothing."""
+    try:
+        return metadata(f"instance/attributes/{name}")
+    except urllib.error.HTTPError:
+        return ""
 
 
 def run(*args: str, env: dict[str, str] | None = None, check: bool = True) -> subprocess.CompletedProcess:
@@ -47,6 +59,7 @@ def mount_data_disk() -> None:
     os.makedirs(MOUNT, exist_ok=True)
     if not os.path.ismount(MOUNT):
         run("mount", "-o", "discard,defaults", DEVICE, MOUNT)
+    run("resize2fs", DEVICE)                     # takes up a disk that was grown; does nothing otherwise
     for folder, uid in OWNERS.items():
         path = os.path.join(MOUNT, folder)
         os.makedirs(path, exist_ok=True)
@@ -57,6 +70,30 @@ def install_docker() -> None:
     if shutil.which("docker") is None:
         run("apt-get", "update", "-q")
         run("apt-get", "install", "-y", "-q", "docker.io", "docker-compose-v2", "docker-buildx")
+
+
+def install_gpu() -> None:
+    """Only on a machine created with an accelerator: its driver, then the toolkit that lets a container use it."""
+    if not attribute("gpu"):
+        return
+    if shutil.which("nvidia-smi") is None:
+        run("apt-get", "install", "-y", "-q", "ubuntu-drivers-common")
+        run("ubuntu-drivers", "install", "--gpgpu")      # the driver already built for this kernel: nothing compiles
+        installed = subprocess.run(["dpkg-query", "-W", "-f", "${Package}\n"], capture_output=True, text=True,
+                                   check=True).stdout
+        version = re.search(r"libnvidia-compute-(\d+)-server", installed).group(1)
+        run("apt-get", "install", "-y", "-q", f"nvidia-utils-{version}-server")    # nvidia-smi, at the same version
+    run("modprobe", "nvidia")                    # installing does not load it
+    if shutil.which("nvidia-ctk") is None:
+        os.makedirs("/etc/apt/keyrings", exist_ok=True)
+        urllib.request.urlretrieve("https://nvidia.github.io/libnvidia-container/gpgkey", TOOLKIT_KEY)
+        with open("/etc/apt/sources.list.d/nvidia-container-toolkit.list", "w", encoding="utf-8") as sources:
+            sources.write(f"deb [signed-by={TOOLKIT_KEY}] "
+                          "https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH) /\n")
+        run("apt-get", "update", "-q")
+        run("apt-get", "install", "-y", "-q", "nvidia-container-toolkit")
+        run("nvidia-ctk", "runtime", "configure", "--runtime=docker")
+        run("systemctl", "restart", "docker")
 
 
 def write_env_file(app: str) -> str:
@@ -77,14 +114,18 @@ def write_env_file(app: str) -> str:
     return path
 
 
-def compose(app: str, env_file: str, *args: str) -> None:
+def compose(app: str, env_file: str, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     env = {**os.environ, "APP_NAME": app, "DATA_DIR": MOUNT, "ENV_FILE": env_file}
-    run("docker", "compose", "--env-file", env_file, "-f", f"/opt/{app}/src/deploy/compose.yaml", *args, env=env)
+    files = ["-f", f"/opt/{app}/src/deploy/compose.yaml"]
+    if attribute("gpu"):                         # the same file runs without one; the accelerator is added on top
+        files += ["-f", f"/opt/{app}/src/deploy/compose.gpu.yaml"]
+    return run("docker", "compose", "--env-file", env_file, *files, *args, env=env, check=check)
 
 
 def boot(app: str) -> None:
     mount_data_disk()
     install_docker()
+    install_gpu()
     env_file = write_env_file(app)
     if os.path.exists(f"/opt/{app}/src/deploy/compose.yaml"):
         compose(app, env_file, "up", "-d", "--wait")
@@ -99,14 +140,54 @@ def deploy(app: str, archive: str) -> None:
     shutil.copy(os.path.abspath(__file__), f"/opt/{app}/machine.py")
     mount_data_disk()
     install_docker()
+    install_gpu()
     env_file = write_env_file(app)
     compose(app, env_file, "build")
     compose(app, env_file, "up", "-d", "--wait")     # returns when every health check passes, or fails
+    run("docker", "image", "prune", "-f")            # the image this deploy replaced; each one left fills the disk
 
 
 def stop(app: str) -> None:
     """Each service gets its own stop_grace_period to close its files; the machine's own shutdown allows less."""
     compose(app, f"/run/{app}/env", "stop")
+
+
+def job(app: str, run_id: str, *flags: str) -> None:
+    """Start the run as a unit of its own, so it outlives the session that asked for it."""
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,150}", run_id):
+        raise SystemExit(f"{run_id!r} is not a safe run id")
+    run("systemd-run", f"--unit={app}-job-{run_id}", "--collect", sys.executable, os.path.abspath(__file__),
+        "job-run", run_id, *flags)
+
+
+def job_run(app: str, run_id: str, *flags: str) -> None:
+    """The run itself: the job in its container, its result copied off the machine, then the machine off if asked."""
+    done = compose(app, f"/run/{app}/env", "run", "--rm", "job", run_id, check=False)
+    upload_result(run_id)
+    if "--then-stop" in flags:
+        stop(app)
+        run("systemctl", "poweroff")     # a machine that shuts itself down stops costing for its processor
+    raise SystemExit(done.returncode)
+
+
+def upload_result(run_id: str) -> None:
+    """GOOGLE: copy the run's result and progress log to the deployment's bucket, if it has one."""
+    bucket = attribute("bucket")
+    if not bucket:
+        print("[machine] no bucket set: the result stays on the data disk", flush=True)
+        return
+    token = json.loads(metadata("instance/service-accounts/default/token"))["access_token"]
+    for name in ("result.json", "progress.log"):
+        path = f"{MOUNT}/jobs/{run_id}/{name}"
+        if not os.path.exists(path):
+            continue
+        with open(path, "rb") as source:
+            request = urllib.request.Request(
+                f"https://storage.googleapis.com/upload/storage/v1/b/{bucket}/o?uploadType=media"
+                f"&name=jobs/{run_id}/{name}", data=source.read(), method="POST",
+                headers={"Authorization": f"Bearer {token}", "Content-Type": "application/octet-stream"})
+        with urllib.request.urlopen(request, timeout=120):
+            print(f"[machine] copied {name} to the bucket", flush=True)
 
 
 if __name__ == "__main__":
@@ -118,5 +199,9 @@ if __name__ == "__main__":
         deploy(name, sys.argv[2])
     elif action == "stop":
         stop(name)
+    elif action == "job":
+        job(name, *sys.argv[2:])
+    elif action == "job-run":
+        job_run(name, *sys.argv[2:])
     else:
-        raise SystemExit(f"unknown action {action!r}: boot, deploy <archive>, stop")
+        raise SystemExit(f"unknown action {action!r}: boot, deploy <archive>, stop, job <run-id>")
