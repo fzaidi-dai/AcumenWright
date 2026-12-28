@@ -43,7 +43,7 @@ production, evals, and a finished project to show [6]. None that we found teache
 
 | What an FDE has to do | What the engine gives | Gap |
 |---|---|---|
-| Understand the customer's field quickly | An ontology drafted from their documents for their experts to review, or imported from their database | No tool for gathering requirements; the spec skill is a guide for a coding agent |
+| Understand the customer's field quickly | An ontology drafted from their documents for their experts to review, or imported from their database | None in the engine, by decision (2026-12-28): requirements, the spec and the design of each task belong to the coding agent's process (a written description, then the spec with an interview, then plan and tasks, then a design per task, then test-first building) |
 | Show something real in days | The whole path runs on a laptop: ingest, cited answers, an agent, a view | |
 | Take the pilot to production | It is the same code: tenants kept apart, sign-in, spend limits, tracing and evals are already in the pilot | Deployment recipes exist for Modal only. An FDE deploys into the customer's AWS, Azure or Google Cloud, or their own servers |
 | Prove it works | Evals from the customer's experts' own answers; failed runs become tests | |
@@ -105,7 +105,7 @@ Lines to try, each true today unless marked:
 - "Built to be driven by your coding agent."
 - "Runs where the customer's data is." (true for any cloud in principle; **we have recipes for Modal only**)
 
-Do not say: "the platform for FDEs" (we call it an engine, and it lacks requirements and connector tooling); "deploy to
+Do not say: "the platform for FDEs" (we call it an engine, and it lacks connector tooling); "deploy to
 any cloud in a day" (not shown); "no FDE needed" (the opposite of the point).
 
 ## What we would have to build or show first
