@@ -17,9 +17,10 @@ host"; Google Cloud is the second host.
 2. **The host is a virtual machine running Docker Compose, not Cloud Run.** A product's stores need a disk and a
    private network, and one Compose file that holds the app and its stores also runs on another cloud's machine or a
    customer's server.
-3. **Two layers, kept apart.** A `Dockerfile` and a `compose.yaml` that name nothing of Google's; and one Python
-   script that calls `gcloud` for the service account, the disk, the machine, the secrets and the firewall rule.
-   Another host replaces only the script.
+3. **Two layers, kept apart.** A `Dockerfile` and a `compose.yaml` that name nothing of Google's; and two Python
+   scripts that do: one on the laptop that calls `gcloud` for the service account, the disk, the machine, the secret
+   and the firewall rule, and one on the machine that mounts the disk, reads the secret and starts Compose. Another
+   host replaces only the scripts.
 4. **Safe by default**: data on a disk of its own that is not deleted with the machine; secrets read from Secret
    Manager at start; a service account made for the deployment with only the roles it needs; no store port published;
    the app on loopback, reached through the identity-aware tunnel; a public address only as a deliberate extra step.

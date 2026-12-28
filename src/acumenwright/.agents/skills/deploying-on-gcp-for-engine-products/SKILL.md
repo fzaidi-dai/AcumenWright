@@ -16,11 +16,11 @@ follow Google's documentation and the `gcloud` tool's own help, and are yet to b
 
 ## 0. Pick the shape
 
-| Shape | What runs on the machine | GPU | How it stops |
-|---|---|---|---|
-| **web app with its stores** | Compose: the app (backend and built front end) and each store as its own service | none | it stays up; you stop the machine when nobody needs it |
-| **job** | the same image, run once with `docker compose run`, writing its progress and its result | your choice | it exits; the machine can then stop itself |
-| **model server** | vLLM in a container | L4 for a 4-8B model, A100 for a 27B | it stops its own machine after a set idle time |
+| Shape | What runs on the machine | GPU | How it stops | Its recipe |
+|---|---|---|---|---|
+| **web app with its stores** | Compose: the app (backend and built front end) and each store as its own service | none | it stays up; you stop the machine when nobody needs it | [resources/web-app.md](resources/web-app.md), templates [Dockerfile](templates/Dockerfile), [compose.yaml](templates/compose.yaml), [serve.py](templates/serve.py), [machine.py](templates/machine.py), [provision.py](templates/provision.py) |
+| **job** | the same image, run once with `docker compose run`, writing its progress and its result | your choice | it exits; the machine can then stop itself | to come |
+| **model server** | vLLM in a container | L4 for a 4-8B model, A100 for a 27B | it stops its own machine after a set idle time | to come |
 
 A web app and a job register nothing in the engine: they are your product's infrastructure. A model server is used
 through a **model profile**, like any model.
@@ -30,9 +30,11 @@ Section 8 is about that.
 
 ## 1. Two layers, kept apart
 
-- **The host-neutral layer**: a `Dockerfile` and a `compose.yaml`. Nothing in them names Google.
-- **The Google layer**: one Python script that calls `gcloud` with argument lists, and creates the service account,
-  the disk, the machine, the secrets and the firewall rule.
+- **The host-neutral layer**: a `Dockerfile`, a `compose.yaml` and the small file the container runs. Nothing in
+  them names Google.
+- **The Google layer**: two Python scripts. One runs on your laptop and calls `gcloud` with argument lists, to create
+  the service account, the disk, the machine, the secret and the firewall rule. The other runs on the machine at
+  every start: it mounts the disk, reads the secret and starts Compose.
 
 A product on another cloud, or on a customer's server, replaces only the second layer. Keep it that way: no
 `gcloud`, bucket address or project id inside an image or the Compose file. Pass what the app needs as settings.
@@ -129,7 +131,8 @@ So a script that shells out to `gcloud` and a Python call beside it can act as t
 A deploy file is read by nobody until it breaks. Guard each decision whose wrong answer only a deployment shows: the
 data disk attached with `auto-delete=no`, no store with a `ports:` entry, the app bound to loopback, a health check
 and a stop grace period on each store, every image pinned to a version, no secret literal, no project id, no Editor
-or Owner role, no rule for `0.0.0.0/0`. **Parse the Compose file as YAML and the script as an AST; never search the
+or Owner role, no rule for `0.0.0.0/0`. [templates/gcp_guards.py](templates/gcp_guards.py) checks each of
+these; copy it beside your tests. **Parse the Compose file as YAML and the script as an AST; never search the
 text. Break each guard and watch it fail** before trusting it.
 
 ## 10. Verify the deployment, not the test suite
