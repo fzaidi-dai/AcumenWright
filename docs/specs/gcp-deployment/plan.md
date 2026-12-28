@@ -1,6 +1,6 @@
 # Deploying on Google Cloud: plan and ledger (GD)
 
-Status: proposed 2026-12-28, not yet agreed. Scope: what a product on the engine needs to run on Google Cloud, and, with
+Status: plan agreed 2026-12-28; GD-1 done. Scope: what a product on the engine needs to run on Google Cloud, and, with
 the same files, on any other cloud's virtual machine or a customer's own server. It sits beside the Modal recipe
 (`docs/specs/modal-deployment/plan.md`, ADR-0149) and covers the same three shapes:
 
@@ -60,7 +60,7 @@ written parts can finish after.
 
 | Id | Task | Acceptance (verify) | Status |
 |---|---|---|---|
-| GD-1 | The skill's base `SKILL.md` (pick the shape; the two layers; which project and account a command reaches; the disk; secrets; the service account; the network; start and stop; cost; guards), the ADR, the skill registered as shipped and linked, named in `CLAUDE.md` | shipped-skills and doc-reference tests pass; `uv build` carries the skill | todo |
+| GD-1 | The skill's base `SKILL.md` (pick the shape; the two layers; which project and account a command reaches; the disk; secrets; the service account; the network; start and stop; cost; guards), the ADR, the skill registered as shipped and linked, named in `CLAUDE.md` | shipped-skills and doc-reference tests pass; `uv build` carries the skill | done (2026-12-28: the skill, sections 0-10 and a checklist; `gcloud` flags confirmed from the tool's help; ADR-0173; rules not yet confirmed by a deployment are marked as such in the skill) |
 | GD-2 | Web app and stores: `resources/web-app.md`; templates `Dockerfile`, `compose.yaml`, `provision.py`; guards and their tests | guards pass on the templates; each fails when its rule is planted broken | todo |
 | GD-3 | Live: deploy the minimal product; walk it (root, each store, a write, a read back); stop and start the machine and show a clean shutdown and the data kept; redeploy; delete the test resources | the walk passes; times recorded; nothing named `aw-gd-*` left | todo |
 | GD-4 | Job: `resources/job.md` and a template (X/N progress to a log on the disk, result to the bucket, resume per item); guards; live run on the GD-3 machine before it is deleted | guards bite; the result is in the bucket; a rerun does only what is left | todo |

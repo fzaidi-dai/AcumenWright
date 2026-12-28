@@ -31,6 +31,7 @@ SHIPPED = (
     "laya",
     "qwen-vllm-modal",
     "deploying-on-modal-for-engine-products",
+    "deploying-on-gcp-for-engine-products",
     "deriving-an-ontology",
     "building-an-mcp-app",
 )
