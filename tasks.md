@@ -5,8 +5,8 @@ Where the work is now, what comes next, and what waits. Each workstream keeps it
 
 ## Now (2026-12-28)
 
-- **Last approved:** KW-4, the words renamed (2026-12-28).
-- **Next: KW-5, the migration guide and a message for each product.** On the branch `acumenwright`, in a worktree of its own
+- **Last approved:** KW-5, the migration guide and the products' messages (2026-12-28).
+- **Next: KW-6, the switch-over**, which starts with the user renaming the repository on GitHub. Until then the work is on the branch `acumenwright`, in a worktree of its own
   (`/Users/farhan/work/RAG_Wright-acumenwright`), because TexWright runs from the files in the main checkout.
 - Nothing has been renamed on `main`: the code, the package and the repository all still say RAG_Wright.
 - **Also done on that branch (2026-12-28):** the Google Cloud deployment recipe, GD-1 to GD-6
@@ -25,7 +25,7 @@ Plan, with decisions D1 to D9 approved: `docs/specs/acumenwright-rename/plan.md`
 | KW-2 | Rename the code, the old import name kept (on a branch) | done 2026-12-27 |
 | KW-3 | Rename the packages; a last small `rag-wright` that installs the new one (same branch) | done 2026-12-28 |
 | KW-4 | Rename the words: README, docs, skills, `SPEC.md`, `CLAUDE.md` (same branch) | done 2026-12-28 |
-| KW-5 | The migration guide, and a message for each product | todo |
+| KW-5 | The migration guide, and a message for each product | done 2026-12-28 |
 | KW-6 | Switch over: GitHub, PyPI, the products' two-line edit, release 0.28.0 | todo |
 | KW-7 | Article A1 rewritten under the new name | todo |
 

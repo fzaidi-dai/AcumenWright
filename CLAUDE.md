@@ -58,7 +58,7 @@ The failure mode to avoid, which has happened before: a command fails with "modu
 > **CURRENT STATE (2026-12-28).** The active work is **renaming the engine AcumenWright**
 > (`docs/specs/acumenwright-rename/plan.md`, approved, with `rehearsal.md` beside it). KW-0 (the name, and the master
 > positioning document `docs/specs/content-roadmap/positioning.md`) is done. KW-1 (`rag-wright` 0.27.0) is released. KW-2 (the code) and KW-3 (the packages) are done, and so is the Google Cloud deployment recipe
-> (`docs/specs/gcp-deployment/plan.md`, GD-1 to GD-6). KW-4 (the words) is done. **Next: KW-5, the migration guide.** All of it is on the
+> (`docs/specs/gcp-deployment/plan.md`, GD-1 to GD-6). KW-4 (the words) and KW-5 (the migration guide `docs/specs/public-surface/migration-0.28.0.md` and a message for each product) are done. **Next: KW-6, the switch-over.** All of it is on the
 > branch `acumenwright` in the worktree `/Users/farhan/work/RAG_Wright-acumenwright`; never switch the main checkout to it,
 > because TexWright runs from it. On `main` nothing has been renamed yet.
 >

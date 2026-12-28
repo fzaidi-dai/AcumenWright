@@ -106,8 +106,9 @@ KW-2, KW-3 and KW-4 are built on a branch. TexWright runs from the files in this
    acumenwright = { path = "../RAG_Wright", editable = true } # was rag-wright; the folder is the same
    ```
 
-   Imports can change later, at the product's own pace. The products' links to the engine's skills keep working too,
-   except the one skill that is renamed. TexWright and RuleWright also ask for the version of `rag-wright` by name
+   Imports can change later, at the product's own pace. **Corrected in KW-5:** every link from a product to the
+   engine's skills breaks, because the links point into `src/rag_wright`; TexWright's deploy script copies that folder
+   too. The messages in this folder list each product's steps. TexWright and RuleWright also ask for the version of `rag-wright` by name
    (`tests/test_phase0_guards.py`, `scripts/engine_state.py`), which has to become `acumenwright`.
 5. You approve the push, then merge the release request. `acumenwright` is published first, then `rag-wright` 0.28.0,
    which needs it.
