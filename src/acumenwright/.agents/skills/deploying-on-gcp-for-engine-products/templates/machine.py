@@ -9,6 +9,7 @@ functions marked GOOGLE (where the settings come from, which disk, where the sec
     machine.py            at start: mount the data disk, install Docker, read the settings, start what is deployed
     machine.py deploy F   unpack the source archive F, build the image, start everything and wait until it answers
     machine.py stop       stop Compose, each store with its own grace period, before the machine goes down
+    machine.py idle-check turn the machine off if nothing was asked of it for the deployment's idle limit
     machine.py job R      start run R of the job, detached from this session (add --then-stop to power off after it)
 """
 from __future__ import annotations
@@ -21,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import urllib.error
 import urllib.request
 
@@ -114,12 +116,15 @@ def write_env_file(app: str) -> str:
     return path
 
 
+def compose_files(app: str) -> list[str]:
+    """The files `provision.py` named, in order: a later one adds to an earlier one (the accelerator, for one)."""
+    names = (attribute("compose-files") or "deploy/compose.yaml").split(":")
+    return [part for name in names for part in ("-f", f"/opt/{app}/src/{name}")]
+
+
 def compose(app: str, env_file: str, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     env = {**os.environ, "APP_NAME": app, "DATA_DIR": MOUNT, "ENV_FILE": env_file}
-    files = ["-f", f"/opt/{app}/src/deploy/compose.yaml"]
-    if attribute("gpu"):                         # the same file runs without one; the accelerator is added on top
-        files += ["-f", f"/opt/{app}/src/deploy/compose.gpu.yaml"]
-    return run("docker", "compose", "--env-file", env_file, *files, *args, env=env, check=check)
+    return run("docker", "compose", "--env-file", env_file, *compose_files(app), *args, env=env, check=check)
 
 
 def boot(app: str) -> None:
@@ -127,7 +132,8 @@ def boot(app: str) -> None:
     install_docker()
     install_gpu()
     env_file = write_env_file(app)
-    if os.path.exists(f"/opt/{app}/src/deploy/compose.yaml"):
+    if os.path.exists(f"/opt/{app}/src"):
+        watch_idle(app)
         compose(app, env_file, "up", "-d", "--wait")
 
 
@@ -142,6 +148,7 @@ def deploy(app: str, archive: str) -> None:
     install_docker()
     install_gpu()
     env_file = write_env_file(app)
+    watch_idle(app)
     compose(app, env_file, "build")
     compose(app, env_file, "up", "-d", "--wait")     # returns when every health check passes, or fails
     run("docker", "image", "prune", "-f")            # the image this deploy replaced; each one left fills the disk
@@ -150,6 +157,44 @@ def deploy(app: str, archive: str) -> None:
 def stop(app: str) -> None:
     """Each service gets its own stop_grace_period to close its files; the machine's own shutdown allows less."""
     compose(app, f"/run/{app}/env", "stop")
+
+
+def watch_idle(app: str) -> None:
+    """Every minute from now until the machine stops: `idle_check`. Only for a deployment that set an idle limit."""
+    if attribute("idle-stop-minutes"):
+        run("systemd-run", f"--unit={app}-idle", "--collect", "--on-active=60", "--on-unit-active=60",
+            sys.executable, f"/opt/{app}/machine.py", "idle-check", check=False)     # already watching: refused
+
+
+def activity(app: str) -> str:
+    """What has been asked of the server so far, as text that changes whenever anything is asked or is running."""
+    try:
+        with urllib.request.urlopen(attribute("idle-metrics-url"), timeout=10) as response:
+            lines = [line for line in response.read().decode().splitlines() if not line.startswith("#")]
+    except OSError:
+        up = subprocess.run(["docker", "compose", *compose_files(app), "ps", "-q", "--status", "running"],
+                            capture_output=True, text=True, env={**os.environ, "APP_NAME": app}).stdout.strip()
+        return f"starting {time.time()}" if up else "down"      # still loading is work; a server that ended is not
+    if any(float(line.split()[-1]) > 0 for line in lines if "requests_running" in line or "requests_waiting" in line):
+        return f"busy {time.time()}"
+    return " ".join(line for line in lines if "request_success_total" in line)
+
+
+def idle_check(app: str) -> None:
+    """Turn the machine off once nothing has been asked of it for the limit. A GPU left on is the main waste here."""
+    limit = float(attribute("idle-stop-minutes") or 0) * 60
+    state, now, seen = f"/run/{app}/idle", time.time(), activity(app)
+    previous = json.load(open(state, encoding="utf-8")) if os.path.exists(state) else {}
+    if seen != previous.get("seen"):
+        os.makedirs(f"/run/{app}", mode=0o700, exist_ok=True)
+        with open(state, "w", encoding="utf-8") as out:
+            json.dump({"seen": seen, "since": now}, out)
+        return
+    idle = now - previous["since"]
+    print(f"[machine] idle for {idle:.0f} s of {limit:.0f}", flush=True)
+    if limit and idle >= limit:
+        stop(app)
+        run("systemctl", "poweroff")
 
 
 def job(app: str, run_id: str, *flags: str) -> None:
@@ -199,6 +244,8 @@ if __name__ == "__main__":
         deploy(name, sys.argv[2])
     elif action == "stop":
         stop(name)
+    elif action == "idle-check":
+        idle_check(name)
     elif action == "job":
         job(name, *sys.argv[2:])
     elif action == "job-run":

@@ -40,6 +40,10 @@ BOOT_DISK_GB = os.environ.get("BOOT_DISK_GB", "200")
 BOOT_DISK_TYPE = os.environ.get("BOOT_DISK_TYPE", "pd-ssd")
 BUCKET = os.environ.get("BUCKET", "")            # optional: a bucket for this deployment (a job's results)
 PORT = os.environ.get("APP_PORT", "8000")
+# The Compose files the machine runs, in order, as paths in your repository.
+COMPOSE_FILES = os.environ.get("COMPOSE_FILES", "deploy/compose.yaml" + (":deploy/compose.gpu.yaml" if GPU else ""))
+IDLE_STOP_MINUTES = os.environ.get("IDLE_STOP_MINUTES", "")    # optional: the machine turns itself off after this long
+IDLE_METRICS_URL = os.environ.get("IDLE_METRICS_URL", f"http://127.0.0.1:{PORT}/metrics")   # with nothing asked of it
 
 MACHINE, DISK, SECRET, RULE = f"{APP}-vm", f"{APP}-data", f"{APP}-env", f"{APP}-tunnel-ssh"
 ACCOUNT = f"{APP}-run"
@@ -49,7 +53,8 @@ TUNNEL_RANGE = "35.235.240.0/20"                 # the range Google's identity-a
 ROOT = Path(__file__).resolve().parents[1]
 MACHINE_SCRIPT = str(Path(__file__).with_name("machine.py"))
 # What the machine is told about itself. Names only: a secret's value never goes here.
-METADATA = (f"--metadata=app-name={APP},secret-name={SECRET},bucket={BUCKET},gpu={GPU}",
+METADATA = (f"--metadata=app-name={APP},secret-name={SECRET},bucket={BUCKET},gpu={GPU},compose-files={COMPOSE_FILES},"
+            f"idle-stop-minutes={IDLE_STOP_MINUTES},idle-metrics-url={IDLE_METRICS_URL}",
             f"--metadata-from-file=startup-script={MACHINE_SCRIPT}")
 # A machine with an accelerator cannot be moved while it runs, so maintenance has to stop and restart it.
 GPU_FLAGS = (f"--accelerator=type={GPU},count=1", "--maintenance-policy=TERMINATE") if GPU else ()

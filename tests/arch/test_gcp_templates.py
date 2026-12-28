@@ -31,6 +31,7 @@ CHECKS = {
     "provision.py": guards.provision_violations,
     "machine.py": guards.machine_violations,
     "job.py": guards.job_violations,
+    "model-server.compose.yaml": guards.model_server_violations,
 }
 
 
@@ -44,6 +45,24 @@ def test_each_template_keeps_every_rule(name):
 
 
 PLANTS = [
+    ("a model server anyone can call", "model-server.compose.yaml", "${VLLM_API_KEY:?}", "${VLLM_API_KEY:-}",
+     "VLLM_API_KEY must be a required variable"),
+    ("the model server's key on its command line", "model-server.compose.yaml", "      - --trust-remote-code\n",
+     "      - --trust-remote-code\n      - --api-key=${VLLM_API_KEY}\n", "key on the command line"),
+    ("the model server on every interface", "model-server.compose.yaml", '"127.0.0.1:${APP_PORT:-8000}:8000"',
+     '"${APP_PORT:-8000}:8000"', "not bound to 127.0.0.1"),
+    ("a model server image that moves", "model-server.compose.yaml", "vllm/vllm-openai:v0.34.0", "vllm/vllm-openai:latest",
+     "not pinned"),
+    ("weights on the boot disk", "model-server.compose.yaml", "${DATA_DIR:?}/models:/models", "/var/models:/models",
+     "weights must be a folder under"),
+    ("a model server with no GPU", "model-server.compose.yaml", "capabilities: [gpu]", "capabilities: [compute]",
+     "no GPU reserved"),
+    ("a model server restarted for ever", "model-server.compose.yaml", "restart: on-failure:3", "restart: unless-stopped",
+     "restart must be on-failure"),
+    ("a model server nobody waits for", "model-server.compose.yaml", '      test: ["CMD", "python3", "-c", ',
+     '      note: ["CMD", "python3", "-c", ', "no health check"),
+    ("an idle stop that cuts the server off", "machine.py", "    if limit and idle >= limit:\n        stop(app)\n",
+     "    if limit and idle >= limit:\n", "idle_check(): stop Compose"),
     ("a store publishes a port", "compose.yaml", "    image: postgres:17.6\n",
      "    image: postgres:17.6\n    ports: [\"5432:5432\"]\n", "a store publishes no port"),
     ("the app on every interface", "compose.yaml", '"127.0.0.1:${APP_PORT:-8000}:8000"', '"${APP_PORT:-8000}:8000"',

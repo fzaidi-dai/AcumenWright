@@ -7,6 +7,7 @@ Copy this beside your tests and assert each function returns `[]` on your copies
     provision_violations(Path("deploy/provision.py").read_text())
     machine_violations(Path("deploy/machine.py").read_text())
     job_violations(Path("deploy/job.py").read_text())
+    model_server_violations(Path("deploy/model-server.compose.yaml").read_text())
 
 The Compose file is read as YAML, the scripts as an AST, the Dockerfile as its instructions. Nothing searches text, so
 a rule kept only in a comment or a docstring does not pass. Break each rule once and watch its guard fail.
@@ -257,6 +258,11 @@ def machine_violations(source: str) -> list[str]:
     launch = functions.get("job")
     if launch is not None and "systemd-run" not in _strings(launch):
         found.append("job(): start the run detached (systemd-run), or it dies with the session that started it")
+    idle = functions.get("idle_check")
+    if idle is not None:
+        calls = [ast.unparse(n.func) for n in ast.walk(idle) if isinstance(n, ast.Call)]
+        if "stop" not in calls or not any("poweroff" in s for s in _strings(idle)):
+            found.append("idle_check(): stop Compose, then power the machine off")
     stop = functions.get("stop")
     if stop is None or not any("stop" in s for s in _strings(stop)):
         found.append("no stop() that stops Compose before the machine goes down")
@@ -288,4 +294,33 @@ def job_violations(source: str) -> list[str]:
                        for k in n.keywords)]
     if not flushed or not any("/{}" in s or "{}/{}" in s for s in _strings(functions.get("run", tree))):
         found.append("run() must print X/N progress, flushed, as each item finishes")
+    return found
+
+
+# --- the model server's Compose file ---------------------------------------------------------------------------------
+def model_server_violations(text: str, *, service: str = "vllm") -> list[str]:
+    """The rules for `model-server.compose.yaml`."""
+    server = ((yaml.safe_load(text) or {}).get("services") or {}).get(service)
+    if server is None:
+        return [f"no service named {service}"]
+    found: list[str] = []
+    if not _pinned(str(server.get("image", ""))):
+        found.append(f"image {server.get('image')} is not pinned to a version")
+    key = _environment(server).get("VLLM_API_KEY", "")
+    if not re.fullmatch(r"\$\{[A-Za-z_][A-Za-z0-9_]*:\?[^}]*\}", key):
+        found.append("VLLM_API_KEY must be a required variable from the env file: without a key the server answers anyone")
+    if any("api-key" in str(part) for part in server.get("command") or []):
+        found.append("the key on the command line shows in the process list; vLLM reads VLLM_API_KEY itself")
+    if not all(str(port).startswith("127.0.0.1:") for port in server.get("ports") or []):
+        found.append("the server's port is not bound to 127.0.0.1; reach it through the tunnel")
+    mounts = [str(v if isinstance(v, str) else v.get("source", "")) for v in server.get("volumes") or []]
+    if not mounts or not all(m.startswith("${DATA_DIR") for m in mounts):
+        found.append("the weights must be a folder under ${DATA_DIR}, the data disk, or every new machine downloads them")
+    devices = ((server.get("deploy") or {}).get("resources") or {}).get("reservations", {}).get("devices") or []
+    if not any("gpu" in (device.get("capabilities") or []) for device in devices):
+        found.append("no GPU reserved for the server")
+    if not (server.get("healthcheck") or {}).get("test"):
+        found.append("no health check, so a deploy cannot wait for the model to load")
+    if not str(server.get("restart", "")).startswith("on-failure"):
+        found.append("restart must be on-failure:N: a server restarted for ever keeps the idle stop from turning the machine off")
     return found

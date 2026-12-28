@@ -1,0 +1,47 @@
+# An open model behind vLLM's OpenAI-compatible server, on a machine with a GPU.
+#
+# Template from the `deploying-on-gcp-for-engine-products` skill (`resources/model-server.md` explains every choice).
+# Copy it to `deploy/model-server.compose.yaml`. It is a deployment of its own (its own APP_NAME, machine and data
+# disk), started by the same `provision.py` and `machine.py` with COMPOSE_FILES=deploy/model-server.compose.yaml.
+# Every value comes from the deployment's settings file, which the machine reads from the secret store.
+name: ${APP_NAME:-yourmodel}
+
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.34.0   # pinned: `latest` moves under you. Check a new tag has your model's parsers.
+    restart: on-failure:3             # a server that cannot start ends, so the idle stop can turn the machine off
+    ipc: host                         # PyTorch shares tensors between its processes through shared memory
+    environment:
+      HF_HOME: /models
+      HF_HUB_DISABLE_XET: "1"
+      VLLM_API_KEY: ${VLLM_API_KEY:?}   # vLLM reads the key from here, so it is on no command line
+    command:
+      - ${MODEL:?}
+      - --served-model-name=${SERVED_NAME:?}
+      - --max-model-len=${MAX_LEN:-16384}
+      - --gpu-memory-utilization=${GPU_UTIL:-0.95}
+      - --max-num-seqs=${MAX_NUM_SEQS:-8}
+      - --kv-cache-dtype=${KV_CACHE_DTYPE:-auto}
+      - --tensor-parallel-size=${TP:-1}
+      - --tool-call-parser=${TOOL_PARSER:?}
+      - --reasoning-parser=${REASONING_PARSER:?}
+      - --enable-auto-tool-choice
+      - --trust-remote-code
+    volumes:
+      - ${DATA_DIR:?}/models:/models   # the weights, on the data disk: a new machine downloads nothing
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"   # the machine itself only; reach it through the tunnel
+    healthcheck:   # an answer, not an open port. The first start downloads the weights, so it is given time.
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      retries: 4
+      start_period: 45m
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

@@ -20,7 +20,7 @@ marked **(any host)** are about containers and are told in full in
 |---|---|---|---|---|
 | **web app with its stores** | Compose: the app (backend and built front end) and each store as its own service | none | it stays up; you stop the machine when nobody needs it | [resources/web-app.md](resources/web-app.md), templates [Dockerfile](templates/Dockerfile), [compose.yaml](templates/compose.yaml), [serve.py](templates/serve.py), [machine.py](templates/machine.py), [provision.py](templates/provision.py) |
 | **job** | the same image, run once with `docker compose run`, writing its progress and its result | your choice | it exits; the machine can then stop itself | [resources/job.md](resources/job.md), template [job.py](templates/job.py) |
-| **model server** | vLLM in a container | L4 for a 4-8B model, A100 for a 27B | it stops its own machine after a set idle time | to come |
+| **model server** | vLLM in a container | L4 for a 4-8B model, A100 for a 27B | it stops its own machine after a set idle time | [resources/model-server.md](resources/model-server.md), [`templates/model-server.compose.yaml`](templates/model-server.compose.yaml) |
 
 A web app and a job register nothing in the engine: they are your product's infrastructure. A model server is used
 through a **model profile**, like any model.
