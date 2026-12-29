@@ -4,6 +4,19 @@ All notable changes to RAG_Wright are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0](https://github.com/fzaidi-dai/AcumenWright/compare/0.27.0...0.28.0) (2026-12-29)
+
+
+### Features
+
+* **GD-2:** the web app and stores recipe for Google Cloud, with templates and guards ([0698c48](https://github.com/fzaidi-dai/AcumenWright/commit/0698c48fa88ae9a4c1a7fb53c866178203e5dc75))
+* **GD-3:** the Google Cloud web app recipe deployed and walked, with what it measured ([b96873a](https://github.com/fzaidi-dai/AcumenWright/commit/b96873ad2149056bb8270e3583247eacc3754c33))
+* **GD-4:** a job recipe and template for Google Cloud, with a GPU option and disk sizes that hold a deploy ([49da361](https://github.com/fzaidi-dai/AcumenWright/commit/49da3617d04669615dbdfb3a65c2fe8c7f3d82ed))
+* **GD-5:** a model-server recipe and template for Google Cloud, with an idle stop ([71bb19f](https://github.com/fzaidi-dai/AcumenWright/commit/71bb19f9868e109ff105d733642c608f540a4a94))
+* **KW-2:** the engine is imported as acumenwright, and rag_wright keeps working ([735291d](https://github.com/fzaidi-dai/AcumenWright/commit/735291d7cb32dd7b472a77e4c584f2dd52873574))
+* **KW-3:** the package is acumenwright, and a last rag-wright installs it ([d55cceb](https://github.com/fzaidi-dai/AcumenWright/commit/d55cceb317a31b37e9e4eab19e7cbca89d273043))
+* the engine is AcumenWright (KW-2 to KW-5), with the Google Cloud deployment recipe (GD-1 to GD-6) ([ae90883](https://github.com/fzaidi-dai/AcumenWright/commit/ae908832b1be450ce2013664d2b60becb65abc7b))
+
 ## [0.27.0](https://github.com/fzaidi-dai/RAG_Wright/compare/0.26.0...0.27.0) (2026-12-27)
 
 
