@@ -55,13 +55,12 @@ The failure mode to avoid, which has happened before: a command fails with "modu
 
 ## Start of every session
 
-> **CURRENT STATE (2026-12-28).** The active work is **renaming the engine AcumenWright**
+> **CURRENT STATE (2026-12-29).** The active work is **renaming the engine AcumenWright**
 > (`docs/specs/acumenwright-rename/plan.md`, approved, with `rehearsal.md` beside it). KW-0 (the name, and the master
 > positioning document `docs/specs/content-roadmap/positioning.md`) is done. KW-1 (`rag-wright` 0.27.0) is released. KW-2 (the code) and KW-3 (the packages) are done, and so is the Google Cloud deployment recipe
-> (`docs/specs/gcp-deployment/plan.md`, GD-1 to GD-6). KW-4 (the words) and KW-5 (the migration guide `docs/specs/public-surface/migration-0.28.0.md` and a message for each product) are done. **In progress: KW-6, the switch-over**: the repository is renamed on GitHub and
-> the branch `acumenwright` is merged into `main`, not pushed. Next is its step 5, the push and release 0.28.0, when we ask.
+> (`docs/specs/gcp-deployment/plan.md`, GD-1 to GD-6). KW-4 (the words) and KW-5 (the migration guide `docs/specs/public-surface/migration-0.28.0.md` and a message for each product) are done. KW-6 (the switch-over) is done: the repository is `AcumenWright`, the rename is on `main`, and 0.28.0 is released. **Next: KW-7, article A1.**
 >
-> The last release is 0.27.0 (2026-12-27). Push and release only when we ask (`docs/releasing.md`); we merge the release request.
+> The last release is 0.28.0 (2026-12-29), the first as `acumenwright`. Push and release only when we ask (`docs/releasing.md`); we merge the release request.
 >
 > After the rename come the articles and videos (`docs/specs/content-roadmap/topics.md`), starting with A1 (KW-7).
 >

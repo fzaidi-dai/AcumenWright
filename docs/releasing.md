@@ -52,6 +52,10 @@ conventional is ignored for versioning, so it will not trigger or appear in a re
 3. The PyPI trusted publisher is the same for both projects, `acumenwright` and `rag-wright` (owner `fzaidi-dai`, repo
    `AcumenWright`, workflow `publish.yml`, environment `pypi`). If the environment requires reviewers, each of the two
    publishing jobs asks for approval.
+   A new project must not get a pending publisher with the same four values as a publisher another project already
+   has: PyPI then gives the job a token for the existing project, and the first upload is refused with "OIDC scoped token
+   is not valid for project". That happened at 0.28.0. Remove the publisher from the existing project, publish the new
+   one, then add it back.
 
 ## Cutting a release
 
