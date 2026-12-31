@@ -27,6 +27,7 @@ Plan, with decisions D1 to D9 approved: `docs/specs/acumenwright-rename/plan.md`
 | KW-5 | The migration guide, and a message for each product | done 2026-12-28 |
 | KW-6 | Switch over: GitHub, PyPI, the products' two-line edit, release 0.28.0 | done 2026-12-29 |
 | KW-7 | Article A1 rewritten under the new name | todo |
+| PS-128 | A repeat served from the record quotes the reference of a held result, not the result: the reminder showed the start of the rows, and all of them to a re-dispatched worker (found in PS-127) | done 2026-12-31 |
 | PS-127 | A product names the tools whose results are always held (`always_held`), and a reference names any key (`["Parent.number"]`) and indexes a held list (TexWright, 2026-12-31; ADR-0175) | done 2026-12-31 |
 | PS-126 | A tool's own payload for its view reaches the view from a served tool and from a view's call too, not only in a run (TexWright, 2026-12-31; ADR-0174) | done 2026-12-31 |
 

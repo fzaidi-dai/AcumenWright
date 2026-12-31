@@ -346,6 +346,39 @@ def test_A_REPEAT_THROUGH_A_DIFFERENT_REFERENCE_TO_THE_SAME_VALUES_IS_SERVED_FRO
     assert "already made this exact call" in _result(_after(shown, "w3"), "w3")
 
 
+def test_A_REPEAT_OF_A_HELD_RESULT_IS_SERVED_ITS_REFERENCE_NOT_ITS_ROWS() -> None:
+    """**A held result stays held when it is asked for again** (PS-128): the reminder quoted the start of the rows."""
+    again = _call("find_lots", {"enquiry": "ENQ-58"}, "w1b")
+    _, shown, _ = _run(*FOUND[:3], again, FOUND[3], *_priced_with(PRICE), repeatable=frozenset({"find_lots"}))
+
+    served = _result(_after(shown, "w1b"), "w1b")
+    assert "already made this exact call" in served and FOUND_REF in served, served
+    assert IDS[0] not in served, "the rows reached the model through the reminder"
+
+
+def test_A_RE_DISPATCHED_WORKER_IS_SERVED_THE_REFERENCE_OF_A_RESULT_IT_NEVER_SAW() -> None:
+    """**The whole result went to a re-dispatched worker**, because it never saw the first (PS-90): held, it is the
+    reference the worker is given, and `read_result` shows it any part."""
+    second = (_task("Find the lots for ENQ-58 again.", "lot_finder", "t1b"),
+              _call("find_lots", {"enquiry": "ENQ-58"}, "w1b"),
+              _call("Lots", {"status": "done", "lots": f"{FOUND_REF}.lots"}, "r1b"))
+    _, shown, _ = _run(*FOUND, *second, *_priced_with(PRICE), repeatable=frozenset({"find_lots"}))
+
+    served = _result(_after(shown, "w1b"), "w1b")
+    assert FOUND_REF in served and "held by reference" in served, served
+    assert not any(lot_id in served for lot_id in IDS), "the rows reached the model through the reminder"
+
+
+def test_A_REPEAT_OF_AN_ALWAYS_HELD_RESULT_IS_SERVED_ITS_REFERENCE() -> None:
+    again = _call("cost_lots", {"lot_ids": f"{FOUND_REF}.lots[].lot_id"}, "w3")
+    surface, shown, _ = _run(*FOUND, *_priced_with(PRICE, again), repeatable=frozenset({"cost_lots"}),
+                             always_held=frozenset({"cost_lots"}))
+
+    served = _result(_after(shown, "w3"), "w3")
+    assert surface.priced == [IDS], "the same question ran twice"
+    assert "@h0000000003" in served and "'priced': 30" not in served, served
+
+
 # --- the person sees values ---------------------------------------------------------------------------------------
 
 

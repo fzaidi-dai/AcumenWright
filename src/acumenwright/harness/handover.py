@@ -40,7 +40,7 @@ from pydantic import BaseModel, ValidationError
 
 from acumenwright.harness.definition import HOLD_OVER
 from acumenwright.harness.dispatch import DISPATCH
-from acumenwright.harness.seen import SUMMARY_FIELDS
+from acumenwright.harness.seen import SUMMARY_FIELDS, call_key, served_text
 
 #: The tool that shows a model part of a held result.
 READ = "read_result"
@@ -114,12 +114,19 @@ class Shelf:
     def of(cls, store: Any, config: Any = None) -> Shelf | None:
         return cls(store, _thread(config)) if store is not None else None
 
-    def hold(self, value: Any, holds: str) -> str:
+    def hold(self, value: Any, holds: str, *, of: str = "") -> str:
+        """Hold `value` and return its reference id. `of` is the call it answered (`seen.call_key`), so a repeat of
+        that call can be given the reference."""
         ref = _draw()
         while self._store.get(self.namespace, ref) is not None:
             ref = _draw()
-        self._store.put(self.namespace, ref, {"value": value, "holds": holds}, index=False)
+        self._store.put(self.namespace, ref, {"value": value, "holds": holds, "of": of}, index=False)
         return ref
+
+    def held_for(self, call: str) -> tuple[str, str] | None:
+        """`(reference id, what it holds)` of the result held for `call`, or `None` when none was."""
+        found = self._store.search(self.namespace, filter={"of": call}, limit=1) if call else []
+        return (found[0].key, found[0].value.get("holds", "")) if found else None
 
     def values(self, ids: set[str]) -> dict[str, Any]:
         found = {ref: self._store.get(self.namespace, ref) for ref in ids}
@@ -364,14 +371,14 @@ class PassByReference(AgentMiddleware):
         resolved_request, refusal = self._resolve(request, shelf)
         if refusal is not None:
             return refusal
-        return self._hold(request, handler(resolved_request), shelf)
+        return self._hold(resolved_request, handler(resolved_request), shelf)
 
     async def awrap_tool_call(self, request: Any, handler: Any) -> Any:
         shelf = Shelf.of(request.runtime.store, request.runtime.config)
         resolved_request, refusal = await asyncio.to_thread(self._resolve, request, shelf)
         if refusal is not None:
             return refusal
-        return await asyncio.to_thread(self._hold, request, await handler(resolved_request), shelf)
+        return await asyncio.to_thread(self._hold, resolved_request, await handler(resolved_request), shelf)
 
     def _resolve(self, request: Any, shelf: Shelf | None) -> tuple[Any, ToolMessage | None]:
         """The request with its references made values; or, for one that names nothing, the signpost instead."""
@@ -388,26 +395,30 @@ class PassByReference(AgentMiddleware):
         return request.override(tool_call={**call, "args": values}), None
 
     def _hold(self, request: Any, result: Any, shelf: Shelf | None) -> Any:
+        """`request` is the call as the tool received it, its references made values: what the run record keys by."""
         name = request.tool_call.get("name")
         if shelf is None:
             return result
         if name == DISPATCH:
             return self._held_report(result, shelf) if self._reports else result
         if name in self._product:
-            return self._held_result(result, shelf, whatever_its_size=name in self._always)
+            return self._held_result(result, shelf, of=call_key(name, request.tool_call.get("args") or {}),
+                                     whatever_its_size=name in self._always)
         return result
 
-    def _held_result(self, result: Any, shelf: Shelf, *, whatever_its_size: bool) -> Any:
+    def _held_result(self, result: Any, shelf: Shelf, *, of: str, whatever_its_size: bool) -> Any:
         """A tool's result held, and shown as a reference with its summary: a large one, or any from a tool always
         held."""
-        # A served repeat says it is one, and a failure is the model's to read: holding either would hide it.
-        if (not isinstance(result, ToolMessage) or not isinstance(result.content, str) or result.status == "error"
-                or (len(result.content) <= self._over and not whatever_its_size)
-                or (isinstance(result.artifact, dict) and "served_from_record" in result.artifact)):
+        # A failure is the model's to read: holding it would hide it.
+        if not isinstance(result, ToolMessage) or not isinstance(result.content, str) or result.status == "error":
+            return result
+        if isinstance(result.artifact, dict) and "served_from_record" in result.artifact:
+            return _served_by_reference(result, shelf)
+        if len(result.content) <= self._over and not whatever_its_size:
             return result
         value = _parsed(result.content)
         holds = summary_of(value)
-        ref = shelf.hold(value, holds)
+        ref = shelf.hold(value, holds, of=of)
         return result.model_copy(update={"content": json.dumps({"$ref": f"@{ref}", "holds": holds})})
 
     def _held_report(self, result: Any, shelf: Shelf) -> Any:
@@ -463,6 +474,24 @@ class PassByReference(AgentMiddleware):
                     if isinstance(m, AIMessage) and not m.tool_calls and isinstance(m.content, str) else m
                     for m in response.result],
             structured_response=response.structured_response)
+
+
+def _served_by_reference(repeat: ToolMessage, shelf: Shelf) -> ToolMessage:
+    """A repeat served from the record, quoting the reference of the result it repeats when that result is held.
+
+    **The reminder quoted the result itself** (PS-128): the start of it to the context that had asked before, and the
+    whole of it to a re-dispatched worker, so rows held out of every context came back in through a repeat. The record
+    is inside this tier and keeps what the tool returned; only here is it known that the result is held. A repeat of a
+    result that was not held is left as the record wrote it.
+    """
+    held, told = shelf.held_for(repeat.artifact.get("serves", "")), repeat.artifact.get("told")
+    if held is None or not told:
+        return repeat
+    ref, holds = held
+    said, then = told
+    return repeat.model_copy(update={"content": served_text(
+        said, "its result is held by reference: pass the reference on, or read the part you need with `read_result`",
+        then, json.dumps({"$ref": f"@{ref}", "holds": holds}))})
 
 
 def _told(request: Any) -> Any:

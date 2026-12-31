@@ -86,6 +86,16 @@ TOLD = 2
 SUMMARY_FIELDS = ("result", "detail", "answer", "note")
 
 
+def call_key(tool: str, args: dict[str, Any]) -> str:
+    """One call as the record names it: the tool and the arguments it received, in a fixed order."""
+    return f"{tool}({json.dumps(args, sort_keys=True, default=str)})"
+
+
+def served_text(said: str, what: str, then: str, quote: str) -> str:
+    """What a model reads when a repeat is served from the record: that it asked before, what follows, and the quote."""
+    return f"{said}, and {what}. Asking again the same way will not produce a different answer. {then}\n\n{quote}"
+
+
 @dataclass
 class Call:
     """One tool call this run made, and what it returned."""
@@ -100,7 +110,7 @@ class Call:
 
     @property
     def key(self) -> str:
-        return f"{self.tool}({json.dumps(self.args, sort_keys=True, default=str)})"
+        return call_key(self.tool, self.args)
 
     def quoted(self, limit: int = DIGEST) -> tuple[str, str, bool]:
         """`(what the quote is, the quote, whether it is cut)`. Prefers a result's own headline over its payload.
@@ -458,15 +468,12 @@ class RememberWhatWasCalled(AgentMiddleware):
             what, quote = ("this is what it returned, in full: it went to an earlier step of this run, not to this "
                            "conversation"), str(earlier.result)
         return ToolMessage(
-            content=(
-                f"{said}, and {what}. Asking again the same way will not produce a "
-                f"different answer. {then}\n\n"
-                f"{quote}"
-            ),
+            content=served_text(said, what, then, quote),
             tool_call_id=call.get("id", ""), name=tool,
             # **The marker a product counts by** (PS-74): an emitted call is not a call that ran, and a product
-            # that counted emitted calls read seventeen served repeats as seventeen runs.
-            artifact={"served_from_record": times, "serves": earlier.key},
+            # that counted emitted calls read seventeen served repeats as seventeen runs. `told` is the reminder's
+            # own words, for the tier that holds results to quote a reference in place of the result (PS-128).
+            artifact={"served_from_record": times, "serves": earlier.key, "told": [said, then]},
         )
 
     def _same_question_asked(self, here: RunRecord, tool: str,

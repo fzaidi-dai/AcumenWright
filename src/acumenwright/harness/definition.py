@@ -237,8 +237,9 @@ class AgentDefinition:
     #: worker is a fresh context, so it counts from its own first repeat. When the earlier result is in the
     #: asking context, a served reply quotes it (its `result`/`detail`/`answer`/`note` headline when it is a dict
     #: carrying one) and says which it quotes; a quote over 400 characters says it is cut, with both lengths. When it
-    #: is not (a re-dispatched worker), the reply carries the whole result; the tool still does not run. A run
-    #: resumed on a rebuilt agent keeps its record when both are built with the same `seen=`.
+    #: is not (a re-dispatched worker), the reply carries the whole result; the tool still does not run. When the
+    #: earlier result is held by reference, the reply quotes its reference in place of the result, in both cases. A
+    #: run resumed on a rebuilt agent keeps its record when both are built with the same `seen=`.
     repeatable: frozenset[str]
     #: `{tool: argument}` -- which argument carries a QUESTION, so two phrasings of one ask are one ask.
     question_argument: dict[str, str]
