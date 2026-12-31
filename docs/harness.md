@@ -177,6 +177,25 @@ result, which becomes the view's `structuredContent`; for a `PrefabView` it is t
 told the tool's text as before. A result held by reference reaches the view whole. A failed call, or a repeat served
 from the record, shows no view. A view that fails to draw is logged and the answer stands.
 
+**A tool may give its view a payload apart from what the model reads** (ADR-0174), for a result too large for the
+model to read whole. Build the tool with `response_format="content_and_artifact"` and return two values: what the model
+reads, and `{"structured_content": what the view draws}`.
+
+```python
+from langchain_core.tools import StructuredTool
+
+async def compare_fabrics(season: str):
+    """Compare the season's fabrics."""
+    rows = [{"fabric": "poplin", "gsm": 120}, {"fabric": "twill", "gsm": 210}]
+    return {"result": f"{len(rows)} fabrics", "rows": rows[:1]}, {"structured_content": {"rows": rows}}
+
+tool = StructuredTool.from_function(coroutine=compare_fabrics, response_format="content_and_artifact")
+```
+
+The view is given the second value on every path: the `view` event of a run, the `structuredContent` of the tool
+served by `build_operations_mcp`, and the answer to `call_from_view`. The text answer stays the first value, and only
+the first is held by reference or counted against the model's context.
+
 **The product's chat is the host.** Its back end serves two routes over `AgentDoor`:
 - **`view_resource(tool)`** returns the view's page as an MCP host reads it: `uri`, `mimeType`, `text` and
   `_meta.ui` (the CSP, permissions and border to build the sandboxed frame with).

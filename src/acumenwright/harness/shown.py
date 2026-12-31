@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import logging
 from typing import Any
+from uuid import uuid4
 
 from langchain.agents.middleware.types import AgentMiddleware
 from langchain_core.messages import ToolMessage
@@ -67,10 +68,32 @@ def _output(result: ToolMessage) -> Any:
     from JSON when it is JSON text (a product tool's dict, or an MCP tool's text blocks)."""
     if isinstance(result.artifact, dict) and result.artifact.get("structured_content") is not None:
         return result.artifact["structured_content"]
-    content = result.content
-    if isinstance(content, list):
-        content = "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+    content = _text(result.content)
     return _parsed(content) if isinstance(content, str) else content
+
+
+def _text(content: Any) -> Any:
+    """A message's content with its text blocks joined."""
+    if isinstance(content, list):
+        return "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+    return content
+
+
+async def acalled_for_a_view(tool: Any, arguments: dict[str, Any]) -> tuple[Any, str | None]:
+    """A tool called outside a run (served over MCP, or called by a view): what its view draws, and the text the model
+    reads when the tool gave its view a payload of its own (ADR-0174), else `None`, since one output serves both.
+
+    A tool gives two with `response_format="content_and_artifact"`, returning `(what the model reads,
+    {"structured_content": what the view draws})`. It is called as a run calls it, with a tool call, because a plain
+    call returns the content alone."""
+    if getattr(tool, "response_format", None) != "content_and_artifact":
+        return await tool.ainvoke(arguments), None
+    message = await tool.ainvoke({"name": tool.name, "args": arguments, "id": f"view-{uuid4().hex}",
+                                  "type": "tool_call"})
+    if not isinstance(message, ToolMessage):
+        return message, None
+    own = isinstance(message.artifact, dict) and message.artifact.get("structured_content") is not None
+    return _output(message), _text(message.content) if own else None
 
 
 def shows_its_views(spec: dict[str, Any], definition: Any) -> dict[str, Any]:

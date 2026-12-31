@@ -273,18 +273,22 @@ def _SurfaceTools(surface: Any, only: frozenset[str], scope: Callable[[], RunSco
 
 
 def _served(tool: Any) -> Any:
-    """A LangChain tool as a FastMCP tool: its name, description and argument schema, run through `ainvoke`."""
+    """A LangChain tool as a FastMCP tool: its name, description and argument schema, run through `ainvoke`. A tool
+    that gives its view a payload of its own (ADR-0174) answers with that as `structuredContent` and its own text."""
     from fastmcp.tools import Tool
     from fastmcp.tools.tool import ToolResult
     from pydantic import PrivateAttr
+
+    from acumenwright.api.views import with_its_own_text
+    from acumenwright.harness.shown import acalled_for_a_view
 
     class Served(Tool):
         _tool: Any = PrivateAttr()
 
         async def run(self, arguments: dict[str, Any]) -> ToolResult:
-            output = await self._tool.ainvoke(arguments)
+            output, text = await acalled_for_a_view(self._tool, arguments)
             structured = output if isinstance(output, dict) else {"result": output}
-            return ToolResult(structured_content=structured)
+            return ToolResult(structured_content=structured) if text is None else with_its_own_text(text, structured)
 
     served = Served(name=tool.name, description=tool.description, parameters=tool.tool_call_schema.model_json_schema())
     served._tool = tool

@@ -54,6 +54,10 @@ each view's address (`ui://<server>/<tool>.html`), so it must be letters, digits
 
 - **The tool returns typed data**, the view draws it. Keep the data the view needs in the output (the rows, the
   ids to act on), not only prose.
+- **A result too large for the model** (ADR-0174): give the view its own payload. Build the tool with
+  `response_format="content_and_artifact"` and return `(what the model reads, {"structured_content": what the view
+  draws})`. The view gets the second in a run, from a served tool and from its own call; the text stays the first.
+  See "A viewed tool's result" in `docs/harness.md`.
 - **Always a real text answer.** For a Prefab view give `text(output)`; without it the text is the output as JSON.
   Never register a tool with FastMCP's own `app=True`: its text is `[Rendered Prefab UI]`, and a server with views
   refuses it.

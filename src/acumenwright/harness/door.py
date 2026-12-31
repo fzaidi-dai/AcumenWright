@@ -286,6 +286,7 @@ class AgentDoor:
 
         from acumenwright.api import metered, spend_scope
         from acumenwright.api.views import drawn
+        from acumenwright.harness.shown import acalled_for_a_view
 
         validate_scope(context)
         view = self.definition.views.get(tool)
@@ -302,7 +303,7 @@ class AgentDoor:
                 async with metered(self.usage, scope=context, caller=getattr(context, "caller", None),
                                    capability=f"{self.name}/{tool}", run_id=None, paywall=self.paywall,
                                    pricing=self.tool_pricing.get(tool)):
-                    output = await found.ainvoke(arguments)
+                    output, own_text = await acalled_for_a_view(found, arguments)
         except Exception as error:  # noqa: BLE001 - told to the view only when the product explains it
             told = self.definition.message_for(error)
             if told is None:
@@ -313,6 +314,8 @@ class AgentDoor:
         else:
             structured = output if isinstance(output, dict) else {"result": output}
             text = json.dumps(output, default=str)
+        if own_text is not None:  # the tool gave its view a payload of its own: the text stays what the model reads
+            text = own_text
         return {"content": [{"type": "text", "text": text}], "structuredContent": structured, "isError": False}
 
     # --- the work, with and without a caller waiting on it ---------------------------------------------

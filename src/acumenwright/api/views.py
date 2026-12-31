@@ -15,6 +15,7 @@ tool, with the same scope, metering and paywall.
 """
 from __future__ import annotations
 
+import functools
 import json
 import re
 from collections.abc import Callable, Mapping
@@ -180,7 +181,25 @@ def _rendered(view: PrefabView, result: Any) -> Any:
     from fastmcp.tools.tool import ToolResult
 
     structured, text = drawn(view, result.structured_content)
+    if isinstance(result, _own_text_result()):
+        return ToolResult(content=result.content, structured_content=structured, meta=result.meta)
     return ToolResult(content=text, structured_content=structured, meta=result.meta)
+
+
+@functools.cache
+def _own_text_result() -> type:
+    from fastmcp.tools.tool import ToolResult
+
+    class WithItsOwnText(ToolResult):
+        """A result whose text is the tool's own: a view draws its `structured_content` and leaves the text."""
+
+    return WithItsOwnText
+
+
+def with_its_own_text(text: str, structured: dict[str, Any]) -> Any:
+    """A tool's result when it gives its view a payload apart from what the model reads (ADR-0174): `structured` is
+    for the view, and `text` stays the answer, also when a Prefab view with a `text` of its own draws it."""
+    return _own_text_result()(content=text, structured_content=structured)
 
 
 def drawn(view: HtmlView | PrefabView, output: Any) -> tuple[Any, str]:

@@ -211,4 +211,5 @@ Generated from each ADR's status line; do not edit by hand.
 | [0171](0171-a-re-ingest-removes-what-a-document-no-longer-gives.md) | A re-ingest removes what a document no longer gives | accepted | 2026-12-26 |
 | [0172](0172-the-old-engine-name-keeps-working.md) | The engine's old name keeps working where something depends on it | accepted | 2026-12-27 |
 | [0173](0173-deploying-on-google-cloud-is-a-second-skill-on-compose.md) | Deploying on Google Cloud is a second shipped skill, on a virtual machine running Docker Compose | accepted | 2026-12-28 |
+| [0174](0174-a-tool-may-give-its-view-its-own-payload.md) | A tool may give its view a payload apart from what the model reads | accepted | 2026-12-31 |
 <!-- adr-index:end -->
