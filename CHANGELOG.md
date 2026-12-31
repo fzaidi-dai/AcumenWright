@@ -4,6 +4,24 @@ All notable changes to RAG_Wright are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project aims to follow
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.29.0](https://github.com/fzaidi-dai/AcumenWright/compare/0.28.0...0.29.0) (2026-12-31)
+
+
+### Features
+
+* **PS-127:** a product names the tools always held, and a reference names any key ([1e8258c](https://github.com/fzaidi-dai/AcumenWright/commit/1e8258c8f2dff900faa71a03472e9947ea19e497))
+
+
+### Bug Fixes
+
+* **PS-126:** a tool's own payload for its view reaches it from a served tool and a view's call ([9049bbe](https://github.com/fzaidi-dai/AcumenWright/commit/9049bbe94a87dd038986d5b78fee84baf636541b))
+* **PS-128:** a repeat of a held result is served its reference, not its rows ([d6c0802](https://github.com/fzaidi-dai/AcumenWright/commit/d6c08020bc4224f3f4f32cc73ad1b99bf0fc6bac))
+
+
+### Miscellaneous Chores
+
+* release 0.29.0 ([7f5e69c](https://github.com/fzaidi-dai/AcumenWright/commit/7f5e69c0ca6b3c854ad9ff7d45aa886bc3b9a2b2))
+
 ## [0.28.0](https://github.com/fzaidi-dai/AcumenWright/compare/0.27.0...0.28.0) (2026-12-29)
 
 
