@@ -7,7 +7,7 @@ quiet rather than failing. RuleWright, the first product built on the tier, draf
 **The tables are generated** from the installed tier by `scripts/build_harness_doc.py`, and the test suite fails if
 they drift (`tests/arch/test_api_docs_current.py`). Edit the prose; regenerate the tables.
 <!-- generated:counts -->
-162 public names; `AgentDefinition` has 20 fields (14 required; optional: `routing`, `budget`, `hold_over`, `shown_in_full`, `same_question`, `views`); `AgentPrompts` has 11 fields, every one required.
+162 public names; `AgentDefinition` has 21 fields (14 required; optional: `routing`, `budget`, `hold_over`, `shown_in_full`, `always_held`, `same_question`, `views`); `AgentPrompts` has 11 fields, every one required.
 <!-- /generated -->
 
 | document | answers |
@@ -76,6 +76,7 @@ which operation comes from the workers themselves.
 | `budget` | `RunBudget` | What one question may spend across every tier, each tier keeping a reserve for the tiers above it. |
 | `hold_over` | `int \| None` | Results longer than this, as JSON characters, are held by reference: a product tool's result where the tool runs, and a worker report's field on the orchestrator. The model is shown a reference and the result's own summary (`result`/`detail`/`answer`/`note`) or its shape; the data stays in the LangGraph store, so a durable run needs `store=`. `None` turns holding off: every result is shown in full. |
 | `shown_in_full` | `frozenset[str]` | Tools whose results are always shown in full, for a worker that must reason over the whole of one. |
+| `always_held` | `frozenset[str]` | Tools whose results are held by reference whatever their size, for a listing whose rows the person reads in a view and the model only passes on. A failure is still shown. Not with `hold_over=None`, and no tool is in both this and `shown_in_full`. |
 | `same_question` | `dict[str, SameQuestion]` | `{tool: SameQuestion}`: when two calls to a `repeatable` tool written differently ask the same question, so the second is served from the record: an argument whose order does not matter, and a page size with the product's test of whether a page held every match. A tool not listed is the same question only byte for byte. |
 | `views` | `dict[str, Any]` | `{tool name: HtmlView \| PrefabView}` (ADR-0166): how a tool's result is shown, in a run's client (a `view` run event) and on any MCP host. One registry for both: pass it to `build_operations_mcp(views=definition.views)` too. Keyed by the name the tool is called by; a name no worker's tool has is refused when the agent is built. |
 <!-- /generated -->
@@ -918,7 +919,9 @@ only view. A worker's report is held on the orchestrator with each large field s
 (`status`, `need`) as they are.
 
 A reference names a result or part of it: `@h3f9a2c41d0.lots` a field, `.lots[2]` one item, `.lots[].lot_id` that
-field of every item. Passed as a tool's argument it is replaced with the exact value before your tool runs. Written
+field of every item. A key that is not a plain word, such as a column named `Parent.number` or a record's number, is
+written in brackets and quotes, exactly as it is: `.rows[]["Parent.number"]`, `.items["2459"].x`. A held list is
+indexed directly: `@h3f9a2c41d0[2]`, `@h3f9a2c41d0[].lot_id`. Passed as a tool's argument it is replaced with the exact value before your tool runs. Written
 into a worker's report it is the value, validated against your `WorkerReport` subclass. Left in the chat-manager's
 answer it becomes the value as plain lines. `read_result`, offered on every tier, shows a model the part it names.
 Each model shown a reference is told it counts as given, so a rule like "use only identifiers you were given" holds.
@@ -947,6 +950,21 @@ forget_held(store, thread_id)  # when the thread is removed; `aforget_held` on a
 
 A tool whose result a worker must reason over whole goes in `AgentDefinition.shown_in_full` (a smaller projection at
 the source is usually better). `hold_over=None` turns holding off.
+
+**A tool whose result is always held** goes in `AgentDefinition.always_held`: its result is held whatever its size.
+Use it for a listing whose rows a person reads in a view while the model only passes them on, so that a short listing
+is treated the same way as a long one. `hold_over` still decides every other tool's result and every report field. A
+failure is still shown to the model, and so is a repeat served from the record. Give such a tool's result a summary
+(`result`, `detail`, `answer` or `note`) that says what the model needs to plan: how many rows, which columns, a few
+samples.
+
+```python
+import dataclasses
+
+definition = dataclasses.replace(definition, always_held=frozenset({"list_orders"}))
+```
+
+A tool cannot be in both `always_held` and `shown_in_full`, and `always_held` with `hold_over=None` is refused.
 
 ## 12. When two calls written differently ask the same question
 

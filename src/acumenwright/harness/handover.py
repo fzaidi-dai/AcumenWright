@@ -9,10 +9,11 @@ a model is a value a model can change.
 
 **So large data stays where it was produced, and models pass a reference to it.** A product tool's result over the
 product's threshold is held, and the model is shown `{"$ref": "@h3f9a2c41d0", "holds": <its summary>}`; a worker's
-report is held on the orchestrator with each large field shown as a reference. A reference names the whole result or a
-part of it (`.lots`, `.lots[2]`, `.lots[].lot_id`). Passed as a tool's argument or written into a report, it becomes the
-value before the tool runs or the report is read, in code; `read_result` shows a model the part it names; a reference
-left in the person's answer is replaced with what it names.
+report is held on the orchestrator with each large field shown as a reference. A tool the product names in
+`always_held` has its result held whatever its size (PS-127). A reference names the whole result or a part of it
+(`.lots`, `.lots[2]`, `.lots[].lot_id`, `.rows[]["Parent.number"]`). Passed as a tool's argument or written into a
+report, it becomes the value before the tool runs or the report is read, in code; `read_result` shows a model the part
+it names; a reference left in the person's answer is replaced with what it names.
 
 **Each held result is its own item in the LangGraph store, under the run's thread, written once.** Not a key of the
 run's state: LangGraph saves a changed key whole at every version, so an accumulating key would rewrite every earlier
@@ -51,9 +52,12 @@ SNAPSHOTS_UNDER = ("rag_wright", "sandbox_snapshots")
 #: what the run held.
 _STORES: WeakKeyDictionary[Any, Any] = WeakKeyDictionary()
 
-#: `@` and an id, then `.field`, `[n]` one item, `[]` every item.
-_REFERENCE = re.compile(r"@(h[0-9a-f]{10})((?:\.[A-Za-z_]\w*(?:\[\d*\])?)*)")
-_STEP = re.compile(r"\.([A-Za-z_]\w*)(\[\d*\])?")
+#: `@` and an id, then steps: `.field`, `["any key"]` a field by its exact text (either quote), `[n]` one item, `[]`
+#: every item.
+_QUOTED = r""""(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'"""
+_A_STEP = rf"\.[A-Za-z_]\w*|\[(?:\d*|{_QUOTED})\]"
+_REFERENCE = re.compile(rf"@(h[0-9a-f]{{10}})((?:{_A_STEP})*)")
+_STEP = re.compile(_A_STEP)
 _FIELD = re.compile(r"[A-Za-z_]\w*")
 
 #: What a model is told, on a call whose context holds a reference.
@@ -61,7 +65,8 @@ EXPLAINED = (
     "**Results held by reference.** A large result is shown as "
     '{"$ref": "@h3f9a2c41d0", "holds": <what it holds>}: the harness holds it, unchanged. A reference counts as given '
     "to you, as an identifier a tool returned does. Name a reference to hand it on: `@h3f9a2c41d0` is the whole "
-    "result, `.lots` a field, `.lots[2]` one item, `.lots[].lot_id` that field of every item. Put a reference in a "
+    "result, `.lots` a field, `.lots[2]` one item, `.lots[].lot_id` that field of every item, and "
+    '`.rows[]["Parent.number"]` a field whose name is not a plain word, in brackets and quotes. Put a reference in a '
     "brief, a report or an answer rather than the values it names. Pass a reference as a tool's argument, whole and "
     "exactly as written, and the tool receives the value. `read_result` shows you the part you name; read only what "
     "you need.")
@@ -190,16 +195,21 @@ def selected(held: dict[str, Any], reference: str) -> Any:
         raise UnknownReference(reference) from exc
 
 
-def _walk(value: Any, steps: list[tuple[str, str]]) -> Any:
+def _walk(value: Any, steps: list[str]) -> Any:
     if not steps:
         return value
-    (name, bracket), rest = steps[0], steps[1:]
-    value = value[name]
-    if not bracket:
-        return _walk(value, rest)
-    if bracket == "[]":
+    step, rest = steps[0], steps[1:]
+    if step == "[]":
         return [_walk(item, rest) for item in value]
-    return _walk(value[int(bracket[1:-1])], rest)
+    return _walk(value[_key(step)], rest)
+
+
+def _key(step: str) -> str | int:
+    """What a step looks up: a field's name, an item's position, or a quoted key with its escapes undone."""
+    if step.startswith("."):
+        return step[1:]
+    inner = step[1:-1]
+    return int(inner) if inner.isdigit() else re.sub(r"\\(.)", r"\1", inner[1:-1])
 
 
 def resolved(value: Any, held: dict[str, Any]) -> Any:
@@ -261,7 +271,7 @@ def signpost(shelf: Shelf | None, reference: str) -> str:
     """What a model is told when a reference names nothing: what is held, and how a reference is written."""
     kept = "; ".join(f"@{ref} ({holds})" for ref, holds in (shelf.listing() if shelf else [])) or "nothing yet"
     return (f"{reference} names no result held in this run. Held: {kept}. A reference is @ and an id, then .field, "
-            "[n] for one item or [] for every item.")
+            '[n] for one item, [] for every item, or ["a key"] for a field whose name is not a plain word.')
 
 
 def _shown(value: Any) -> str:
@@ -310,7 +320,8 @@ async def _aread(reference: str, runtime: ToolRuntime) -> str:
 read_result = StructuredTool.from_function(
     func=_read, coroutine=_aread, name=READ,
     description=("Read the part of a result held by reference that you need, such as `@h3f9a2c41d0.lots[2]` or "
-                 "`@h3f9a2c41d0.lots[].lot_id`. Name only what you need: the whole of a large result is rarely it."))
+                 '`@h3f9a2c41d0.lots[].lot_id`, or `@h3f9a2c41d0.rows[]["Parent.number"]` for a field whose name is '
+                 "not a plain word. Name only what you need: the whole of a large result is rarely it."))
 
 
 def _parsed(content: str) -> Any:
@@ -330,16 +341,19 @@ class PassByReference(AgentMiddleware):
 
     - `product`: the product's tools on this tier; a large result of one is held where it runs.
     - `in_full`: tools whose results are always shown in full.
+    - `always`: tools whose results are held whatever their size.
     - `reports`: the orchestrator's: each worker's report is held, with its large fields shown as references.
     - `answers`: the chat-manager's: a reference left in its answer is replaced with what it names.
     """
 
     def __init__(self, *, over: int = HOLD_OVER, product: frozenset[str] = frozenset(),
-                 in_full: frozenset[str] = frozenset(), reports: bool = False, answers: bool = False) -> None:
+                 in_full: frozenset[str] = frozenset(), always: frozenset[str] = frozenset(),
+                 reports: bool = False, answers: bool = False) -> None:
         super().__init__()
         self.tools = [read_result]
         self._over = over
         self._product = product - in_full
+        self._always = always
         self._reports = reports
         self._answers = answers
 
@@ -380,14 +394,15 @@ class PassByReference(AgentMiddleware):
         if name == DISPATCH:
             return self._held_report(result, shelf) if self._reports else result
         if name in self._product:
-            return self._held_result(result, shelf)
+            return self._held_result(result, shelf, whatever_its_size=name in self._always)
         return result
 
-    def _held_result(self, result: Any, shelf: Shelf) -> Any:
-        """A large tool result held, and shown as a reference with its summary."""
+    def _held_result(self, result: Any, shelf: Shelf, *, whatever_its_size: bool) -> Any:
+        """A tool's result held, and shown as a reference with its summary: a large one, or any from a tool always
+        held."""
         # A served repeat says it is one, and a failure is the model's to read: holding either would hide it.
         if (not isinstance(result, ToolMessage) or not isinstance(result.content, str) or result.status == "error"
-                or len(result.content) <= self._over
+                or (len(result.content) <= self._over and not whatever_its_size)
                 or (isinstance(result.artifact, dict) and "served_from_record" in result.artifact)):
             return result
         value = _parsed(result.content)
@@ -501,4 +516,5 @@ def by_reference(definition: Any, **tier: Any) -> list:
     over = getattr(definition, "hold_over", None)
     if over is None:
         return []
-    return [PassByReference(over=over, in_full=frozenset(getattr(definition, "shown_in_full", frozenset())), **tier)]
+    return [PassByReference(over=over, in_full=frozenset(getattr(definition, "shown_in_full", frozenset())),
+                            always=frozenset(getattr(definition, "always_held", frozenset())), **tier)]

@@ -267,6 +267,10 @@ class AgentDefinition:
     hold_over: int | None = HOLD_OVER
     #: Tools whose results are always shown in full, for a worker that must reason over the whole of one.
     shown_in_full: frozenset[str] = frozenset()
+    #: Tools whose results are held by reference whatever their size, for a listing whose rows the person reads in a
+    #: view and the model only passes on. A failure is still shown. Not with `hold_over=None`, and no tool is in both
+    #: this and `shown_in_full`.
+    always_held: frozenset[str] = frozenset()
     #: `{tool: SameQuestion}`: when two calls to a `repeatable` tool written differently ask the same question, so the
     #: second is served from the record: an argument whose order does not matter, and a page size with the
     #: product's test of whether a page held every match. A tool not listed is the same question only byte for byte.
@@ -278,6 +282,13 @@ class AgentDefinition:
 
     def __post_init__(self) -> None:
         _check_views(self.views)
+        both = sorted(self.always_held & self.shown_in_full)
+        if both:
+            raise ValueError(f"{both} are in both `always_held` and `shown_in_full`: a result is held or shown in "
+                             "full, not both")
+        if self.always_held and self.hold_over is None:
+            raise ValueError("`always_held` names tools while `hold_over=None` turns holding off, so nothing would be "
+                             "held: set a `hold_over`, or leave `always_held` empty")
         unserved = sorted(set(self.same_question) - set(self.repeatable))
         if unserved:
             raise ValueError(f"same_question names {unserved}, which `repeatable` does not: a tool not repeatable is "

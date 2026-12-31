@@ -206,6 +206,43 @@ def test_A_TOOL_MARKED_IN_FULL_IS_SHOWN_IN_FULL() -> None:
     assert json.loads(_result(_after(shown, "w1"), "w1")) == {"lots": LOTS}
 
 
+def test_A_TOOL_MARKED_ALWAYS_HELD_IS_HELD_WHATEVER_ITS_SIZE() -> None:
+    """**A listing's rows are the person's to read, however few**: the product names the tool, not a size (PS-127)."""
+    _, shown, _ = _run(*FOUND, *_priced_with(PRICE), always_held=frozenset({"cost_lots"}))
+
+    assert json.loads(_result(_after(shown, "w2"), "w2")) == {"$ref": "@h0000000003", "holds": "1 field: priced"}
+
+
+def test_ALWAYS_HELD_LEAVES_THE_THRESHOLD_OF_EVERY_OTHER_RESULT_AND_REPORT_AS_IT_WAS() -> None:
+    _, shown, _ = _run(*WRITTEN_OUT[:3], _call("Lots", {"status": "done", "lots": LOTS[:2]}, "r1"),
+                       AIMessage(content="Found."), AIMessage(content="Found."),
+                       always_held=frozenset({"cost_lots"}))
+
+    assert json.loads(_result(_after(shown, "w1"), "w1"))["$ref"] == FOUND_REF, "a large result is still held"
+    assert json.loads(_result(_after(shown, "t1"), "t1"))["lots"] == LOTS[:2], "a small report field is still shown"
+
+
+def test_A_FAILURE_OF_AN_ALWAYS_HELD_TOOL_IS_STILL_SHOWN() -> None:
+    from langchain.tools.tool_node import ToolCallRequest
+
+    failed = ToolMessage(content="no such enquiry", tool_call_id="w1", name="find_lots", status="error")
+    request = ToolCallRequest(tool_call={"name": "find_lots", "args": {}, "id": "w1"}, tool=None, state={},
+                              runtime=None)
+    tier = handover.PassByReference(product=frozenset({"find_lots"}), always=frozenset({"find_lots"}))
+
+    assert tier._hold(request, failed, handover.Shelf(InMemoryStore(), "t")) is failed
+
+
+def test_A_TOOL_CANNOT_BE_BOTH_ALWAYS_HELD_AND_SHOWN_IN_FULL() -> None:
+    with pytest.raises(ValueError, match="find_lots"):
+        _definition(LotSurface(), always_held=frozenset({"find_lots"}), shown_in_full=frozenset({"find_lots"}))
+
+
+def test_ALWAYS_HELD_WITH_HOLDING_TURNED_OFF_IS_REFUSED() -> None:
+    with pytest.raises(ValueError, match="hold_over"):
+        _definition(LotSurface(), always_held=frozenset({"find_lots"}), hold_over=None)
+
+
 def test_A_FAILURE_IS_NEVER_HELD() -> None:
     """**A failure is the model's to read**, however long it is."""
     from langchain.tools.tool_node import ToolCallRequest
@@ -447,3 +484,34 @@ def test_A_REFERENCE_SELECTS_A_FIELD_AN_ITEM_OR_A_FIELD_OF_EVERY_ITEM() -> None:
     assert selected(held, "@h0000000001.lots[].lot_id") == IDS
     assert selected(held, "@h0000000001.lots[3]") == LOTS[3]
     assert selected(held, "@h0000000001.lots[3].gsm") == LOTS[3]["gsm"]
+
+
+def test_A_REFERENCE_NAMES_ANY_KEY_BY_ITS_EXACT_TEXT() -> None:
+    """**A column taken from a linked record is named `Parent.number`, and a result may be keyed by a number**: neither
+    is a plain word, so a step in brackets and quotes names the key as it is written (PS-127)."""
+    held = {"h0000000001": {"rows": [{"number": "7", "Parent.number": "12", 'said "so"': "yes"}],
+                            "items": {"2459": {"x": 1}, "t": {"x": 2}}}}
+
+    assert selected(held, '@h0000000001.rows[]["Parent.number"]') == ["12"]
+    assert selected(held, "@h0000000001.rows[0]['Parent.number']") == "12"
+    assert selected(held, '@h0000000001.items["2459"].x') == 1
+    assert selected(held, '@h0000000001["items"]["t"]["x"]') == 2
+    assert selected(held, r'@h0000000001.rows[0]["said \"so\""]') == "yes"
+    with pytest.raises(handover.UnknownReference):
+        selected(held, '@h0000000001.rows[]["Parent.name"]')
+
+
+def test_A_REFERENCE_TO_A_HELD_LIST_NAMES_ITS_ITEMS() -> None:
+    held = {"h0000000001": LOTS}
+
+    assert selected(held, "@h0000000001[3]") == LOTS[3]
+    assert selected(held, "@h0000000001[].lot_id") == IDS
+
+
+def test_A_QUOTED_KEY_IS_RESOLVED_AS_AN_ARGUMENT_AND_INSIDE_A_SENTENCE() -> None:
+    held = {"h0000000001": {"rows": [{"Parent.number": "12"}, {"Parent.number": "15"}]}}
+    reference = '@h0000000001.rows[]["Parent.number"]'
+
+    assert handover.ids_in({"numbers": reference}) == {"h0000000001"}
+    assert handover.resolved({"numbers": reference}, held) == {"numbers": ["12", "15"]}
+    assert handover.resolved(f"Orders {reference} are late.", held) == 'Orders ["12", "15"] are late.'

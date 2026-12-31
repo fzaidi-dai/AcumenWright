@@ -212,4 +212,5 @@ Generated from each ADR's status line; do not edit by hand.
 | [0172](0172-the-old-engine-name-keeps-working.md) | The engine's old name keeps working where something depends on it | accepted | 2026-12-27 |
 | [0173](0173-deploying-on-google-cloud-is-a-second-skill-on-compose.md) | Deploying on Google Cloud is a second shipped skill, on a virtual machine running Docker Compose | accepted | 2026-12-28 |
 | [0174](0174-a-tool-may-give-its-view-its-own-payload.md) | A tool may give its view a payload apart from what the model reads | accepted | 2026-12-31 |
+| [0175](0175-a-tool-always-held-and-a-reference-to-any-key.md) | A product names the tools whose results are always held, and a reference names any key | accepted | 2026-12-31 |
 <!-- adr-index:end -->
